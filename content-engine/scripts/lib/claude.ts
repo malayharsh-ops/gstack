@@ -12,6 +12,7 @@ import { join } from "node:path";
 import type { z } from "zod";
 import { ROOT } from "./config";
 import { loadCompetitors } from "../competitors";
+import { runCli, useCli } from "./claude-cli";
 
 const competitorDomains = () => [...new Set(loadCompetitors().domains.map((d) => d.d))];
 
@@ -52,7 +53,9 @@ const PRICES: Record<string, [number, number, number]> = {
   "claude-fable-5-2": [8, 40, 0.2],
 };
 
-export const client = new Anthropic();
+// Created on first API use, so the Claude Code backend (no API key) never constructs it.
+let _client: Anthropic | undefined;
+export const client = new Proxy({} as Anthropic, { get: (_t, k) => Reflect.get((_client ??= new Anthropic()), k) });
 const BETAS = ["server-side-fallback-2026-07-01"] as const;
 
 export function agentPrompt(name: string): string {
@@ -114,6 +117,7 @@ function guard(agent: string, msg: Anthropic.Beta.BetaMessage) {
 
 /** Free-text call. Streams when max_tokens is large; loops on pause_turn for web search. */
 export async function callText(o: CallOpts<undefined>): Promise<string> {
+  if (useCli()) return viaCli(o).result ?? "";
   const { m, system, content, tools } = buildRequest(o);
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
   for (let i = 0; i < 6; i++) {
@@ -132,6 +136,12 @@ export async function callText(o: CallOpts<undefined>): Promise<string> {
 
 /** Structured call validated against a zod schema. */
 export async function callJson<T extends z.ZodType>(o: CallOpts<T> & { schema: T }): Promise<z.infer<T>> {
+  if (useCli()) {
+    const out = viaCli(o);
+    const r = o.schema.safeParse(out.structured_output ?? (() => { try { return JSON.parse(out.result ?? ""); } catch { return null; } })());
+    if (!r.success) throw new Error(`${o.agent}: structured output did not parse`);
+    return r.data;
+  }
   const { m, system, content } = buildRequest(o);
   const msg = await client.beta.messages.parse({
     model: m.model, max_tokens: m.max_tokens, system, messages: [{ role: "user", content }], betas: [...BETAS], fallbacks: "default",
@@ -141,6 +151,14 @@ export async function callJson<T extends z.ZodType>(o: CallOpts<T> & { schema: T
   guard(o.agent, msg);
   if (msg.parsed_output == null) throw new Error(`${o.agent}: structured output did not parse`);
   return msg.parsed_output as z.infer<T>;
+}
+
+/** Same request, run by `claude -p` on the person's Claude login (see claude-cli.ts). */
+function viaCli(o: CallOpts<z.ZodType | undefined>) {
+  const m = stageModel(o.agent);
+  const prompt = [...(o.docs ?? []), `${agentPrompt(o.agent)}\n\n## Task\n${o.task}`].join("\n\n");
+  const web = o.webSearch ? `\n\nWeb research: use WebSearch and WebFetch, at most ${o.webSearch.max_uses} searches. Never open or cite these domains: ${(o.webSearch.allowed_domains ? [] : competitorDomains()).join(", ")}.${o.webSearch.allowed_domains ? ` Only use: ${o.webSearch.allowed_domains.join(", ")}.` : ""}` : "";
+  return runCli({ agent: o.agent, model: m.model, effort: m.effort, system: o.shared + web, prompt, schema: o.schema, web: Boolean(o.webSearch), usageLog: o.usageLog, stageLabel: o.stageLabel });
 }
 
 /** Extracts and validates the last fenced json block of a text answer, with a cheap repair call on failure. */
@@ -156,6 +174,12 @@ export async function jsonFromText<T extends z.ZodType>(text: string, schema: T,
 
 /** Runs several structured reviewer calls through the Message Batches API at 50% cost. */
 export async function batchJson<T extends z.ZodType>(calls: (CallOpts<T> & { schema: T; id: string })[]): Promise<Record<string, z.infer<T> | Error>> {
+  if (useCli()) {
+    // No batch discount on a Claude plan; run the reviewers one after another instead.
+    const out: Record<string, z.infer<T> | Error> = {};
+    for (const c of calls) { try { out[c.id] = await callJson(c); } catch (e) { out[c.id] = e as Error; } }
+    return out;
+  }
   const requests = calls.map((o) => {
     const { m, system, content } = buildRequest(o);
     return {
