@@ -44,9 +44,9 @@ describe("lint: weak draft (the pattern seen in 17 production drafts)", () => {
     expect(ids).toContain("banned_phrases");
   });
   test("em dash is flagged", () => expect(check(r, "em_dash").pass).toBe(false));
-  test("competitor sign-off lifts only that blocker", () => {
-    const r2 = lint(weak, { ...opts, mode: "final", signoffs: { competitor_mentions: true } });
-    expect(r2.blockers.map((b) => b.id)).not.toContain("competitor_mentions");
+  test("competitor block has no sign-off override", () => {
+    const r2 = lint(weak, { ...opts, mode: "final", signoffs: { competitor_mentions: true } } as Parameters<typeof lint>[1]);
+    expect(r2.blockers.map((b) => b.id)).toContain("competitor_mentions");
   });
   test("placeholders only warn in draft mode", () => {
     const r3 = lint(weak, { ...opts, mode: "draft" });

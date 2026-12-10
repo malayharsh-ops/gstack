@@ -11,7 +11,7 @@ Rules that make the dossier trustworthy:
 - Original source over secondary coverage. The agency report, the standard, the vendor's own research, the paper.
 - Most recent edition of recurring reports; label anything older than 2 years as historical.
 - Open the page and copy the exact supporting sentence. A source you could not open is not a source.
-- Prefer `config/sources.json` authority domains. Competitor-produced datasets need Legal sign-off before use.
+- Prefer `config/sources.json` authority domains. Never use a competitor's site, dataset or survey (config/competitors.json); web search blocks their domains.
 - Product and exam facts only from supplied product data.
 - Every unsourced claim from the brief goes to `gaps`, never into the draft.
 

@@ -25,4 +25,6 @@ When you have file tools, write the dossier to the path the orchestrator gives y
 
 ## Knowledge pack
 
-Start from the knowledge pack: the authority sources are the preferred primary sources and the research leads are recent items to verify. Open each lead's URL before using it, and add only what you confirmed to the dossier.
+Start from the knowledge pack: the authority sources are the preferred primary sources; the research leads, latest news, papers and search or LLM platform changes are recent items to verify. Open each URL before using it, and add only what you confirmed to the dossier. If the pack says the feeds are STALE, search for developments since the refresh date before you finish. List our published posts from the pack as internal link candidates.
+
+Never use another cybersecurity training or certification provider, its blog, survey, salary or workforce study, or its certifications as a source, even when it ranks first. Find the primary source (government, standards body, vendor advisory, peer-reviewed or preprint research) or leave the claim out.

@@ -12,8 +12,8 @@
   "cta_phrases": ["Explore Certifications", "Download the Guide", "Start Learning", "Talk to an Advisor", "Get the Syllabus"],
   "banned_phrases": ["delve", "in today's landscape", "in today's digital landscape", "ever-evolving", "it's important to note", "navigate the complexities", "tapestry", "realm", "harness the power", "unlock", "seamless", "robust", "pivotal", "moreover", "furthermore", "in conclusion", "at its core", "a testament to", "game-changing", "game changer", "guru", "rockstar", "crush", "amazing", "cutting-edge", "revolutionize", "landscape of", "embark", "elevate your", "look no further", "dive into", "deep dive"],
   "guarantee_patterns": ["guarantee(d)? (a |you )?(job|employment|salary|promotion)", "will get you hired", "earn \\$?[0-9,]+ more", "100% pass", "get hired fast"],
-  "competitors": ["ISACA", "(ISC)2", "ISC2", "CompTIA", "OffSec", "Offensive Security", "SANS", "GIAC", "PMI", "CyberSeek"],
-  "competitor_policy": "Any competitor name or competitor-produced dataset is a publish blocker until Legal sign-off is recorded in the run manifest (signoffs.competitor_mentions = true).",
+  "competitors": "See config/competitors.json (organizations, aliases, certifications, domains).",
+  "competitor_policy": "Never name, cite, link, compare against or use as a source any other cybersecurity training or certification provider, their certifications or their datasets (config/competitors.json). There is no sign-off override. Describe a gap in the market without naming who is in it.",
   "style": {
     "forbid_em_dash": true,
     "max_paragraph_sentences": 4,

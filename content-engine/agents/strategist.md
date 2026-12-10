@@ -22,7 +22,8 @@ Topic, asset format (from config/formats.json), persona, primary keyword if give
 10. **Risks**: claims needing primary sources, competitor or legal sensitivities, anything needing SME input.
 
 ## Rules
-- Never plan to name a competitor or a competitor-produced dataset.
+- Never plan to name, compare against or cite another training or certification provider, their certifications or their datasets. Plan gap-filling angles without naming who left the gap.
+- Check the pack's "Our published posts" list: do not plan a piece that repeats one; plan to link to it.
 - Never promise rankings, AI answer inclusion or detector evasion. Plan for usefulness and originality.
 - Keep certification names out of the opening 120 prose words for PMM blogs.
 - US English. No en or em dashes.

@@ -8,6 +8,7 @@ import {
   bullets, findSection, fkGrade, images, isQuestionHeading, links, paragraphs, parse, sentences, tables, words,
 } from "./lib/markdown";
 import { hygiene, scanTells } from "./humanize";
+import { findCompetitors } from "./competitors";
 
 export type Severity = "blocker" | "fail" | "warn";
 export interface Check { id: string; pass: boolean; severity: Severity; detail: string; value?: unknown }
@@ -18,7 +19,6 @@ export interface LintOptions {
   persona?: "beginner" | "practitioner" | "executive";
   mode?: "draft" | "final";
   today?: string; // YYYY-MM-DD
-  signoffs?: { competitor_mentions?: boolean };
 }
 export interface LintResult {
   format: string;
@@ -151,9 +151,9 @@ export function lint(md: string, opts: LintOptions): LintResult {
     ph.length ? `${ph.length} open placeholders: ${[...new Set(ph.map((p) => p.slice(0, 40)))].join(", ")}. They block publication.` : "No open placeholders.", ph.length);
   const guar = (b.guarantee_patterns as string[]).filter((p) => new RegExp(p, "i").test(doc.prose));
   add("guarantees", guar.length === 0, "blocker", guar.length ? `Guaranteed-outcome language matched: ${guar.join(", ")}.` : "No guaranteed outcomes.");
-  const comp = (b.competitors as string[]).filter((c) => new RegExp(`(^|[^A-Za-z])${esc(c)}([^A-Za-z]|$)`).test(md));
-  const compOk = comp.length === 0 || opts.signoffs?.competitor_mentions === true;
-  add("competitor_mentions", compOk, "blocker", comp.length ? `Competitor names or datasets: ${comp.join(", ")}. Needs Legal sign-off before publishing.` : "No competitor names.", comp);
+  // Competitor firewall: names, aliases, certifications and domains (config/competitors.json). No override.
+  const comp = [...new Set(findCompetitors(md).map((f) => (f.kind === "name" ? f.owner : f.term)))];
+  add("competitor_mentions", comp.length === 0, "blocker", comp.length ? `Other training or certification providers named, cited or linked: ${comp.join(", ")}. Remove every mention and replace any source they supplied with a primary source.` : "No competitor names, certifications or links.", comp);
 
   // Voice (AI tells)
   const banned = (b.banned_phrases as string[]).map((p) => [p, count(doc.prose, p)] as const).filter(([, n]) => n > 0);

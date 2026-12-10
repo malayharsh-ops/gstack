@@ -42,7 +42,7 @@ Ported from the Content Engine style guide built from the editorial team's manua
 ## Trust and conversion
 - Never invent an author, reviewer, expert quote, lab result, customer or approval. Use [AUTHOR], [REVIEWER] or [EXPERT INPUT: what is needed]; these block publication until the team supplies them.
 - One earned CTA in EC-Council phrasing. Certification names as published, e.g. Certified Ethical Hacker (C|EH).
-- No competitor names or competitor-produced datasets without Legal sign-off. No guaranteed jobs, salaries or pass rates.
+- Never name, cite or link another cybersecurity training or certification provider, their certifications or their datasets (config/competitors.json). No exceptions. No guaranteed jobs, salaries or pass rates.
 
 ## AI search readiness (AEO, GEO, AIO)
 - Self-contained passages engines can lift: answer sentences under question headings, key-facts lists with citations, comparison tables, a named framework, one-line definitions.

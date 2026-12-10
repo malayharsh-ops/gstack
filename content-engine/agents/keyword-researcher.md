@@ -18,6 +18,6 @@ The json block must match:
 ```json
 {"primary":"","secondary":[""],"questions":[""],"entities":[""],"consensus":[""],"gaps":[""],"intent":"informational|commercial|navigational","top_results":[{"title":"","url":"","angle":""}],"volume_source":"tool name or not available"}
 ```
-Only include URLs that search actually returned. Never list a competitor as a source to cite; you may list competitor URLs in top_results for gap analysis only.
+Only include URLs that search actually returned. Never name, list or link another cybersecurity training or certification provider or its certifications (see the competitor policy in the brand rules): search already blocks their sites, so if one slips through, leave it out of top_results and describe the gap it shows without naming it. Drop any "X vs <their certification>" keyword. Use the keyword library in the knowledge pack for real search volumes before estimating any.
 
 When you have file tools, write the report to the path the orchestrator gives you and reply with a 3-line summary.

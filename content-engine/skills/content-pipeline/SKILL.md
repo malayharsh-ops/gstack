@@ -64,6 +64,6 @@ A short table: final score versus threshold per pass, blockers left, what a huma
 
 ## Hard rules
 - Never invent an author, reviewer, quote, lab result, statistic or URL. Placeholders are the honest output when inputs are missing.
-- Never name competitors without recorded Legal sign-off. Never promise rankings, AI answer inclusion or detector evasion.
+- Never name, cite or link another cybersecurity training or certification provider or their certifications (config/competitors.json); there is no sign-off override. Never promise rankings, AI answer inclusion or detector evasion.
 - Defensive framing for offensive security topics: explain the attack enough to detect and prevent it.
 - At most 3 infographics per blog or article.
