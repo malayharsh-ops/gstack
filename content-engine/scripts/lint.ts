@@ -7,6 +7,7 @@ import { brand, formatFor, rubric } from "./lib/config";
 import {
   bullets, findSection, fkGrade, images, isQuestionHeading, links, paragraphs, parse, sentences, tables, words,
 } from "./lib/markdown";
+import { hygiene, scanTells } from "./humanize";
 
 export type Severity = "blocker" | "fail" | "warn";
 export interface Check { id: string; pass: boolean; severity: Severity; detail: string; value?: unknown }
@@ -30,7 +31,8 @@ export interface LintResult {
 }
 
 const SKIP_ANSWER = /^(key takeaways|takeaways|tl;dr|table of contents|contents|frequently asked questions|faqs?|references|sources|about the author|what to do next|next steps|conclusion)\b/i;
-const CITE_RE = /\(([A-Z][A-Za-z0-9&.,'’ |\-]{1,60}?),\s*((?:19|20)\d\d)[a-z]?\)/g;
+// (Organization, 2026) and APA no-date forms (Organization, n.d.) / (Organization [ORG], n.d.-a).
+const CITE_RE = /\(([A-Z][A-Za-z0-9&.,'’ |\[\]\-]{1,90}?),\s*((?:19|20)\d\d|n\.d\.(?:-[a-z])?)[a-z]?\)/g;
 const STAT_RE = /(\b\d+(?:\.\d+)?\s?%|\$\s?\d[\d,.]*\s*(?:million|billion|trillion|[MBK])?\b|\b\d[\d,.]*\s+(?:million|billion|trillion)\b|\b\d+\s+(?:out of|in)\s+\d+\b)/i;
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -119,13 +121,16 @@ export function lint(md: string, opts: LintOptions): LintResult {
   const refWithUrl = refLines.filter((l) => /https?:\/\//.test(l));
   add("references_section", !!refs && refWithUrl.length >= Math.min(3, fmt.citations_min), "fail",
     refs ? `References has ${refWithUrl.length} entries with URLs.` : "Add a '## References' section in APA style with working URLs.", refWithUrl.length);
-  const cites = [...doc.prose.matchAll(CITE_RE)].map((m) => ({ org: m[1].trim(), year: m[2] }));
+  const abbr = new Map([...doc.prose.matchAll(/([A-Z][A-Za-z ,&-]{3,80}?) \[([A-Z]{2,10})\]/g)].map((m) => [m[2], m[1].trim()] as [string, string]));
+  const cites = [...doc.prose.matchAll(CITE_RE)].map((m) => { const o = m[1].trim().replace(/\s*\[[^\]]*\]/, ""); return { org: abbr.get(o) ?? o, year: m[2] }; });
   const uniqueCites = [...new Map(cites.map((c) => [`${c.org}|${c.year}`, c])).values()];
   add("citation_count", uniqueCites.length >= fmt.citations_min, "fail", `${uniqueCites.length} unique (Organization, Year) citations; need ${fmt.citations_min}.`, uniqueCites.length);
   const refText = refLines.join("\n").toLowerCase();
   const unmatched = uniqueCites.filter((c) => {
-    const key = c.org.toLowerCase().replace(/ et al\.?/, "").split(/[ ,&]/)[0];
-    return !(refText.includes(key) && refText.includes(c.year));
+    const bare = c.org.replace(/\s*\[[^\]]*\]/, "");
+    const full = abbr.get(bare) ?? bare; // "CISA" -> "Cybersecurity and Infrastructure Security Agency" when defined as "Full name [CISA]"
+    const key = full.toLowerCase().replace(/ et al\.?/, "").split(/[ ,&]/)[0];
+    return !(refText.includes(key) && refText.includes(c.year.replace(/-[a-z]$/, "")));
   });
   add("citations_matched", unmatched.length === 0, "fail",
     unmatched.length ? `Citations with no matching References entry: ${unmatched.map((c) => `(${c.org}, ${c.year})`).join(", ")}` : "Every citation matches a reference.", unmatched.length);
@@ -156,6 +161,12 @@ export function lint(md: string, opts: LintOptions): LintResult {
   add("banned_phrases", bannedN === 0, bannedN >= 4 ? "blocker" : "fail", bannedN ? `Stock AI phrases: ${banned.map(([p, n]) => `${p} (${n})`).join(", ")}.` : "No stock AI phrases.", bannedN);
   const dashes = (md.match(/[–—]/g) ?? []).length;
   if (b.style.forbid_em_dash) add("em_dash", dashes === 0, "fail", dashes ? `${dashes} en or em dashes; use commas, periods or parentheses.` : "No en or em dashes.", dashes);
+  // Humanizer patterns (skills/humanizer): strong tells fail on one sighting, weak ones by density.
+  const tells = scanTells(md);
+  const tellsOk = tells.strong === 0 && tells.weakPer1000 <= 4;
+  add("ai_tells", tellsOk, "fail", tellsOk ? "No strong AI writing patterns." : `${tells.strong} strong and ${tells.weak} weak AI writing patterns (${tells.weakPer1000} weak per 1,000 words): ${tells.hits.slice(0, 6).map((h) => `§${h.section} "${h.match}"`).join("; ")}. Run the humanize pass.`, { strong: tells.strong, weak: tells.weak });
+  const hy = hygiene(md);
+  add("invisible_chars", hy.invisible === 0, mode === "final" ? "blocker" : "warn", hy.invisible ? `${hy.invisible} invisible characters (zero-width, bidi or tag). Run: bun scripts/humanize.ts clean <file>.` : "No invisible characters.", hy.invisible);
   const starts = new Map<string, number>();
   sents.forEach((s) => { const k = words(s).slice(0, 2).join(" ").toLowerCase(); if (k) starts.set(k, (starts.get(k) ?? 0) + 1); });
   const [topStart, topN] = [...starts.entries()].sort((a, c) => c[1] - a[1])[0] ?? ["", 0];

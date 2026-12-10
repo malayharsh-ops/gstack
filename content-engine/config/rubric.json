@@ -1,60 +1,289 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-10",
   "changelog": [
-    { "version": 2, "date": "2026-12-10", "change": "Split single aeo criterion into aeo (extraction), geo (citability), aio (trust and freshness); added information_gain, readability and visuals; deterministic caps from scripts/lint.ts." }
+    {
+      "version": 2,
+      "date": "2026-12-10",
+      "change": "Split single aeo criterion into aeo (extraction), geo (citability), aio (trust and freshness); added information_gain, readability and visuals; deterministic caps from scripts/lint.ts."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-10",
+      "change": "Added ai_tells cap (voice max 7) from the humanizer pattern scan and invisible_chars cap (format max 8)."
+    }
   ],
   "threshold": 82,
   "max_passes": 3,
   "plateau_gain": 2,
   "criteria": [
-    { "id": "accuracy", "label": "Technical accuracy", "weight": 3, "owner": "auditor", "description": "Every technical statement is correct. Product and exam facts match supplied product data only. Commands, flags, CVEs and ATT&CK IDs are real and valid." },
-    { "id": "sourcing", "label": "Sourcing", "weight": 2, "owner": "auditor", "description": "Every statistic, incident and named claim cites its original, most recent source as (Organization, Year), matched to a References entry with a working URL. One claim, one correct source." },
-    { "id": "information_gain", "label": "Information gain", "weight": 3, "owner": "auditor", "description": "The piece adds something the current top results do not: original framework or model, first-party data or analysis, expert quote, worked example, companion repo, or newer facts. At least 3 gain elements for thought leadership, 2 for SEO blogs. A rewrite of what already ranks scores 3 or lower." },
-    { "id": "experience", "label": "First-hand experience", "weight": 3, "owner": "red-team", "description": "Real first-hand detail from a named practitioner: lab steps with real output, field cases, instructor insight, decisions under constraints. Invented experience is an automatic 0. Missing experience with an open [EXPERT INPUT] is a publish blocker." },
-    { "id": "depth", "label": "Depth and point of view", "weight": 2, "owner": "red-team", "description": "A clear thesis the author defends, nuance and trade-offs, what most guides get wrong, practitioner-grade depth matched to the persona." },
-    { "id": "technical", "label": "Technical artifacts", "weight": 2, "owner": "red-team", "description": "Usable evidence for practitioners: ATT&CK IDs, CVEs, working commands or detection logic, threat models, pitfalls. Scaled to persona; executives get decisions, not scripts." },
-    { "id": "persona", "label": "Persona fit", "weight": 2, "owner": "red-team", "description": "Speaks to one primary persona's goals, pain points and objections at the right depth." },
-    { "id": "voice", "label": "Brand voice", "weight": 2, "owner": "guardian", "description": "Four voice pillars, US English, active voice, no banned phrases, correct certification formatting, no competitor names, no guaranteed outcomes." },
-    { "id": "readability", "label": "Readability", "weight": 2, "owner": "guardian", "description": "Meets the persona grade target, paragraphs of 4 sentences or fewer, varied sentence length, a heading about every 250 words, jargon defined on first use, transitions between paragraphs." },
-    { "id": "format", "label": "Format rules", "weight": 2, "owner": "guardian", "description": "Follows the asset format in config/formats.json: required sections, length, FAQ count, takeaways." },
-    { "id": "cta", "label": "Call to action", "weight": 1, "owner": "guardian", "description": "One earned CTA in EC-Council phrasing, placed after value is delivered." },
-    { "id": "seo", "label": "SEO", "weight": 2, "owner": "search-reviewer", "description": "Search intent match, primary keyword in H1, capsule and one H2, secondaries natural, title 60 chars or fewer, meta 160 chars or fewer, slug, internal links with natural anchors, density under 2.5%." },
-    { "id": "aeo", "label": "Answer extraction (AEO)", "weight": 2, "owner": "search-reviewer", "description": "40 to 60 word answer capsule under the H1; question-style H2s; each H2 opens with a self-contained answer sentence under 40 words; FAQ whose text is visible on the page; key takeaways block." },
-    { "id": "geo", "label": "Citability (GEO)", "weight": 3, "owner": "search-reviewer", "description": "Quotable, self-contained fact sentences each with a citation; References section; named entities (frameworks, standards, credentials, tools) spelled precisely; comparison table or original framework an engine can lift; sections readable out of context." },
-    { "id": "aio", "label": "Trust and freshness (AIO)", "weight": 2, "owner": "search-reviewer", "description": "Byline with credential, reviewer, last-updated date under 6 months, no stale year in title, Article and Person schema with credentials and sameAs, helpful people-first content." },
-    { "id": "visuals", "label": "Visual summaries", "weight": 1, "owner": "search-reviewer", "description": "At most 3 infographics, each placed at the top of the section it summarizes, readable in 3 seconds on a phone (12 words or fewer, 28px+ text), keyword-led filename, alt text 125 chars or fewer, caption, ImageObject schema." }
+    {
+      "id": "accuracy",
+      "label": "Technical accuracy",
+      "weight": 3,
+      "owner": "auditor",
+      "description": "Every technical statement is correct. Product and exam facts match supplied product data only. Commands, flags, CVEs and ATT&CK IDs are real and valid."
+    },
+    {
+      "id": "sourcing",
+      "label": "Sourcing",
+      "weight": 2,
+      "owner": "auditor",
+      "description": "Every statistic, incident and named claim cites its original, most recent source as (Organization, Year), matched to a References entry with a working URL. One claim, one correct source."
+    },
+    {
+      "id": "information_gain",
+      "label": "Information gain",
+      "weight": 3,
+      "owner": "auditor",
+      "description": "The piece adds something the current top results do not: original framework or model, first-party data or analysis, expert quote, worked example, companion repo, or newer facts. At least 3 gain elements for thought leadership, 2 for SEO blogs. A rewrite of what already ranks scores 3 or lower."
+    },
+    {
+      "id": "experience",
+      "label": "First-hand experience",
+      "weight": 3,
+      "owner": "red-team",
+      "description": "Real first-hand detail from a named practitioner: lab steps with real output, field cases, instructor insight, decisions under constraints. Invented experience is an automatic 0. Missing experience with an open [EXPERT INPUT] is a publish blocker."
+    },
+    {
+      "id": "depth",
+      "label": "Depth and point of view",
+      "weight": 2,
+      "owner": "red-team",
+      "description": "A clear thesis the author defends, nuance and trade-offs, what most guides get wrong, practitioner-grade depth matched to the persona."
+    },
+    {
+      "id": "technical",
+      "label": "Technical artifacts",
+      "weight": 2,
+      "owner": "red-team",
+      "description": "Usable evidence for practitioners: ATT&CK IDs, CVEs, working commands or detection logic, threat models, pitfalls. Scaled to persona; executives get decisions, not scripts."
+    },
+    {
+      "id": "persona",
+      "label": "Persona fit",
+      "weight": 2,
+      "owner": "red-team",
+      "description": "Speaks to one primary persona's goals, pain points and objections at the right depth."
+    },
+    {
+      "id": "voice",
+      "label": "Brand voice",
+      "weight": 2,
+      "owner": "guardian",
+      "description": "Four voice pillars, US English, active voice, no banned phrases, correct certification formatting, no competitor names, no guaranteed outcomes."
+    },
+    {
+      "id": "readability",
+      "label": "Readability",
+      "weight": 2,
+      "owner": "guardian",
+      "description": "Meets the persona grade target, paragraphs of 4 sentences or fewer, varied sentence length, a heading about every 250 words, jargon defined on first use, transitions between paragraphs."
+    },
+    {
+      "id": "format",
+      "label": "Format rules",
+      "weight": 2,
+      "owner": "guardian",
+      "description": "Follows the asset format in config/formats.json: required sections, length, FAQ count, takeaways."
+    },
+    {
+      "id": "cta",
+      "label": "Call to action",
+      "weight": 1,
+      "owner": "guardian",
+      "description": "One earned CTA in EC-Council phrasing, placed after value is delivered."
+    },
+    {
+      "id": "seo",
+      "label": "SEO",
+      "weight": 2,
+      "owner": "search-reviewer",
+      "description": "Search intent match, primary keyword in H1, capsule and one H2, secondaries natural, title 60 chars or fewer, meta 160 chars or fewer, slug, internal links with natural anchors, density under 2.5%."
+    },
+    {
+      "id": "aeo",
+      "label": "Answer extraction (AEO)",
+      "weight": 2,
+      "owner": "search-reviewer",
+      "description": "40 to 60 word answer capsule under the H1; question-style H2s; each H2 opens with a self-contained answer sentence under 40 words; FAQ whose text is visible on the page; key takeaways block."
+    },
+    {
+      "id": "geo",
+      "label": "Citability (GEO)",
+      "weight": 3,
+      "owner": "search-reviewer",
+      "description": "Quotable, self-contained fact sentences each with a citation; References section; named entities (frameworks, standards, credentials, tools) spelled precisely; comparison table or original framework an engine can lift; sections readable out of context."
+    },
+    {
+      "id": "aio",
+      "label": "Trust and freshness (AIO)",
+      "weight": 2,
+      "owner": "search-reviewer",
+      "description": "Byline with credential, reviewer, last-updated date under 6 months, no stale year in title, Article and Person schema with credentials and sameAs, helpful people-first content."
+    },
+    {
+      "id": "visuals",
+      "label": "Visual summaries",
+      "weight": 1,
+      "owner": "search-reviewer",
+      "description": "At most 3 infographics, each placed at the top of the section it summarizes, readable in 3 seconds on a phone (12 words or fewer, 28px+ text), keyword-led filename, alt text 125 chars or fewer, caption, ImageObject schema."
+    }
   ],
   "caps": [
-    { "check": "answer_capsule", "criterion": "aeo", "max": 5 },
-    { "check": "question_h2s", "criterion": "aeo", "max": 7 },
-    { "check": "section_answers", "criterion": "aeo", "max": 7 },
-    { "check": "key_takeaways", "criterion": "aeo", "max": 7 },
-    { "check": "references_section", "criterion": "geo", "max": 4 },
-    { "check": "citation_count", "criterion": "geo", "max": 6 },
-    { "check": "uncited_stats", "criterion": "sourcing", "max": 5 },
-    { "check": "citations_matched", "criterion": "sourcing", "max": 6 },
-    { "check": "byline", "criterion": "aio", "max": 5 },
-    { "check": "freshness", "criterion": "aio", "max": 6 },
-    { "check": "stale_year", "criterion": "aio", "max": 5 },
-    { "check": "banned_phrases", "criterion": "voice", "max": 6 },
-    { "check": "em_dash", "criterion": "voice", "max": 8 },
-    { "check": "paragraph_length", "criterion": "readability", "max": 7 },
-    { "check": "sentence_length", "criterion": "readability", "max": 7 },
-    { "check": "grade_level", "criterion": "readability", "max": 6 },
-    { "check": "keyword_placement", "criterion": "seo", "max": 6 },
-    { "check": "infographic_limit", "criterion": "visuals", "max": 3 },
-    { "check": "infographic_metadata", "criterion": "visuals", "max": 6 },
-    { "check": "faq", "criterion": "format", "max": 6 },
-    { "check": "word_count", "criterion": "format", "max": 7 },
-    { "check": "comparison_table", "criterion": "geo", "max": 8 }
+    {
+      "check": "answer_capsule",
+      "criterion": "aeo",
+      "max": 5
+    },
+    {
+      "check": "question_h2s",
+      "criterion": "aeo",
+      "max": 7
+    },
+    {
+      "check": "section_answers",
+      "criterion": "aeo",
+      "max": 7
+    },
+    {
+      "check": "key_takeaways",
+      "criterion": "aeo",
+      "max": 7
+    },
+    {
+      "check": "references_section",
+      "criterion": "geo",
+      "max": 4
+    },
+    {
+      "check": "citation_count",
+      "criterion": "geo",
+      "max": 6
+    },
+    {
+      "check": "uncited_stats",
+      "criterion": "sourcing",
+      "max": 5
+    },
+    {
+      "check": "citations_matched",
+      "criterion": "sourcing",
+      "max": 6
+    },
+    {
+      "check": "byline",
+      "criterion": "aio",
+      "max": 5
+    },
+    {
+      "check": "freshness",
+      "criterion": "aio",
+      "max": 6
+    },
+    {
+      "check": "stale_year",
+      "criterion": "aio",
+      "max": 5
+    },
+    {
+      "check": "banned_phrases",
+      "criterion": "voice",
+      "max": 6
+    },
+    {
+      "check": "em_dash",
+      "criterion": "voice",
+      "max": 8
+    },
+    {
+      "check": "paragraph_length",
+      "criterion": "readability",
+      "max": 7
+    },
+    {
+      "check": "sentence_length",
+      "criterion": "readability",
+      "max": 7
+    },
+    {
+      "check": "grade_level",
+      "criterion": "readability",
+      "max": 6
+    },
+    {
+      "check": "keyword_placement",
+      "criterion": "seo",
+      "max": 6
+    },
+    {
+      "check": "infographic_limit",
+      "criterion": "visuals",
+      "max": 3
+    },
+    {
+      "check": "infographic_metadata",
+      "criterion": "visuals",
+      "max": 6
+    },
+    {
+      "check": "faq",
+      "criterion": "format",
+      "max": 6
+    },
+    {
+      "check": "word_count",
+      "criterion": "format",
+      "max": 7
+    },
+    {
+      "check": "comparison_table",
+      "criterion": "geo",
+      "max": 8
+    },
+    {
+      "check": "ai_tells",
+      "criterion": "voice",
+      "max": 7
+    },
+    {
+      "check": "invisible_chars",
+      "criterion": "format",
+      "max": 8
+    }
   ],
   "asset_weights": {
-    "blog:seo": { "seo": 3, "aeo": 3 },
-    "blog:pmm": { "persona": 3, "cta": 2 },
-    "article:thought-leadership": { "information_gain": 4, "depth": 3, "experience": 4, "seo": 1 },
-    "whitepaper": { "sourcing": 4, "depth": 3, "information_gain": 4, "aeo": 1, "seo": 1, "visuals": 2 },
-    "resource:guide": { "technical": 4, "depth": 3 },
-    "resource:cheat-sheet": { "technical": 4, "accuracy": 4, "persona": 1, "aeo": 1 }
+    "blog:seo": {
+      "seo": 3,
+      "aeo": 3
+    },
+    "blog:pmm": {
+      "persona": 3,
+      "cta": 2
+    },
+    "article:thought-leadership": {
+      "information_gain": 4,
+      "depth": 3,
+      "experience": 4,
+      "seo": 1
+    },
+    "whitepaper": {
+      "sourcing": 4,
+      "depth": 3,
+      "information_gain": 4,
+      "aeo": 1,
+      "seo": 1,
+      "visuals": 2
+    },
+    "resource:guide": {
+      "technical": 4,
+      "depth": 3
+    },
+    "resource:cheat-sheet": {
+      "technical": 4,
+      "accuracy": 4,
+      "persona": 1,
+      "aeo": 1
+    }
   }
 }
