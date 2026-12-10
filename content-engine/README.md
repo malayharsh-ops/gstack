@@ -21,9 +21,10 @@ Both write the same run folder: `runs/<date>-<slug>/` with every stage's output,
 ```bash
 cd content-engine
 bun install
-ant auth login        # or set ANTHROPIC_API_KEY (headless mode only)
-bun test              # 71 deterministic tests, free
+bun test              # 74 deterministic tests, free
 ```
+
+Headless runs use your Claude Code login by default: with no `ANTHROPIC_API_KEY` set, every stage runs through `claude -p` with the same prompt, model and effort (web stages get WebSearch and WebFetch, structured stages get `--json-schema`). Set `CE_BACKEND=api` and a key to use the Claude API with prompt caching and batch discounts instead.
 
 Playwright is needed for PNG, WebP and PDF output (`npm i -D playwright && npx playwright install chromium` if your machine does not have it). Without it, SVG infographics and HTML still work.
 
@@ -86,11 +87,13 @@ bun scripts/humanize.ts clean draft.md
 bun scripts/humanize.ts guard before.md after.md
 ```
 
-## Lovable app
+## The Claude app (replaces Lovable)
 
-The Lovable Content Engine stays the editorial cockpit: library uploads, persona edits, review queue and approvals. Claude Code reads it through the Lovable MCP tools. `scripts/lovable.ts` uses the Lovable public API for management only (workspaces, projects, publish) with `LOVABLE_API_KEY` stored as a secret.
+The Lovable Content Engine now runs as a Claude app on your own Claude login: same pages, same 13-agent pipeline, same scoring, learning, visuals, keywords, calendar and chat, with no Lovable, Supabase, Gemini or API keys. It lives in `app/` (see `app/README.md` and `app/ARTIFACT.json` for the link). Open it on claude.ai, press **Import from Lovable** once to bring every table across, and work there from then on. It starts private to you; share it from its page when the team is ready.
 
-Every run ends with `final/lovable-bundle.json` (also `bun run bundle runs/<id>`): the article, each review pass and each infographic, shaped like the app's `content_items`, `content_passes` and `content_visuals` tables. The app imports it into the review queue; the engine never writes to the app's database. Approved rules from the app's Learning page are synced to `learnings/approved.md` (local only) and every agent reads them.
+What a page cannot do, Claude Code does: live web research for the knowledge library (`skills/app-worker`, `bun scripts/app-research.ts`). The app's Lovable source is copied in locally and never committed, because this repository is public.
+
+Every engine run still ends with `final/lovable-bundle.json` (also `bun run bundle runs/<id>`): the article, each review pass and each infographic, shaped like the app's `content_items`, `content_passes` and `content_visuals` tables. Approved rules from the Learning page are synced to `learnings/approved.md` (local only) and every agent reads them.
 
 ## How scoring works (rubric v3)
 

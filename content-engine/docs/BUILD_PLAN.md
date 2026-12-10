@@ -1,6 +1,6 @@
 # Build plan: turnkey agentic content engine
 
-Updated 2026-12-10 (rev 4: the complete plan). Adds the cockpit loop (approved learnings in, run bundles out), editor-verdict calibration, the full pipeline and agent roster, risks and the go-live checklist. Supersedes the Lovable repair plan for everything except the app's own security and data fixes.
+Updated 2026-12-10 (rev 5: Claude only). The Lovable app is rebuilt as a Claude app on the owner's Claude login (section 17), its data moves across with one click, and the headless engine runs on the Claude Code login with no API key. Lovable is no longer needed. Rev 4 added the cockpit loop, calibration, the full pipeline and agent roster, risks and the go-live checklist.
 
 ## 1. Outcome
 
@@ -12,19 +12,19 @@ Hard rules, enforced in code rather than left to prompts:
 - No invented authors, reviewers, quotes, statistics, lab results or URLs. Unknowns stay as `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]`, `[EXPERT INPUT]` and block publication.
 - No promises of rankings, AI answer inclusion, or AI-detector evasion.
 - At most 3 infographics per blog or article.
-- The Lovable app is read only from the engine. Database writes and Lovable agent messages need your approval each time.
+- Lovable is read only, and only by the one-time import. Nothing is written to it.
 
 ## 2. Architecture
 
 | Layer | Runs where | Does what |
 |---|---|---|
-| Editorial cockpit | Lovable Content Engine app | Library uploads, persona edits, review queue, approvals, feedback, Learning page |
+| Editorial cockpit | Content Engine Claude app (`app/`), on the owner's Claude login | The Lovable app's pages and pipeline: generate, review, score, visuals, library uploads, personas, keywords, calendar, chat, approvals, feedback, Learning page |
 | Knowledge | `knowledge/` in the engine, synced from Lovable, refreshed twice a week | 12 docs, 22 products, 11 personas, 1,615 ranked keywords, 57 research items, 15 authority sources, 6 approved learnings, plus live feeds from 46 sources. 297 chunks today, local BM25 search, per-run pack of about 5K tokens |
 | Engine | Claude Code plugin (subagents) or headless runner (Claude API) | 16 agents, rubric v3 with deterministic caps, resumable runs |
 | Delivery | `runs/<id>/final/` | Article, up to 3 infographics (PNG, WebP, SVG), JSON-LD, HTML, PDF, companion repo, social pack, Lovable import bundle |
 | Measurement | Editor verdicts, watcher, citation tracker, analytics connectors | Threshold calibration, search update cards twice a month, AI answer citations, traffic and conversions |
 
-Two ways to run, one set of prompts: in Claude Code, `/thought-leadership-engine:create` runs on subagents with no API key; headless, `bun scripts/run.ts create` calls the Claude API. Both write the same run folder.
+Two ways to run, one set of prompts: in Claude Code, `/thought-leadership-engine:create` runs on subagents; headless, `bun scripts/run.ts create` runs each stage through `claude -p` on the same login (or the Claude API with `CE_BACKEND=api`). Neither needs an API key. Both write the same run folder.
 
 ## 3. Pipeline
 
@@ -280,3 +280,24 @@ In Claude Code: `/thought-leadership-engine:create`, which runs on subagents and
 ## 16. Not measured yet
 
 Cost per piece, time per piece and editor acceptance rate. Phase 2 produces the first real numbers; until then this plan quotes none.
+
+## 17. Claude app: the Lovable app, rebuilt on Claude
+
+**Goal.** Stop using Lovable. The same application, knowledge, capability and feedback run inside Claude, on the owner's login first and the team's later.
+
+| Lovable | Claude app | Status |
+|---|---|---|
+| 13 pages: dashboard, generate, content, amplify, library, calendar, products, personas, keywords, knowledge, agents, learning, brand, guide | Same pages and components, copied verbatim, plus an Import page | Built; every page loads with no errors in a browser test |
+| Pipeline: strategist, persona, researcher, writer, plain language, 6 reviewers, feedback, distributor, repurposer, revise, finalize, analytics, extras | Same code (`pipeline.functions.ts`), every model call on Claude: planning and drafting on the strongest tier, reviews on the standard tier, long answers continued automatically | Built |
+| Supabase Postgres, 14 tables, 2 RPCs | Artifact database through a Supabase-shaped shim; `merge_item_outputs` serialized per item; rows over 256 KiB split into chunks | Built, 8 shim tests |
+| pgvector knowledge search | BM25 ranking over the same chunks | Built |
+| Gemini images and image review | Claude draws on-brand SVG infographics, rendered to PNG; Claude reviews the rendered image | Built |
+| Research cron (feeds) | Job queue in the app; Claude Code fetches feeds and writes briefs (`skills/app-worker`) | Built; runs when you ask Claude Code or on a schedule you approve |
+| All Lovable data | One-click import through the Lovable connector, read only, every row with its original id, big rows read in slices | Built; you press the button once |
+| Visual image files in Lovable storage | Briefs, prompts, alt text and captions import; images are redrawn with one click each | The storage files cannot be reached from the app |
+
+**Changes from the Lovable code.** Each is a build-time patch that must match exactly once (`app/src/claude/patches.ts`): no embeddings, downloads and delete confirmations that work inside Claude, and the competitor firewall (Lovable prompts and copy benchmarked against a competitor's resource library and suggested citing a competitor's study; both removed; 6 competitor keywords dropped from the keyword library; one competitor feed dropped from research).
+
+**Team rollout.** Share the app from its page on claude.ai. Everyone with access works on the same database; Contributors and up can write. Each person's Claude use counts against their own plan.
+
+**Limits.** The page cannot browse the web: research briefs come from the queue that Claude Code fills, and the researcher step marks claims it cannot attribute as UNVERIFIED. Token counts in the app are estimates; cost sits on each person's Claude plan, not in the app.
