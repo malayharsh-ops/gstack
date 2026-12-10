@@ -26,6 +26,7 @@ import { refresh, readFreshness } from "./refresh";
 import { buildJsonLd } from "./jsonld";
 import { toHtml, toPdf } from "./export";
 import { STYLE_GUIDE } from "./lib/style-guide";
+import { writeBundle } from "./bundle";
 
 // ---------- schemas ----------
 const KeywordReport = z.object({
@@ -325,6 +326,12 @@ async function pipeline(m: Manifest) {
   await stage(m, "distribution", async () => {
     const text = await callText({ agent: "distributor", shared, docs: [rd(m, "final/article.md"), has(m, "final/infographics/plan.json") ? rd(m, "final/infographics/plan.json") : ""], task: "Write the distribution plan and social pack.", usageLog });
     wr(m, "final/distribution.md", text);
+  });
+
+  // Lovable import file: the editorial app reads this; the engine never writes to its database.
+  await stage(m, "bundle", async () => {
+    const b = writeBundle(m.dir);
+    return `final/lovable-bundle.json: ${b.content_passes.length} passes, ${b.content_visuals.length} visuals${b.notes.length ? `, ${b.notes.length} notes` : ""}`;
   });
 
   await stage(m, "learn", async () => {

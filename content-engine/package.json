@@ -21,7 +21,8 @@
     "kb:intake": "bun scripts/refresh.ts intake",
     "kb:status": "bun scripts/refresh.ts status",
     "competitors": "bun scripts/competitors.ts",
-    "lovable": "bun scripts/lovable.ts"
+    "lovable": "bun scripts/lovable.ts",
+    "bundle": "bun scripts/bundle.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
