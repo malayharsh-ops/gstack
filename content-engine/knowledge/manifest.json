@@ -1,6 +1,6 @@
 {
- "built": "2026-12-10T17:13:30.478Z",
- "total_chunks": 265,
+ "built": "2026-12-10T18:55:21.552Z",
+ "total_chunks": 295,
  "segments": {
   "framework": {
    "sources": 2,
@@ -30,7 +30,7 @@
   "style": {
    "sources": 2,
    "chunks": 47,
-   "chars": 51026
+   "chars": 51112
   },
   "persona": {
    "sources": 11,
@@ -38,14 +38,19 @@
    "chars": 6998
   },
   "research": {
-   "sources": 59,
-   "chunks": 59,
-   "chars": 51316
+   "sources": 57,
+   "chunks": 57,
+   "chars": 49898
   },
   "authority": {
    "sources": 15,
    "chunks": 15,
    "chars": 1616
+  },
+  "keyword": {
+   "sources": 16,
+   "chunks": 32,
+   "chars": 72001
   }
  },
  "sources": [
@@ -126,7 +131,7 @@
    "segment": "style",
    "title": "EC-Council Style Guide v1.5",
    "chunks": 23,
-   "chars": 24652,
+   "chars": 24738,
    "hash": "1b606e2dde8982ea"
   },
   {
@@ -528,7 +533,147 @@
    "chunks": 1,
    "chars": 113,
    "hash": "1eff16bed6ebe62b"
+  },
+  {
+   "id": "keywords:EC-Council (brand)",
+   "segment": "keyword",
+   "title": "EC-Council (brand) keywords by US search volume",
+   "chunks": 2,
+   "chars": 5175,
+   "hash": "87e96a8b44e5d78c"
+  },
+  {
+   "id": "keywords:CEH",
+   "segment": "keyword",
+   "title": "CEH keywords by US search volume",
+   "chunks": 2,
+   "chars": 4666,
+   "hash": "cd7f7b58b8c8b5bf"
+  },
+  {
+   "id": "keywords:AI Programs",
+   "segment": "keyword",
+   "title": "AI Programs keywords by US search volume",
+   "chunks": 2,
+   "chars": 4350,
+   "hash": "fb388144fdc1309f"
+  },
+  {
+   "id": "keywords:CCT",
+   "segment": "keyword",
+   "title": "CCT keywords by US search volume",
+   "chunks": 2,
+   "chars": 5191,
+   "hash": "1de354dc358c0987"
+  },
+  {
+   "id": "keywords:CPENT",
+   "segment": "keyword",
+   "title": "CPENT keywords by US search volume",
+   "chunks": 2,
+   "chars": 4764,
+   "hash": "624e0f34b1a2027b"
+  },
+  {
+   "id": "keywords:Essentials",
+   "segment": "keyword",
+   "title": "Essentials keywords by US search volume",
+   "chunks": 2,
+   "chars": 5178,
+   "hash": "cba19142ab7a5546"
+  },
+  {
+   "id": "keywords:CCISO",
+   "segment": "keyword",
+   "title": "CCISO keywords by US search volume",
+   "chunks": 2,
+   "chars": 5551,
+   "hash": "389534a7c68afe23"
+  },
+  {
+   "id": "keywords:CCSE",
+   "segment": "keyword",
+   "title": "CCSE keywords by US search volume",
+   "chunks": 2,
+   "chars": 4828,
+   "hash": "d04c3c695e64aeac"
+  },
+  {
+   "id": "keywords:CND",
+   "segment": "keyword",
+   "title": "CND keywords by US search volume",
+   "chunks": 2,
+   "chars": 3350,
+   "hash": "a72c14657d042427"
+  },
+  {
+   "id": "keywords:CTIA",
+   "segment": "keyword",
+   "title": "CTIA keywords by US search volume",
+   "chunks": 2,
+   "chars": 4246,
+   "hash": "28be39692ed5e24a"
+  },
+  {
+   "id": "keywords:CHFI",
+   "segment": "keyword",
+   "title": "CHFI keywords by US search volume",
+   "chunks": 2,
+   "chars": 3980,
+   "hash": "8fb7a8973e1d8184"
+  },
+  {
+   "id": "keywords:CSA",
+   "segment": "keyword",
+   "title": "CSA keywords by US search volume",
+   "chunks": 2,
+   "chars": 4459,
+   "hash": "220cac5f5f27cb95"
+  },
+  {
+   "id": "keywords:ECIH",
+   "segment": "keyword",
+   "title": "ECIH keywords by US search volume",
+   "chunks": 2,
+   "chars": 3676,
+   "hash": "244077da87c08c48"
+  },
+  {
+   "id": "keywords:WAHS",
+   "segment": "keyword",
+   "title": "WAHS keywords by US search volume",
+   "chunks": 2,
+   "chars": 3874,
+   "hash": "85737bc1e883672d"
+  },
+  {
+   "id": "keywords:ECDE",
+   "segment": "keyword",
+   "title": "ECDE keywords by US search volume",
+   "chunks": 2,
+   "chars": 3744,
+   "hash": "8241d8c8326c9cd4"
+  },
+  {
+   "id": "keywords:BCC",
+   "segment": "keyword",
+   "title": "BCC keywords by US search volume",
+   "chunks": 2,
+   "chars": 4969,
+   "hash": "ab90042800ef26c2"
   }
  ],
- "research_items": 59
+ "live_items": {
+  "research": 57,
+  "news": 0,
+  "search": 0,
+  "llm": 0,
+  "paper": 0,
+  "own": 0
+ },
+ "competitor_filter": {
+  "dropped": 2,
+  "scrubbed": 2,
+  "keywords_dropped": 6
+ }
 }

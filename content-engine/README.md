@@ -59,7 +59,7 @@ keywords (web search) -> brief (thesis, outline, information-gain plan, infograp
 
 ## Knowledge library
 
-Agents work from the same EC-Council material the Lovable app holds: Style Guide v1.5, Tone of Voice, brand and banner rules, the plagiarism policy, five editorial process documents, the ADG framework draft and controls overview, 22 products, 11 personas, the research scan and 15 authority sources. `bun run kb:build` indexes `knowledge/sources/` into about 265 searchable chunks (local BM25, no embedding provider, no cost). Every run then gets a pack of about 5K tokens with one persona card, the matching product facts, the rules for its format, ADG passages, fresh research leads and the authority list.
+Agents work from the same EC-Council material the Lovable app holds: Style Guide v1.5, Tone of Voice, brand and banner rules, the plagiarism policy, five editorial process documents, the ADG framework draft and controls overview, 22 products, 11 personas, the research scan, 15 authority sources and the 1,615-term keyword ranking library. `bun run kb:build` indexes `knowledge/sources/` into about 295 searchable chunks (local BM25, no embedding provider, no cost). Every run then gets a pack of about 5K tokens with one persona card, the matching product facts, the rules for its format, ADG passages, the latest news, papers, search and LLM platform changes, our own posts on the topic, ranked keywords for the product, and a freshness line.
 
 The internal documents are gitignored. Sync them from Lovable with the `knowledge-library` skill, then `bun run kb:build`. `knowledge/manifest.json` records what is indexed, by segment.
 
@@ -67,6 +67,14 @@ The internal documents are gitignored. Sync them from Lovable with the `knowledg
 bun run kb:search "agentic AI minimum controls" --segment framework,product
 bun run kb:pack --topic "Detecting prompt injection in SOC workflows" --keyword "prompt injection detection" --persona practitioner
 ```
+
+### Live knowledge
+
+`bun run kb:refresh` (twice a week) pulls 46 sources in `config/sources.json` `feeds`: EC-Council's own posts, CISA advisories and KEV, security news, Google and Bing search changes, the main SEO publications, LLM vendor news, arXiv AI security papers, NIST, CISA, OWASP GenAI, MITRE ATLAS, ENISA, UK AISI, and US and Chinese university labs. `--via-claude` covers sources that publish no feed. Runs refresh feeds older than 4 days before building the pack, and the keyword and research stages still search the web live. Your own resources go in `knowledge/sources/intake/` (files or `urls.txt`), then `bun run kb:intake`.
+
+### Competitor firewall
+
+`config/competitors.json` lists 33 training and certification providers, their aliases, 54 certification names and their domains. Nothing on that list can be named, cited or linked in any output, and there is no sign-off override. It is enforced five times: web search blocks their domains, `kb:refresh` and `kb:build` drop items from or about them (and their keywords), the keyword and research stages scrub names and drop their sources before the writer sees them, every agent prompt forbids them, and lint blocks publication on any name, certification or link. `bun run competitors check draft.md` checks a file by hand.
 
 ## Humanize pass and text hygiene
 
@@ -86,7 +94,7 @@ The Lovable Content Engine stays the editorial cockpit: library uploads, persona
 
 16 weighted criteria in `config/rubric.json`, each owned by one reviewer. Pass mark 82 with zero blockers, at most 3 passes, stop early when a pass gains under 2 points.
 
-The deterministic linter (`scripts/lint.ts`, about 35 checks, no model calls) caps criteria when the text fails a measurable rule. No 40 to 60 word answer capsule caps AEO at 5. No References section caps GEO at 4. No byline or reviewer caps AIO at 5. Blockers that stop publication: guaranteed outcomes, competitor names without sign-off, keyword stuffing, 4 or more stock AI phrases, and open `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]` or `[EXPERT INPUT]` placeholders in final mode.
+The deterministic linter (`scripts/lint.ts`, about 35 checks, no model calls) caps criteria when the text fails a measurable rule. No 40 to 60 word answer capsule caps AEO at 5. No References section caps GEO at 4. No byline or reviewer caps AIO at 5. Blockers that stop publication: guaranteed outcomes, any competitor name, certification or link, keyword stuffing, 4 or more stock AI phrases, and open `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]` or `[EXPERT INPUT]` placeholders in final mode.
 
 Search-related criteria (seo, aeo, geo, aio, visuals) now carry 10 of 34 points, up from 4 of 26.
 
@@ -96,6 +104,7 @@ Search-related criteria (seo, aeo, geo, aio, visuals) now carry 10 of 34 points,
 
 ## Staying current
 
+- `bun run kb:refresh` twice a week (cron `23 6 * * 1,4`): news, papers, search and LLM changes, our own posts. `bun run kb:status` shows freshness.
 - `bun scripts/run.ts watch` (or `/thought-leadership-engine:watch`) on the 1st and 15th. Cron: `17 9 1,15 * *`.
 - Approve cards with `bun scripts/run.ts approve watch/<date>.json 1,3`; they are appended to `config/engine-notes.md`, which every writer and reviewer call reads.
 - `bun scripts/run.ts track --questions questions.txt` measures citations. Claude is built in; ChatGPT, Gemini and Perplexity need adapters and their own keys (see `skills/citation-tracker`).

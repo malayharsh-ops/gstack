@@ -17,6 +17,10 @@
     "kb:build": "bun scripts/knowledge.ts build",
     "kb:search": "bun scripts/knowledge.ts search",
     "kb:pack": "bun scripts/knowledge.ts pack",
+    "kb:refresh": "bun scripts/refresh.ts",
+    "kb:intake": "bun scripts/refresh.ts intake",
+    "kb:status": "bun scripts/refresh.ts status",
+    "competitors": "bun scripts/competitors.ts",
     "lovable": "bun scripts/lovable.ts"
   },
   "dependencies": {

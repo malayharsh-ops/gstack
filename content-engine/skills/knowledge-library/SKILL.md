@@ -19,6 +19,12 @@ The library lives in `knowledge/`. Agents never read it whole. Each run builds a
 | research | Research scan items (summaries with URLs, 90-day half-life) | researcher |
 | authority | 15 primary sources (MITRE, NIST, CISA, OWASP, EU AI Act...) | researcher, auditor |
 | learned | `learnings/approved.md` | all |
+| keyword | Keyword ranking library (1,615 terms with US and global search volume, by product and page type), competitor terms removed | keyword-researcher, strategist, writer |
+| news | Security news and CISA KEV from `kb:refresh` (30-day half-life) | researcher, strategist |
+| search | Google, Bing and SEO-industry changes from `kb:refresh` (newest always in the pack) | strategist, writer, search-reviewer |
+| llm | OpenAI, Google, Anthropic, Perplexity, Microsoft, Meta updates from `kb:refresh` | strategist, writer, search-reviewer |
+| paper | AI security papers and white papers: arXiv, NIST, CISA, OWASP GenAI, MITRE ATLAS, ENISA, UK AISI, US and Chinese university labs | researcher |
+| own | EC-Council's published posts (Cybersecurity Exchange feed and sitemap): internal links, no repeated angles | strategist, writer |
 
 `knowledge/sources/` and `knowledge/index.json` are gitignored because they hold internal EC-Council material. `knowledge/manifest.json` (titles, sizes and hashes only) and `knowledge/authority-sources.json` are committed.
 
@@ -32,7 +38,16 @@ The Lovable Content Engine (project `5f2b4bf1-18c0-41d5-9722-4d00b4d428ae`) is t
 4. Personas: `mcp__Lovable__query_database` with `select json_agg(p) from (select name, role, segment, reading_level, summary, goals, pain_points, objections, products, tone, ctas, channels from public.personas) p` to `knowledge/sources/personas.json`.
 5. Research: `select json_agg(r) from (select title, url, content, tags, created_at::date as added from public.kb_chunks where source_type='research') r` to `knowledge/sources/research.json`.
 6. Authority sources: `select category, name, url from public.authority_sources`. Merge new rows into `knowledge/authority-sources.json`, keeping each `use_for` note.
-7. Run `bun scripts/knowledge.ts build` and show the segment table. Report what changed against the previous `knowledge/manifest.json` (new, removed or resized sources).
+7. Keywords: `mcp__Lovable__read_file` on `src/data/keywords.json` to `knowledge/sources/keywords.json` (array of `product, keyword, type, page, globalSv, usSv`).
+8. Run `bun scripts/knowledge.ts build` and show the segment table. Report what changed against the previous `knowledge/manifest.json` (new, removed or resized sources).
+
+## Live feeds (twice a week)
+
+`bun run kb:refresh` pulls every feed in `config/sources.json` `feeds` (own blog, cyber news, search updates, LLM updates, AI security papers) into `knowledge/sources/feeds/`, applies each category's window, drops anything from or about a competitor, and rebuilds the index. `--via-claude` also covers sources with no feed (university labs, NIST and CISA AI pages, Anthropic and Perplexity news) through Claude web search on Sonnet at low effort. `bun run kb:status` shows freshness by category. A run whose feeds are more than 4 days old refreshes them first; a refresh where every source fails keeps the old date, so stale feeds never look fresh.
+
+## Your own resources (intake)
+
+Put anything the agents should know in `knowledge/sources/intake/`: `.md`, `.txt`, `.html`, `.csv`, `.pdf` (needs `pdftotext`), and `urls.txt` with one URL per line (optional `segment | url`, for example `style | https://...`). `bun run kb:intake` turns each into a library document. Competitor URLs are refused and competitor names are removed.
 
 ## Search and packs
 
@@ -46,6 +61,7 @@ bun scripts/knowledge.ts pack --topic "..." --keyword "..." --format blog:seo --
 
 ## Rules for agents
 
+- Never name, cite, link or use as a source another cybersecurity training or certification provider or their certifications. The library, web search, stage outputs and lint all enforce `config/competitors.json`; there is no override.
 - The pack is internal guidance. Never quote it, never cite it as a source, never paste ADG draft text into public copy.
 - Product and exam facts come only from the pack's product facts. Facts marked `[VERIFY]` stay out of published copy until a human confirms them.
 - Research items are leads. Open the URL and cite the primary source.

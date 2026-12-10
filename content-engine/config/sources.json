@@ -1,19 +1,446 @@
 {
   "_note": "Watcher sources are read on the 1st and 15th of each month. 'official' sources can confirm a change; 'industry' sources only raise unconfirmed signals.",
   "watcher": [
-    { "id": "google-status", "name": "Google Search Status Dashboard", "url": "https://status.search.google.com/", "engines": ["google", "gemini"], "tier": "official" },
-    { "id": "google-central-blog", "name": "Google Search Central Blog", "url": "https://developers.google.com/search/blog", "engines": ["google", "gemini"], "tier": "official" },
-    { "id": "google-doc-updates", "name": "Google Search documentation updates", "url": "https://developers.google.com/search/updates", "engines": ["google", "gemini"], "tier": "official" },
-    { "id": "google-ai-features", "name": "Google: AI features and your website", "url": "https://developers.google.com/search/docs/appearance/ai-features", "engines": ["google", "gemini"], "tier": "official" },
-    { "id": "bing-blog", "name": "Bing Webmaster Blog", "url": "https://blogs.bing.com/webmaster/", "engines": ["chatgpt", "bing"], "tier": "official" },
-    { "id": "openai-bots", "name": "OpenAI crawler documentation", "url": "https://platform.openai.com/docs/bots", "engines": ["chatgpt"], "tier": "official" },
-    { "id": "perplexity-bots", "name": "Perplexity crawler documentation", "url": "https://docs.perplexity.ai/guides/bots", "engines": ["perplexity"], "tier": "official" },
-    { "id": "anthropic-bots", "name": "Anthropic crawler documentation", "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler", "engines": ["claude"], "tier": "official" },
-    { "id": "schema-releases", "name": "schema.org releases", "url": "https://schema.org/docs/releases.html", "engines": ["all"], "tier": "official" },
-    { "id": "industry-1", "name": "Search Engine Land", "url": "https://searchengineland.com/library/google", "engines": ["all"], "tier": "industry" },
-    { "id": "industry-2", "name": "Search Engine Roundtable", "url": "https://www.seroundtable.com/", "engines": ["all"], "tier": "industry" }
+    {
+      "id": "google-status",
+      "name": "Google Search Status Dashboard",
+      "url": "https://status.search.google.com/",
+      "engines": [
+        "google",
+        "gemini"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "google-central-blog",
+      "name": "Google Search Central Blog",
+      "url": "https://developers.google.com/search/blog",
+      "engines": [
+        "google",
+        "gemini"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "google-doc-updates",
+      "name": "Google Search documentation updates",
+      "url": "https://developers.google.com/search/updates",
+      "engines": [
+        "google",
+        "gemini"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "google-ai-features",
+      "name": "Google: AI features and your website",
+      "url": "https://developers.google.com/search/docs/appearance/ai-features",
+      "engines": [
+        "google",
+        "gemini"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "bing-blog",
+      "name": "Bing Webmaster Blog",
+      "url": "https://blogs.bing.com/webmaster/",
+      "engines": [
+        "chatgpt",
+        "bing"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "openai-bots",
+      "name": "OpenAI crawler documentation",
+      "url": "https://platform.openai.com/docs/bots",
+      "engines": [
+        "chatgpt"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "perplexity-bots",
+      "name": "Perplexity crawler documentation",
+      "url": "https://docs.perplexity.ai/guides/bots",
+      "engines": [
+        "perplexity"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "anthropic-bots",
+      "name": "Anthropic crawler documentation",
+      "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "engines": [
+        "claude"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "schema-releases",
+      "name": "schema.org releases",
+      "url": "https://schema.org/docs/releases.html",
+      "engines": [
+        "all"
+      ],
+      "tier": "official"
+    },
+    {
+      "id": "industry-1",
+      "name": "Search Engine Land",
+      "url": "https://searchengineland.com/library/google",
+      "engines": [
+        "all"
+      ],
+      "tier": "industry"
+    },
+    {
+      "id": "industry-2",
+      "name": "Search Engine Roundtable",
+      "url": "https://www.seroundtable.com/",
+      "engines": [
+        "all"
+      ],
+      "tier": "industry"
+    }
   ],
-  "authority_domains": ["nist.gov", "cisa.gov", "enisa.europa.eu", "mitre.org", "attack.mitre.org", "nvd.nist.gov", "owasp.org", "ibm.com", "verizon.com", "europa.eu", "iso.org", "sans.edu", "first.org", "cert.org", "ncsc.gov.uk", "fbi.gov", "ic3.gov", "microsoft.com", "google.com", "arxiv.org"],
-  "research_feeds": ["https://www.cisa.gov/news-events/cybersecurity-advisories", "https://isc.sans.edu/", "https://www.bleepingcomputer.com/", "https://thehackernews.com/", "https://www.darkreading.com/", "https://arxiv.org/list/cs.CR/recent"],
-  "internal_link_hubs": ["https://www.eccouncil.org/cybersecurity-exchange/", "https://www.eccouncil.org/train-certify/"]
+  "authority_domains": [
+    "nist.gov",
+    "cisa.gov",
+    "enisa.europa.eu",
+    "mitre.org",
+    "attack.mitre.org",
+    "nvd.nist.gov",
+    "owasp.org",
+    "ibm.com",
+    "verizon.com",
+    "europa.eu",
+    "iso.org",
+    "first.org",
+    "cert.org",
+    "ncsc.gov.uk",
+    "fbi.gov",
+    "ic3.gov",
+    "microsoft.com",
+    "google.com",
+    "arxiv.org"
+  ],
+  "research_feeds": [
+    "https://www.cisa.gov/news-events/cybersecurity-advisories",
+    "https://www.bleepingcomputer.com/",
+    "https://thehackernews.com/",
+    "https://www.darkreading.com/",
+    "https://arxiv.org/list/cs.CR/recent"
+  ],
+  "internal_link_hubs": [
+    "https://www.eccouncil.org/cybersecurity-exchange/",
+    "https://www.eccouncil.org/train-certify/"
+  ],
+  "feeds": {
+    "_note": "Read by scripts/refresh.ts (bun run kb:refresh, twice a week). rss/atom/json-kev/sitemap are fetched directly; 'page' sources and any feed that fails are covered by a Claude web search pass (--via-claude). Every item passes the competitor firewall (config/competitors.json) before it is stored. window_days drops older items; own_blog keeps everything.",
+    "own_blog": {
+      "window_days": 0,
+      "sources": [
+        {
+          "id": "ecc-exchange",
+          "name": "EC-Council Cybersecurity Exchange",
+          "url": "https://www.eccouncil.org/cybersecurity-exchange/feed/",
+          "type": "rss"
+        },
+        {
+          "id": "ecc-sitemap",
+          "name": "EC-Council post sitemap (full archive)",
+          "url": "https://www.eccouncil.org/sitemap_index.xml",
+          "type": "sitemap",
+          "match": "/cybersecurity-exchange/"
+        }
+      ]
+    },
+    "cyber_news": {
+      "window_days": 45,
+      "sources": [
+        {
+          "id": "cisa-advisories",
+          "name": "CISA cybersecurity advisories",
+          "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+          "type": "rss"
+        },
+        {
+          "id": "cisa-kev",
+          "name": "CISA Known Exploited Vulnerabilities",
+          "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+          "type": "json-kev"
+        },
+        {
+          "id": "ncsc-uk",
+          "name": "UK NCSC news and guidance",
+          "url": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml",
+          "type": "rss"
+        },
+        {
+          "id": "thehackernews",
+          "name": "The Hacker News",
+          "url": "https://feeds.feedburner.com/TheHackersNews",
+          "type": "rss"
+        },
+        {
+          "id": "bleepingcomputer",
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/feed/",
+          "type": "rss"
+        },
+        {
+          "id": "darkreading",
+          "name": "Dark Reading",
+          "url": "https://www.darkreading.com/rss.xml",
+          "type": "rss"
+        },
+        {
+          "id": "securityweek",
+          "name": "SecurityWeek",
+          "url": "https://www.securityweek.com/feed/",
+          "type": "rss"
+        },
+        {
+          "id": "krebs",
+          "name": "Krebs on Security",
+          "url": "https://krebsonsecurity.com/feed/",
+          "type": "rss"
+        }
+      ]
+    },
+    "search_updates": {
+      "window_days": 180,
+      "sources": [
+        {
+          "id": "google-central",
+          "name": "Google Search Central Blog",
+          "url": "https://developers.google.com/search/blog",
+          "type": "page"
+        },
+        {
+          "id": "google-status",
+          "name": "Google Search Status Dashboard",
+          "url": "https://status.search.google.com/",
+          "type": "page"
+        },
+        {
+          "id": "bing-webmaster",
+          "name": "Bing Webmaster Blog",
+          "url": "https://blogs.bing.com/webmaster/feed",
+          "type": "rss"
+        },
+        {
+          "id": "sel",
+          "name": "Search Engine Land",
+          "url": "https://searchengineland.com/feed",
+          "type": "rss"
+        },
+        {
+          "id": "ser",
+          "name": "Search Engine Roundtable",
+          "url": "https://www.seroundtable.com/index.xml",
+          "type": "rss"
+        },
+        {
+          "id": "sej",
+          "name": "Search Engine Journal",
+          "url": "https://www.searchenginejournal.com/feed/",
+          "type": "rss"
+        },
+        {
+          "id": "moz",
+          "name": "Moz Blog",
+          "url": "https://moz.com/posts/rss/blog",
+          "type": "rss"
+        },
+        {
+          "id": "ahrefs",
+          "name": "Ahrefs Blog",
+          "url": "https://ahrefs.com/blog/feed/",
+          "type": "rss"
+        },
+        {
+          "id": "semrush",
+          "name": "Semrush Blog",
+          "url": "https://www.semrush.com/blog/feed/",
+          "type": "rss"
+        },
+        {
+          "id": "backlinko",
+          "name": "Backlinko",
+          "url": "https://backlinko.com/feed",
+          "type": "rss"
+        }
+      ]
+    },
+    "llm_updates": {
+      "window_days": 180,
+      "sources": [
+        {
+          "id": "anthropic",
+          "name": "Anthropic news",
+          "url": "https://www.anthropic.com/news",
+          "type": "page"
+        },
+        {
+          "id": "openai",
+          "name": "OpenAI news",
+          "url": "https://openai.com/news/rss.xml",
+          "type": "rss"
+        },
+        {
+          "id": "google-ai",
+          "name": "Google AI blog",
+          "url": "https://blog.google/technology/ai/rss/",
+          "type": "rss"
+        },
+        {
+          "id": "deepmind",
+          "name": "Google DeepMind blog",
+          "url": "https://deepmind.google/blog/rss.xml",
+          "type": "rss"
+        },
+        {
+          "id": "perplexity",
+          "name": "Perplexity hub",
+          "url": "https://www.perplexity.ai/hub",
+          "type": "page"
+        },
+        {
+          "id": "bing-search",
+          "name": "Microsoft Bing search blog",
+          "url": "https://blogs.bing.com/search/feed",
+          "type": "rss"
+        },
+        {
+          "id": "meta-ai",
+          "name": "Meta AI blog",
+          "url": "https://ai.meta.com/blog/",
+          "type": "page"
+        }
+      ]
+    },
+    "ai_security_papers": {
+      "window_days": 365,
+      "sources": [
+        {
+          "id": "arxiv-cr",
+          "name": "arXiv cs.CR (AI and LLM security)",
+          "url": "https://export.arxiv.org/api/query?search_query=cat:cs.CR+AND+(abs:LLM+OR+abs:%22large+language+model%22+OR+abs:agent)&sortBy=submittedDate&sortOrder=descending&max_results=40",
+          "type": "atom"
+        },
+        {
+          "id": "nist-ai",
+          "name": "NIST AI and cybersecurity publications",
+          "url": "https://www.nist.gov/artificial-intelligence",
+          "type": "page"
+        },
+        {
+          "id": "cisa-ai",
+          "name": "CISA AI resources",
+          "url": "https://www.cisa.gov/ai",
+          "type": "page"
+        },
+        {
+          "id": "owasp-genai",
+          "name": "OWASP GenAI Security Project",
+          "url": "https://genai.owasp.org/feed/",
+          "type": "rss"
+        },
+        {
+          "id": "mitre-atlas",
+          "name": "MITRE ATLAS",
+          "url": "https://atlas.mitre.org/",
+          "type": "page"
+        },
+        {
+          "id": "enisa",
+          "name": "ENISA publications",
+          "url": "https://www.enisa.europa.eu/publications",
+          "type": "page"
+        },
+        {
+          "id": "uk-aisi",
+          "name": "UK AI Security Institute",
+          "url": "https://www.aisi.gov.uk/",
+          "type": "page"
+        },
+        {
+          "id": "stanford-hai",
+          "name": "Stanford HAI",
+          "url": "https://hai.stanford.edu/news/rss.xml",
+          "type": "rss"
+        },
+        {
+          "id": "mit-news-cyber",
+          "name": "MIT News: cybersecurity",
+          "url": "https://news.mit.edu/rss/topic/cyber-security",
+          "type": "rss"
+        },
+        {
+          "id": "cmu-cylab",
+          "name": "Carnegie Mellon CyLab",
+          "url": "https://www.cylab.cmu.edu/news/index.html",
+          "type": "page"
+        },
+        {
+          "id": "berkeley-rdi",
+          "name": "UC Berkeley RDI and CLTC",
+          "url": "https://cltc.berkeley.edu/",
+          "type": "page"
+        },
+        {
+          "id": "purdue-cerias",
+          "name": "Purdue CERIAS",
+          "url": "https://www.cerias.purdue.edu/",
+          "type": "page"
+        },
+        {
+          "id": "gatech-scp",
+          "name": "Georgia Tech School of Cybersecurity and Privacy",
+          "url": "https://scp.cc.gatech.edu/news",
+          "type": "page"
+        },
+        {
+          "id": "tsinghua",
+          "name": "Tsinghua University (Institute for AI, NISL)",
+          "url": "https://www.tsinghua.edu.cn/en/",
+          "type": "page"
+        },
+        {
+          "id": "pku",
+          "name": "Peking University",
+          "url": "https://english.pku.edu.cn/",
+          "type": "page"
+        },
+        {
+          "id": "zju",
+          "name": "Zhejiang University",
+          "url": "https://www.zju.edu.cn/english/",
+          "type": "page"
+        },
+        {
+          "id": "sjtu",
+          "name": "Shanghai Jiao Tong University",
+          "url": "https://en.sjtu.edu.cn/",
+          "type": "page"
+        },
+        {
+          "id": "fudan",
+          "name": "Fudan University",
+          "url": "https://www.fudan.edu.cn/en/",
+          "type": "page"
+        },
+        {
+          "id": "cas-iie",
+          "name": "Chinese Academy of Sciences, Institute of Information Engineering",
+          "url": "https://english.iie.cas.cn/",
+          "type": "page"
+        }
+      ]
+    }
+  }
 }

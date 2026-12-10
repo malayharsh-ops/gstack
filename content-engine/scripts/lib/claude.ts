@@ -11,6 +11,9 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { z } from "zod";
 import { ROOT } from "./config";
+import { loadCompetitors } from "../competitors";
+
+const competitorDomains = () => [...new Set(loadCompetitors().domains.map((d) => d.d))];
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 interface StageModel { model: string; effort: Effort; max_tokens: number }
@@ -32,6 +35,7 @@ const DEFAULT_MODELS: Record<string, StageModel> = {
   "feedback-loop": { model: "claude-opus-5-5", effort: "low", max_tokens: 16000 },
   "search-watcher": { model: "claude-opus-5-5", effort: "low", max_tokens: 16000 },
   humanizer: { model: "claude-opus-5-5", effort: "medium", max_tokens: 64000 }, // returns the whole article
+  "feed-scout": { model: "claude-sonnet-5-5", effort: "low", max_tokens: 16000 },
 };
 
 export function stageModel(agent: string): StageModel {
@@ -94,7 +98,9 @@ function buildRequest(o: CallOpts<z.ZodType | undefined>) {
   if (o.docs?.length) content.push({ type: "text", text: o.docs.join("\n\n"), cache_control: { type: "ephemeral" } });
   content.push({ type: "text", text: `${agentPrompt(o.agent)}\n\n## Task\n${o.task}` });
   const tools: Anthropic.Beta.BetaToolUnion[] = o.webSearch
-    ? [{ type: "web_search_20260318", name: "web_search", max_uses: o.webSearch.max_uses, ...(o.webSearch.allowed_domains ? { allowed_domains: o.webSearch.allowed_domains } : {}) }]
+    ? [{ type: "web_search_20260318", name: "web_search", max_uses: o.webSearch.max_uses,
+        // Competitor firewall at the source: search never returns another training provider's pages.
+        ...(o.webSearch.allowed_domains ? { allowed_domains: o.webSearch.allowed_domains } : { blocked_domains: competitorDomains() }) }]
     : [];
   return { m, system, content, tools };
 }

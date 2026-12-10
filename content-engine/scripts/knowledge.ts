@@ -10,9 +10,11 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./lib/config";
+import { isCompetitorUrl, mentionsCompetitor, scrubCompetitors } from "./competitors";
 
 export const KDIR = join(ROOT, "knowledge");
-export const SEGMENTS = ["style", "brand", "policy", "process", "framework", "product", "persona", "research", "authority", "learned", "reference"] as const;
+export const SEGMENTS = ["style", "brand", "policy", "process", "framework", "product", "persona", "research", "authority", "learned", "reference",
+  "news", "search", "llm", "paper", "own", "keyword"] as const;
 export type Segment = (typeof SEGMENTS)[number];
 
 export interface Chunk { id: string; segment: Segment; source: string; title: string; url?: string; date?: string; text: string }
@@ -20,6 +22,15 @@ export interface Index { built: string; chunks: Chunk[]; df: Record<string, numb
 export interface Hit extends Chunk { score: number }
 
 export interface Persona { name: string; role: string; segment: string; reading_level: string; summary: string; goals: string[]; pain_points: string[]; objections: string[]; products: string[]; tone: string; ctas: string[]; channels: string[] }
+/** One item from scripts/refresh.ts (knowledge/sources/feeds/<category>.json). */
+export interface FeedItem { title: string; url: string; date?: string; summary: string; source: string; category: string }
+export interface Keyword { product: string; keyword: string; type: string; page: string; globalSv: number; usSv: number }
+/** Feed category -> library segment. */
+export const FEED_SEGMENT: Record<string, Segment> = { cyber_news: "news", search_updates: "search", llm_updates: "llm", ai_security_papers: "paper", own_blog: "own" };
+/** Segments whose text comes from outside EC-Council: dropped whole when they touch a competitor. */
+const EXTERNAL: Segment[] = ["research", "authority", "news", "search", "llm", "paper", "own"]; // own: a post that names a competitor is never offered as an internal link
+export const filterStats = { dropped: 0, scrubbed: 0, keywords_dropped: 0 };
+
 export interface Product { code: string; name: string; short: string; track: string; level: string; description: string; skills: string[]; roles: string[]; exam: string; prerequisites: string }
 
 const CHUNK_CHARS = 1200;
@@ -102,8 +113,40 @@ export function collect(dir = KDIR): Chunk[] {
     add({ segment: "authority", source: a.url, title: a.name, url: a.url, text: `${a.name} (${a.category}): ${a.use_for ?? ""}. ${a.url}` });
   const learned = join(ROOT, "learnings", "approved.md");
   if (dir === KDIR && existsSync(learned)) for (const t of chunkText(readFileSync(learned, "utf8"))) add({ segment: "learned", source: "learnings/approved.md", title: "Approved learnings", text: t });
-  return chunks;
+
+  // Live feeds (scripts/refresh.ts): news, search and LLM updates, papers, and our own published posts.
+  const feedsDir = join(src, "feeds");
+  if (existsSync(feedsDir)) for (const f of readdirSync(feedsDir).filter((x) => x.endsWith(".json")).sort())
+    for (const it of readJson<FeedItem[]>(join(feedsDir, f), [])) {
+      const seg = FEED_SEGMENT[it.category] ?? "research";
+      add({ segment: seg, source: it.url, title: it.title, url: it.url, date: isoDate(it.date), text: `${it.title}. ${it.summary} (${it.source})` });
+    }
+  // Keyword library (search volumes from the ranking sheet): one chunk per product, highest US volume first.
+  filterStats.keywords_dropped = 0;
+  const kws = readJson<Keyword[]>(join(src, "keywords.json"), []).filter((k) => {
+    if (mentionsCompetitor(k.keyword)) { filterStats.keywords_dropped++; return false; }
+    return true;
+  });
+  const byProduct = new Map<string, Keyword[]>();
+  for (const k of kws) byProduct.set(k.product, [...(byProduct.get(k.product) ?? []), k]);
+  for (const [prod, list] of byProduct) {
+    list.sort((a, b) => b.usSv - a.usSv || b.globalSv - a.globalSv);
+    for (let i = 0; i < Math.min(list.length, 80); i += 40)
+      add({ segment: "keyword", source: `keywords:${prod}`, title: `${prod} keywords by US search volume`, text: list.slice(i, i + 40).map(keywordLine).join("\n") });
+  }
+
+  // Competitor firewall: outside material that names or links another training provider is dropped;
+  // internal guidance keeps its rule but loses the names.
+  filterStats.dropped = 0; filterStats.scrubbed = 0;
+  return chunks.flatMap((c) => {
+    if (EXTERNAL.includes(c.segment) && ((c.url && isCompetitorUrl(c.url)) || mentionsCompetitor(`${c.title} ${c.text}`))) { filterStats.dropped++; return []; }
+    if (c.segment === "keyword" || !mentionsCompetitor(c.text)) return [c];
+    filterStats.scrubbed++;
+    return [{ ...c, text: scrubCompetitors(c.text).text }];
+  });
 }
+
+export const keywordLine = (k: Keyword) => `${k.keyword} (US ${k.usSv}, global ${k.globalSv}${k.page ? `, ${k.page} page` : ""}${/non/i.test(k.type) ? "" : ", branded"})`;
 
 export function buildIndex(chunks: Chunk[]): Index {
   const df: Record<string, number> = {};
@@ -117,6 +160,8 @@ export function buildIndex(chunks: Chunk[]): Index {
 
 /** Segment weights: authored guidance outranks summaries when scores tie. */
 const SEG_WEIGHT: Partial<Record<Segment, number>> = { style: 1.1, brand: 1.1, policy: 1.1, process: 1.05, learned: 1.2, research: 0.9 };
+const HALF_LIFE: Partial<Record<Segment, number>> = { research: 90, news: 30, search: 120, llm: 120, paper: 365 };
+const LIVE: Segment[] = ["research", "news", "search", "llm", "paper", "own"];
 
 export function search(ix: Index, query: string, opts: { k?: number; segments?: Segment[]; today?: string } = {}): Hit[] {
   const q = [...new Set(tokenize(query))];
@@ -137,9 +182,10 @@ export function search(ix: Index, query: string, opts: { k?: number; segments?: 
     }
     if (s <= 0) return;
     s *= SEG_WEIGHT[c.segment] ?? 1;
-    if (c.segment === "research" && c.date) { // half-life of 90 days: stale news sinks
+    const half = HALF_LIFE[c.segment];
+    if (half && c.date) { // stale news sinks: research 90 days, news 30, search and LLM changes 120, papers a year
       const age = (today - Date.parse(c.date)) / 864e5;
-      if (age > 0) s *= Math.pow(0.5, age / 90);
+      if (age > 0) s *= Math.pow(0.5, age / half);
     }
     hits.push({ ...c, score: Math.round(s * 1000) / 1000 });
   });
@@ -171,8 +217,9 @@ export function writeIndex(dir = KDIR) {
   }
   const manifest = {
     built: ix.built, total_chunks: chunks.length, segments,
-    sources: [...bySource.entries()].filter(([, e]) => e.segment !== "research").map(([id, e]) => ({ id, ...e })),
-    research_items: [...bySource.values()].filter((e) => e.segment === "research").length,
+    sources: [...bySource.entries()].filter(([, e]) => !LIVE.includes(e.segment)).map(([id, e]) => ({ id, ...e })),
+    live_items: Object.fromEntries(LIVE.map((g) => [g, [...bySource.values()].filter((e) => e.segment === g).length])),
+    competitor_filter: { ...filterStats },
   };
   writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
   return manifest;
@@ -223,19 +270,37 @@ export function buildPack(o: { topic: string; keyword: string; format: string; p
   const framework = search(ix, q, { k: 3, segments: ["framework"] }).filter((h) => h.score > 2);
   const research = search(ix, q, { k: 5, segments: ["research"], today: o.today }).filter((h) => h.score > 3);
   const authority = ix.chunks.filter((c) => c.segment === "authority");
+  const news = search(ix, q, { k: 4, segments: ["news"], today: o.today }).filter((h) => h.score > 3);
+  const papers = search(ix, q, { k: 3, segments: ["paper"], today: o.today }).filter((h) => h.score > 3);
+  const own = search(ix, q, { k: 6, segments: ["own"] }).filter((h) => h.score > 2);
+  // Search and answer-engine changes apply to every piece, so take the newest regardless of topic.
+  const newest = (g: Segment, n: number) => ix.chunks.filter((c) => c.segment === g && c.date && c.date <= o.today).sort((a, b) => b.date!.localeCompare(a.date!)).slice(0, n);
+  const platform = [...newest("search", 4), ...newest("llm", 3)];
+  const kwChunks = ix.chunks.filter((c) => c.segment === "keyword" && prods.some((p) => c.source === `keywords:${p.code}`));
+  const qt = new Set(tokenize(q));
+  const kwLines = kwChunks.flatMap((c) => c.text.split("\n")).filter((l) => tokenize(l.replace(/\(.*$/, "")).some((t) => qt.has(t))).slice(0, 15);
+  const fresh = readJson<{ refreshed?: string; categories?: Record<string, { newest?: string }> }>(join(dir, "sources", "freshness.json"), {});
+  const ageDays = fresh.refreshed ? Math.round((Date.parse(o.today) - Date.parse(fresh.refreshed)) / 864e5) : null;
+  const line = (c: Chunk) => `- ${c.date ?? ""} ${c.title} (${c.url ?? c.source})`;
   const parts = [
     "# Knowledge pack (from the EC-Council library; internal, do not quote verbatim, do not cite as a public source)",
     persona ? `## Target persona\n${personaText(persona)}` : "",
     prods.length ? `## Product facts (the only allowed source of product and exam facts; keep [VERIFY] items out of copy)\n${prods.map(productText).join("\n\n")}` : "",
     guidance.length ? `## House rules that apply to this piece\n${fmt(guidance)}` : "",
     framework.length ? `## EC-Council framework material (ADG)\n${fmt(framework)}` : "",
+    ageDays === null ? "## Freshness\nLive feeds have never been refreshed. Run `bun run kb:refresh`; until then rely on web search for anything recent." : `## Freshness\nLive feeds refreshed ${fresh.refreshed} (${ageDays} days ago)${ageDays > 4 ? ". STALE: confirm anything time-sensitive with web search before using it." : "."}`,
+    news.length ? `## Latest security news on this topic (confirm and cite the primary source: vendor advisory, CISA, NVD, the original research)\n${fmt(news)}` : "",
     research.length ? `## Recent research leads (summaries: open and cite the primary source, never this summary)\n${fmt(research)}` : "",
+    papers.length ? `## White papers and academic research\n${fmt(papers)}` : "",
+    platform.length ? `## Latest search and AI answer-engine changes (apply to how this piece is structured)\n${platform.map(line).join("\n")}` : "",
+    own.length ? `## Our published posts on this topic (link where relevant; do not repeat their angle)\n${own.map(line).join("\n")}` : "",
+    kwLines.length ? `## Keyword library: ranked terms for ${prods.map((p) => p.short).join(", ")}\n${kwLines.map((l) => `- ${l}`).join("\n")}` : "",
     authority.length ? `## Authority sources to prefer\n${authority.map((a) => `- ${a.text}`).join("\n")}` : "",
   ].filter(Boolean);
   let md = parts.join("\n\n");
   const max = o.maxChars ?? 20000; // about 5K tokens, cached with the run inputs
   if (md.length > max) md = md.slice(0, max) + "\n\n[pack truncated]";
-  return { markdown: md, persona: persona?.name, products: prods.map((p) => p.code), hits: guidance.length + framework.length + research.length };
+  return { markdown: md, persona: persona?.name, products: prods.map((p) => p.code), hits: guidance.length + framework.length + research.length + news.length + papers.length + own.length };
 }
 
 // ---------- CLI ----------

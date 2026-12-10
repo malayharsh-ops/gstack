@@ -21,6 +21,8 @@ import { decide, type Scorecard } from "./score";
 import { InfographicPlan, place, renderAll } from "./infographic";
 import { buildPack, loadIndex } from "./knowledge";
 import { factGuard, hygiene, scanTells } from "./humanize";
+import { scrubCompetitors, scrubJson } from "./competitors";
+import { refresh, readFreshness } from "./refresh";
 import { buildJsonLd } from "./jsonld";
 import { toHtml, toPdf } from "./export";
 import { STYLE_GUIDE } from "./lib/style-guide";
@@ -113,8 +115,10 @@ const runInputs = (m: Manifest) => [
 ].filter(Boolean).join("\n\n");
 
 function lintOpts(m: Manifest, mode: "draft" | "final") {
-  return { format: m.format, keyword: m.keyword, secondary: m.secondary, persona: m.persona, mode, today: m.today, signoffs: m.signoffs };
+  return { format: m.format, keyword: m.keyword, secondary: m.secondary, persona: m.persona, mode, today: m.today };
 }
+
+const FRESH_DAYS = 4; // twice-weekly refresh cadence
 
 // ---------- pipeline ----------
 async function pipeline(m: Manifest) {
@@ -126,6 +130,14 @@ async function pipeline(m: Manifest) {
 
   // Knowledge pack: persona card, product facts, house rules, ADG material, research leads, authority list.
   await stage(m, "knowledge", async () => {
+    // Freshness gate: live feeds older than FRESH_DAYS are refreshed before the pack is built (direct fetch only;
+    // anything unreachable is left to the keyword and research stages, which search the web live).
+    const f = readFreshness();
+    const age = f.refreshed ? (Date.parse(m.today) - Date.parse(f.refreshed)) / 864e5 : Infinity;
+    if (age > FRESH_DAYS && !args.includes("--no-refresh")) {
+      try { const r = await refresh({ today: m.today }); log(`feeds refreshed: ${r.summary}`); }
+      catch (e) { log(`feed refresh failed, continuing with ${f.refreshed ?? "no"} feeds: ${(e as Error).message}`); }
+    }
     if (!loadIndex()) log("knowledge index missing: building from knowledge/sources (run the knowledge-library skill to sync from Lovable)");
     const p = buildPack({ topic: m.topic, keyword: m.keyword, format: m.format, persona: m.persona, personaName: m.personaName, products: m.productCodes, today: m.today });
     wr(m, "00-knowledge.md", p.markdown);
@@ -135,11 +147,13 @@ async function pipeline(m: Manifest) {
 
   await stage(m, "keywords", async () => {
     const text = await callText({ agent: "keyword-researcher", shared, task: `${runInputs(m)}\n\nResearch the primary keyword and its questions now.`, webSearch: { max_uses: 8 }, usageLog });
-    wr(m, "01-keywords.md", text);
-    const k = await jsonFromText(text, KeywordReport, shared, usageLog);
+    // Competitor firewall: later stages read only the scrubbed report.
+    const md = scrubCompetitors(text);
+    wr(m, "01-keywords.md", md.text);
+    const { value: k, removed } = scrubJson(await jsonFromText(text, KeywordReport, shared, usageLog));
     wr(m, "01-keywords.json", JSON.stringify(k, null, 2));
     if (!m.secondary.length) { m.secondary = k.secondary.slice(0, 5); save(m); }
-    return `${k.questions.length} questions, ${k.gaps.length} gaps`;
+    return `${k.questions.length} questions, ${k.gaps.length} gaps${md.removed + removed ? `, ${md.removed + removed} competitor mentions removed` : ""}`;
   });
 
   await stage(m, "brief", async () => {
@@ -152,10 +166,11 @@ async function pipeline(m: Manifest) {
       agent: "researcher", shared, docs: [runInputs(m), `## Brief\n${rd(m, "02-brief.md")}`],
       task: `Build the dossier for this brief. Today is ${m.today}.`, webSearch: { max_uses: 15 }, usageLog,
     });
-    wr(m, "03-dossier.md", text);
-    const d = await jsonFromText(text, Dossier, shared, usageLog);
+    const md = scrubCompetitors(text);
+    wr(m, "03-dossier.md", md.text);
+    const { value: d, removed } = scrubJson(await jsonFromText(text, Dossier, shared, usageLog));
     wr(m, "03-sources.json", JSON.stringify(d, null, 2));
-    return `${d.sources.length} sources, ${d.gaps.length} gaps`;
+    return `${d.sources.length} sources, ${d.gaps.length} gaps${md.removed + removed ? `, ${md.removed + removed} competitor mentions removed` : ""}`;
   });
 
   const planDocs = () => [runInputs(m), `## Brief\n${rd(m, "02-brief.md")}`, `## Keyword report\n${rd(m, "01-keywords.json")}`, `## Dossier\n${rd(m, "03-dossier.md")}`];
@@ -301,7 +316,7 @@ async function pipeline(m: Manifest) {
     wr(m, "final/article.html", html);
     if (m.format === "whitepaper") await toPdf(toHtml(article, { title: meta.title, description: meta.meta_description, print: true }), join(m.dir, "final"), join(m.dir, "final", "whitepaper.pdf"));
     const lastDecision = JSON.parse(rd(m, `07-decision-p${lastPass}.json`));
-    const humanOnly = finalLint.blockers.every((b) => ["placeholders", "competitor_mentions"].includes(b.id));
+    const humanOnly = finalLint.blockers.every((b) => b.id === "placeholders");
     m.status = finalLint.blockers.length === 0 && lastDecision.pass ? "publish_ready" : (lastDecision.total >= r.threshold || lastDecision.action === "needs_human") && humanOnly ? "needs_human" : "needs_revision";
     save(m);
     return `final lint ${finalLint.metrics.passed}/${finalLint.metrics.total} checks, ${finalLint.blockers.length} blockers`;
