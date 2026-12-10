@@ -22,7 +22,7 @@ Both write the same run folder: `runs/<date>-<slug>/` with every stage's output,
 cd content-engine
 bun install
 ant auth login        # or set ANTHROPIC_API_KEY (headless mode only)
-bun test              # 26 deterministic tests, free
+bun test              # 71 deterministic tests, free
 ```
 
 Playwright is needed for PNG, WebP and PDF output (`npm i -D playwright && npx playwright install chromium` if your machine does not have it). Without it, SVG infographics and HTML still work.
@@ -90,13 +90,17 @@ bun scripts/humanize.ts guard before.md after.md
 
 The Lovable Content Engine stays the editorial cockpit: library uploads, persona edits, review queue and approvals. Claude Code reads it through the Lovable MCP tools. `scripts/lovable.ts` uses the Lovable public API for management only (workspaces, projects, publish) with `LOVABLE_API_KEY` stored as a secret.
 
-## How scoring works (rubric v2)
+Every run ends with `final/lovable-bundle.json` (also `bun run bundle runs/<id>`): the article, each review pass and each infographic, shaped like the app's `content_items`, `content_passes` and `content_visuals` tables. The app imports it into the review queue; the engine never writes to the app's database. Approved rules from the app's Learning page are synced to `learnings/approved.md` (local only) and every agent reads them.
+
+## How scoring works (rubric v3)
 
 16 weighted criteria in `config/rubric.json`, each owned by one reviewer. Pass mark 82 with zero blockers, at most 3 passes, stop early when a pass gains under 2 points.
 
 The deterministic linter (`scripts/lint.ts`, about 35 checks, no model calls) caps criteria when the text fails a measurable rule. No 40 to 60 word answer capsule caps AEO at 5. No References section caps GEO at 4. No byline or reviewer caps AIO at 5. Blockers that stop publication: guaranteed outcomes, any competitor name, certification or link, keyword stuffing, 4 or more stock AI phrases, and open `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]` or `[EXPERT INPUT]` placeholders in final mode.
 
 Search-related criteria (seo, aeo, geo, aio, visuals) now carry 10 of 34 points, up from 4 of 26.
+
+The pass mark is checked against editors, not assumed. After reading a finished piece, the editor records `bun run verdict runs/<id> --accepted yes|no --notes "..."`. `bun run calibrate` compares verdicts with final scores, suggests a threshold once 12 verdicts exist, and lists criteria where rejected pieces scored as high as accepted ones. It never edits the rubric: a change is a version bump you make.
 
 ## Formats
 
