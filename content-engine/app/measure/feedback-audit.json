@@ -1,0 +1,285 @@
+{
+ "note": "Team review points, paraphrased, with how firmly each engine holds a draft to them. 1 = a deterministic check or a locked approval step guarantees it (or the feature exists); 0.75 = the main form is checked and a remainder is judged; 0.5 = instructions plus a reviewer's judgement; 0 = not addressed.",
+ "items": [
+  {
+   "id": "T01",
+   "source": "review-1",
+   "issue": "Too technical for the stated reader",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Reader profile caps code by reader as a blocker; reading grade is measured and handed to reviewers; jargon stays a warning plus reviewer judgement."
+  },
+  {
+   "id": "T02",
+   "source": "review-1",
+   "issue": "Drifts from the topic and the search intent",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Outline is a contract: missing or unplanned sections and the wrong structure for the intent are blockers; off-topic keywords are removed before planning and library items about another subject never become sources. Drift inside a planned section is still judged: a blind reading found some in an earlier build."
+  },
+  {
+   "id": "T03",
+   "source": "review-1",
+   "issue": "Weak link to the certification and weak call to action",
+   "v1": 0.5,
+   "v2": 1,
+   "how": "Blocker when the certification appears only at the start or end, or never; mention cap; the missing page link is listed for a person."
+  },
+  {
+   "id": "T04",
+   "source": "review-1",
+   "issue": "A discipline name flagged as a competitor",
+   "v1": 0,
+   "v2": 1,
+   "how": "The term counts as the company only with company context around it; tested."
+  },
+  {
+   "id": "T05",
+   "source": "review-1",
+   "issue": "Editing after the first draft is not intuitive",
+   "v1": 0,
+   "v2": 0.5,
+   "how": "Run panel lists what to fix and what needs a person, re-reviews after a manual edit, lets a named person set a style flag aside. Not yet tried by the team."
+  },
+  {
+   "id": "T06",
+   "source": "review-2",
+   "issue": "Search and answer-engine structure",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "H1, H2s, direct answer and FAQ are planned and checked; the direct-answer length is a warning."
+  },
+  {
+   "id": "T07",
+   "source": "review-2",
+   "issue": "Keywords and headings do not line up",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Primary keyword in the H1 is checked; the listing report shows where it appears; stuffing is a blocker."
+  },
+  {
+   "id": "T08",
+   "source": "review-2",
+   "issue": "Course mentioned only at the end",
+   "v1": 0.5,
+   "v2": 1,
+   "how": "Blocker: the certification must appear in a planned middle section."
+  },
+  {
+   "id": "T09",
+   "source": "review-2",
+   "issue": "Statistics and technical examples not validated",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Every figure must be stated by a source in the evidence list and cited beside it, or come from the product data; code is syntax-checked and needs an expert's sign-off. Product facts carry no reference entry, and source text is not refreshed from the web."
+  },
+  {
+   "id": "T10",
+   "source": "review-2",
+   "issue": "Internal links, contextual calls to action, placeholder links",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "No URL outside the evidence list; placeholders are blockers; the engine cannot add page links because the product data holds none, so they go to a person."
+  },
+  {
+   "id": "T11",
+   "source": "review-2",
+   "issue": "Lower the AI-content score",
+   "v1": 0.5,
+   "v2": 0.5,
+   "how": "Measured voice report and a line-edit pass. No detector is run and no detector result is promised."
+  },
+  {
+   "id": "T12",
+   "source": "review-2",
+   "issue": "A wrong technical example in the text",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Red team reads against source text; every code block needs an expert's sign-off; an inline example still rests on the reviewer."
+  },
+  {
+   "id": "T13",
+   "source": "review-2",
+   "issue": "Opening names a certification before answering",
+   "v1": 1,
+   "v2": 1,
+   "how": "Blocker in both engines; the new one exempts a piece whose title is about the product itself."
+  },
+  {
+   "id": "T14",
+   "source": "review-2",
+   "issue": "Code described as validated by a person",
+   "v1": 0,
+   "v2": 1,
+   "how": "Blocker on any claim that code was tested or validated."
+  },
+  {
+   "id": "T15",
+   "source": "review-2",
+   "issue": "A detection rule that could not work",
+   "v1": 0.5,
+   "v2": 1,
+   "how": "Rule structure check plus expert sign-off before approval."
+  },
+  {
+   "id": "T16",
+   "source": "review-2",
+   "issue": "Third-party figures need verifying",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Figure must match the source text held, and the publisher cited must be the one that states it. Source text is not refreshed from the web."
+  },
+  {
+   "id": "T17",
+   "source": "review-2",
+   "issue": "FAQ questions in question form",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "FAQ questions are planned, counted and must be on the piece's subject; the wording style is judged."
+  },
+  {
+   "id": "T18",
+   "source": "review-2",
+   "issue": "No promise of a job or salary",
+   "v1": 0.5,
+   "v2": 1,
+   "how": "Blocker on outcome guarantees, with negation handling."
+  },
+  {
+   "id": "T19",
+   "source": "review-3",
+   "issue": "Wordy summary",
+   "v1": 1,
+   "v2": 1,
+   "how": "Blocker in both engines."
+  },
+  {
+   "id": "T20",
+   "source": "review-3",
+   "issue": "Certification pitch in the introduction",
+   "v1": 1,
+   "v2": 1,
+   "how": "Blocker in both engines."
+  },
+  {
+   "id": "T21",
+   "source": "review-3",
+   "issue": "Content pitched above the persona",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Code is blocked for that reader; depth of tables and frameworks is judged against the reader rules."
+  },
+  {
+   "id": "T22",
+   "source": "review-3",
+   "issue": "A vulnerability identifier with no source",
+   "v1": 0.5,
+   "v2": 1,
+   "how": "Blocker when a CVE number is not named by a source or the brief."
+  },
+  {
+   "id": "T23",
+   "source": "review-3",
+   "issue": "A figure attributed to the wrong publisher",
+   "v1": 0.5,
+   "v2": 1,
+   "how": "Blocker when the cited publisher is not the one that states the figure."
+  },
+  {
+   "id": "T24",
+   "source": "review-3",
+   "issue": "No reference list",
+   "v1": 1,
+   "v2": 1,
+   "how": "Blocker in both engines."
+  },
+  {
+   "id": "T25",
+   "source": "review-3",
+   "issue": "Choose more than one certification",
+   "v1": 1,
+   "v2": 1,
+   "how": "Present in both."
+  },
+  {
+   "id": "T26",
+   "source": "review-3",
+   "issue": "Newer framework material as a resource",
+   "v1": 0,
+   "v2": 0,
+   "how": "Waiting on the document from the team."
+  },
+  {
+   "id": "T27",
+   "source": "review-3",
+   "issue": "Better personas",
+   "v1": 0.5,
+   "v2": 0.5,
+   "how": "Reader rules are enforced, but the persona library itself is unchanged."
+  },
+  {
+   "id": "T28",
+   "source": "review-3",
+   "issue": "Stronger blog types",
+   "v1": 0.5,
+   "v2": 0.5,
+   "how": "Structure for the intent is enforced; no new blog types were added."
+  },
+  {
+   "id": "T29",
+   "source": "review-4",
+   "issue": "Mixed persona in one piece",
+   "v1": 0.5,
+   "v2": 0.5,
+   "how": "One reader is fixed in the outline and given to every step; judged, not counted."
+  },
+  {
+   "id": "T30",
+   "source": "review-4",
+   "issue": "Forced keywords",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Off-topic keywords are removed before planning and stuffing is a blocker; awkward phrasing is judged."
+  },
+  {
+   "id": "T31",
+   "source": "review-4",
+   "issue": "Jargon left unexplained",
+   "v1": 0.5,
+   "v2": 0.5,
+   "how": "Glossary warning and a plain-language step in both engines; no new check."
+  },
+  {
+   "id": "T32",
+   "source": "review-4",
+   "issue": "Missing author, reviewer and date",
+   "v1": 0.5,
+   "v2": 1,
+   "how": "A person enters them in the app; approval stays locked until then; no model writes a byline."
+  },
+  {
+   "id": "T33",
+   "source": "review-4",
+   "issue": "A command that does not exist",
+   "v1": 0.5,
+   "v2": 0.75,
+   "how": "Expert sign-off on every code block; an inline command still rests on the reviewer."
+  },
+  {
+   "id": "T34",
+   "source": "review-4",
+   "issue": "Verification tags left in the text",
+   "v1": 1,
+   "v2": 1,
+   "how": "Blocker in both; the new engine never writes one."
+  },
+  {
+   "id": "T35",
+   "source": "review-4",
+   "issue": "An appeal to evidence with no source",
+   "v1": 1,
+   "v2": 1,
+   "how": "Blocker in both engines."
+  }
+ ]
+}

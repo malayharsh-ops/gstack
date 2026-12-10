@@ -10,8 +10,13 @@
 !/index.html
 !/vite.claude.config.ts
 !/vitest.claude.config.ts
+!/vitest.measure.config.ts
 !/tsconfig.claude.json
 !/scripts/
+# The measurement harness is tracked. What it writes (drafts made from internal material) never is.
+!/measure/
+/measure/out/
+/measure/fixtures/
 !/src/
 /src/*
 !/src/main.tsx
