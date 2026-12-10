@@ -1,6 +1,6 @@
 {
- "built": "2026-12-10T18:55:21.552Z",
- "total_chunks": 295,
+ "built": "2026-12-10T19:04:32.322Z",
+ "total_chunks": 297,
  "segments": {
   "framework": {
    "sources": 2,
@@ -46,6 +46,11 @@
    "sources": 15,
    "chunks": 15,
    "chars": 1616
+  },
+  "learned": {
+   "sources": 1,
+   "chunks": 2,
+   "chars": 1750
   },
   "keyword": {
    "sources": 16,
@@ -533,6 +538,14 @@
    "chunks": 1,
    "chars": 113,
    "hash": "1eff16bed6ebe62b"
+  },
+  {
+   "id": "learnings/approved.md",
+   "segment": "learned",
+   "title": "Approved learnings",
+   "chunks": 2,
+   "chars": 1750,
+   "hash": "fbb808729c903715"
   },
   {
    "id": "keywords:EC-Council (brand)",

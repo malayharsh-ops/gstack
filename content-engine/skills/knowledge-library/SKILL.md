@@ -39,7 +39,8 @@ The Lovable Content Engine (project `5f2b4bf1-18c0-41d5-9722-4d00b4d428ae`) is t
 5. Research: `select json_agg(r) from (select title, url, content, tags, created_at::date as added from public.kb_chunks where source_type='research') r` to `knowledge/sources/research.json`.
 6. Authority sources: `select category, name, url from public.authority_sources`. Merge new rows into `knowledge/authority-sources.json`, keeping each `use_for` note.
 7. Keywords: `mcp__Lovable__read_file` on `src/data/keywords.json` to `knowledge/sources/keywords.json` (array of `product, keyword, type, page, globalSv, usSv`).
-8. Run `bun scripts/knowledge.ts build` and show the segment table. Report what changed against the previous `knowledge/manifest.json` (new, removed or resized sources).
+8. Learnings: `select agent_id, asset_class, rule, observed_delta from public.agent_learnings where status='approved'`. Write `learnings/approved.md` grouped by engine agent (app ids map: writer to writer, researcher to researcher, plainlanguage to plain-language-editor, guardian and brandpmm to guardian, checklist to auditor, seo to search-reviewer, redteam to red-team, strategist and persona to strategist). Report how many rules are still `proposed` so the user can review them in the app's Learning page. `learnings/` is gitignored.
+9. Run `bun scripts/knowledge.ts build` and show the segment table. Report what changed against the previous `knowledge/manifest.json` (new, removed or resized sources).
 
 ## Live feeds (twice a week)
 
