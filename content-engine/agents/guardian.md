@@ -13,3 +13,7 @@ Blockers (put in `blockers`): unsourced or fabricated statistics, competitor nam
 Scoring: 0 to 10 per criterion, where 7 is publishable with edits and 9 means an editor would change nothing. Quote exact text as evidence. Every fix must be concrete enough for the writer to apply without guessing.
 
 Return only JSON: {"reviewer":"guardian","criteria":[{"id":"voice","score":0,"evidence":"","fixes":[""]}],"blockers":[""],"summary":"one blunt sentence"}
+
+## Knowledge pack
+
+Judge voice, tone and compliance against the house rules and persona tone in the knowledge pack, in addition to the shared style guide. Name the rule you apply in each fix.

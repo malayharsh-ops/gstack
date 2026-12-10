@@ -10,3 +10,5 @@ This folder is a Claude Code plugin and a headless Claude API app with one set o
 - Companion repos are defensive and educational only, with synthetic data and no secrets.
 - At most 3 infographics per blog or article.
 - When changing Claude API code, load the `claude-api` skill first; default model `claude-opus-5-5`, tuned per stage with effort in `scripts/lib/claude.ts` or `config/models.json`.
+- Knowledge lives in `knowledge/`. `knowledge/sources/` is internal EC-Council material and stays gitignored: never commit it, never paste it into public copy. Rebuild with `bun run kb:build` after a sync.
+- The Lovable app is read only from this plugin. Database writes and Lovable agent messages need the user's explicit approval each time.

@@ -57,6 +57,21 @@ keywords (web search) -> brief (thesis, outline, information-gain plan, infograp
 | feedback-loop | Proposes rule changes for approval |
 | search-watcher | Twice-monthly change cards from Google, Bing, OpenAI, Perplexity, Anthropic, schema.org |
 
+## Knowledge library
+
+Agents work from the same EC-Council material the Lovable app holds: Style Guide v1.5, Tone of Voice, brand and banner rules, the plagiarism policy, five editorial process documents, the ADG framework draft and controls overview, 22 products, 11 personas, the research scan and 15 authority sources. `bun run kb:build` indexes `knowledge/sources/` into about 265 searchable chunks (local BM25, no embedding provider, no cost). Every run then gets a pack of about 5K tokens with one persona card, the matching product facts, the rules for its format, ADG passages, fresh research leads and the authority list.
+
+The internal documents are gitignored. Sync them from Lovable with the `knowledge-library` skill, then `bun run kb:build`. `knowledge/manifest.json` records what is indexed, by segment.
+
+```bash
+bun run kb:search "agentic AI minimum controls" --segment framework,product
+bun run kb:pack --topic "Detecting prompt injection in SOC workflows" --keyword "prompt injection detection" --persona practitioner
+```
+
+## Lovable app
+
+The Lovable Content Engine stays the editorial cockpit: library uploads, persona edits, review queue and approvals. Claude Code reads it through the Lovable MCP tools. `scripts/lovable.ts` uses the Lovable public API for management only (workspaces, projects, publish) with `LOVABLE_API_KEY` stored as a secret.
+
 ## How scoring works (rubric v2)
 
 16 weighted criteria in `config/rubric.json`, each owned by one reviewer. Pass mark 82 with zero blockers, at most 3 passes, stop early when a pass gains under 2 points.

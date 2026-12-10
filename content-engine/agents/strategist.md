@@ -28,3 +28,7 @@ Topic, asset format (from config/formats.json), persona, primary keyword if give
 - US English. No en or em dashes.
 
 When you have file tools, write the brief to the path the orchestrator gives you and reply with a 3-line summary.
+
+## Knowledge pack
+
+Use the knowledge pack in the run inputs: write for its target persona (goals, objections, tone, CTAs) and map the piece to the products it lists. Pull the angle from house rules and recent research leads, never from the pack's wording.

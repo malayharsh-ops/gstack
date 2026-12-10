@@ -3,7 +3,8 @@
 // so a run can be resumed after any failure and never sits in an unknown state.
 //
 //   bun scripts/run.ts create --topic "Kerberoasting detection" --format blog:seo --keyword "kerberoasting detection" \
-//        --persona practitioner [--secondary "a,b"] [--sme sme.md] [--product product.md] [--author author.json] \
+//        --persona practitioner [--persona-name "SOC Analyst Sofia"] [--product-code CSA,CTIA] [--secondary "a,b"] \
+//        [--sme sme.md] [--product product.md] [--author author.json] \
 //        [--reviewer reviewer.json] [--url https://...] [--batch] [--today YYYY-MM-DD]
 //   bun scripts/run.ts resume runs/<id>
 //   bun scripts/run.ts audit draft.md --format blog:seo --keyword "..."
@@ -18,6 +19,7 @@ import { RefusalError, batchJson, callJson, callText, jsonFromText } from "./lib
 import { lint, type LintResult } from "./lint";
 import { decide, type Scorecard } from "./score";
 import { InfographicPlan, place, renderAll } from "./infographic";
+import { buildPack, loadIndex } from "./knowledge";
 import { buildJsonLd } from "./jsonld";
 import { toHtml, toPdf } from "./export";
 import { STYLE_GUIDE } from "./lib/style-guide";
@@ -52,7 +54,7 @@ const Person = z.object({ name: z.string(), jobTitle: z.string().optional(), cre
 interface Manifest {
   id: string; dir: string; created: string; today: string;
   topic: string; format: string; persona: "beginner" | "practitioner" | "executive"; keyword: string; secondary: string[];
-  url: string; batch: boolean; sme?: string; product?: string; author?: z.infer<typeof Person>; reviewer?: z.infer<typeof Person>;
+  url: string; batch: boolean; sme?: string; product?: string; personaName?: string; productCodes?: string[]; author?: z.infer<typeof Person>; reviewer?: z.infer<typeof Person>;
   stages: Record<string, { status: "done" | "error"; at: string; note?: string }>;
   passes: { n: number; total: number; action: string; blockers: number }[];
   signoffs: { competitor_mentions?: boolean };
@@ -106,7 +108,8 @@ const runInputs = (m: Manifest) => [
   m.reviewer ? `## Reviewer\n${JSON.stringify(m.reviewer)}` : "## Reviewer\nNot supplied: use [REVIEWER].",
   m.sme ? `## SME notes (the only allowed source of first-hand experience)\n${m.sme}` : "## SME notes\nNone supplied. Request specifics with [EXPERT INPUT: ...].",
   m.product ? `## Product data (the only allowed source of product and exam facts)\n${m.product}` : "",
-].join("\n\n");
+  has(m, "00-knowledge.md") ? rd(m, "00-knowledge.md") : "",
+].filter(Boolean).join("\n\n");
 
 function lintOpts(m: Manifest, mode: "draft" | "final") {
   return { format: m.format, keyword: m.keyword, secondary: m.secondary, persona: m.persona, mode, today: m.today, signoffs: m.signoffs };
@@ -119,6 +122,15 @@ async function pipeline(m: Manifest) {
   const fmt = formatFor(m.format);
   const r = rubricFor(m.format);
   m.status = "running"; save(m);
+
+  // Knowledge pack: persona card, product facts, house rules, ADG material, research leads, authority list.
+  await stage(m, "knowledge", async () => {
+    if (!loadIndex()) log("knowledge index missing: building from knowledge/sources (run the knowledge-library skill to sync from Lovable)");
+    const p = buildPack({ topic: m.topic, keyword: m.keyword, format: m.format, persona: m.persona, personaName: m.personaName, products: m.productCodes, today: m.today });
+    wr(m, "00-knowledge.md", p.markdown);
+    wr(m, "00-knowledge.json", JSON.stringify({ persona: p.persona, products: p.products, hits: p.hits, chars: p.markdown.length }, null, 2));
+    return `persona ${p.persona ?? "none"}, products ${p.products.join(",") || "none"}, ${p.hits} passages`;
+  });
 
   await stage(m, "keywords", async () => {
     const text = await callText({ agent: "keyword-researcher", shared, task: `${runInputs(m)}\n\nResearch the primary keyword and its questions now.`, webSearch: { max_uses: 8 }, usageLog });
@@ -310,6 +322,7 @@ async function main() {
       secondary: opt("secondary")?.split(",").map((s) => s.trim()).filter(Boolean) ?? [],
       url: opt("url") ?? `${brand().organization.blog_url}${slug(opt("keyword") ?? topic)}/`, batch: args.includes("--batch"),
       sme: readMaybe(opt("sme")), product: readMaybe(opt("product")),
+      personaName: opt("persona-name"), productCodes: opt("product-code")?.split(",").map((s) => s.trim()).filter(Boolean),
       author: opt("author") ? Person.parse(JSON.parse(readFileSync(opt("author")!, "utf8"))) : undefined,
       reviewer: opt("reviewer") ? Person.parse(JSON.parse(readFileSync(opt("reviewer")!, "utf8"))) : undefined,
       stages: {}, passes: [], signoffs: {}, status: "running",

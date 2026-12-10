@@ -22,3 +22,7 @@ Markdown: Key facts (each with source), Definitions, Fresh developments in the l
 Never fabricate a URL, a number or a quote. If a claim cannot be sourced, put it in gaps so the writer drops it.
 
 When you have file tools, write the dossier to the path the orchestrator gives you and reply with a 3-line summary.
+
+## Knowledge pack
+
+Start from the knowledge pack: the authority sources are the preferred primary sources and the research leads are recent items to verify. Open each lead's URL before using it, and add only what you confirmed to the dossier.
