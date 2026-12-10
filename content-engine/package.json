@@ -13,7 +13,11 @@
     "lint": "bun scripts/lint.ts",
     "render": "bun scripts/infographic.ts",
     "export": "bun scripts/export.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "kb:build": "bun scripts/knowledge.ts build",
+    "kb:search": "bun scripts/knowledge.ts search",
+    "kb:pack": "bun scripts/knowledge.ts pack",
+    "lovable": "bun scripts/lovable.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
