@@ -68,6 +68,16 @@ bun run kb:search "agentic AI minimum controls" --segment framework,product
 bun run kb:pack --topic "Detecting prompt injection in SOC workflows" --keyword "prompt injection detection" --persona practitioner
 ```
 
+## Humanize pass and text hygiene
+
+After the review loop converges, one `humanize` stage edits the draft with the vendored [blader/humanizer](https://github.com/blader/humanizer) skill (MIT, `skills/humanizer/`), the most-starred agent skill for removing AI writing patterns. `scripts/humanize.ts` does the deterministic parts: it scans for the patterns text matching can find (lint check `ai_tells`, caps voice at 7), strips invisible Unicode (lint check `invisible_chars`, a publish blocker), and runs a fact guard that throws the rewrite away if it drops any number, citation, URL, CVE, ATT&CK ID, credential name, placeholder or code block. The goal is prose readers trust. It does not try to get past AI detectors.
+
+```bash
+bun scripts/humanize.ts scan draft.md
+bun scripts/humanize.ts clean draft.md
+bun scripts/humanize.ts guard before.md after.md
+```
+
 ## Lovable app
 
 The Lovable Content Engine stays the editorial cockpit: library uploads, persona edits, review queue and approvals. Claude Code reads it through the Lovable MCP tools. `scripts/lovable.ts` uses the Lovable public API for management only (workspaces, projects, publish) with `LOVABLE_API_KEY` stored as a secret.

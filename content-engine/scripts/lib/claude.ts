@@ -31,6 +31,7 @@ const DEFAULT_MODELS: Record<string, StageModel> = {
   distributor: { model: "claude-opus-5-5", effort: "low", max_tokens: 16000 },
   "feedback-loop": { model: "claude-opus-5-5", effort: "low", max_tokens: 16000 },
   "search-watcher": { model: "claude-opus-5-5", effort: "low", max_tokens: 16000 },
+  humanizer: { model: "claude-opus-5-5", effort: "medium", max_tokens: 64000 }, // returns the whole article
 };
 
 export function stageModel(agent: string): StageModel {

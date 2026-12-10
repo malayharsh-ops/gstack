@@ -20,6 +20,7 @@ import { lint, type LintResult } from "./lint";
 import { decide, type Scorecard } from "./score";
 import { InfographicPlan, place, renderAll } from "./infographic";
 import { buildPack, loadIndex } from "./knowledge";
+import { factGuard, hygiene, scanTells } from "./humanize";
 import { buildJsonLd } from "./jsonld";
 import { toHtml, toPdf } from "./export";
 import { STYLE_GUIDE } from "./lib/style-guide";
@@ -230,8 +231,33 @@ async function pipeline(m: Manifest) {
   const lastPass = Math.max(...m.passes.map((p) => p.n));
   const lastDraft = `04-draft-p${has(m, `04-draft-p${lastPass + 1}.md`) && m.passes.at(-1)?.action === "revise" ? lastPass + 1 : lastPass}.md`;
 
+  // Humanize: one voice-editing pass on the converged draft (skills/humanizer). The rewrite is kept only
+  // if every protected fact survives and lint gets no worse; otherwise the reviewed draft ships unchanged.
+  await stage(m, "humanize", async () => {
+    const before = hygiene(rd(m, lastDraft)).clean;
+    const tellsBefore = scanTells(before);
+    let out = before;
+    let note = "no strong patterns, skipped rewrite";
+    if (tellsBefore.strong > 0 || tellsBefore.weakPer1000 > 4) {
+      const skill = readFileSync(join(ROOT, "skills", "humanizer", "SKILL.md"), "utf8").replace(/^---[\s\S]*?---\s*/, "");
+      const draft = await callText({ agent: "humanizer", shared, docs: [`## Humanizer skill\n${skill}`, has(m, "00-knowledge.md") ? rd(m, "00-knowledge.md") : ""].filter(Boolean),
+        task: `Embedded mode. Patterns found by the scanner: ${JSON.stringify(tellsBefore.bySection)}. Edit this article and return only the full final Markdown.\n\n${before}`, usageLog });
+      const after = hygiene(draft.trim() + "\n").clean;
+      const guard = factGuard(before, after);
+      const lb = lint(before, lintOpts(m, "draft"));
+      const la = lint(after, lintOpts(m, "draft"));
+      const worse = la.blockers.length > lb.blockers.length || la.checks.filter((c) => !c.pass).length > lb.checks.filter((c) => !c.pass).length + 1;
+      wr(m, "08-humanize-candidate.md", after);
+      wr(m, "08-humanize-report.json", JSON.stringify({ before: tellsBefore.bySection, after: scanTells(after).bySection, guard, lint_failed_before: lb.checks.filter((c) => !c.pass).map((c) => c.id), lint_failed_after: la.checks.filter((c) => !c.pass).map((c) => c.id) }, null, 2));
+      if (guard.ok && !worse) { out = after; note = `patterns ${tellsBefore.strong}+${tellsBefore.weak} -> ${scanTells(after).strong}+${scanTells(after).weak}`; }
+      else note = `rewrite rejected (${guard.ok ? "lint got worse" : `dropped ${guard.missing.slice(0, 3).join(", ")}`}); kept reviewed draft`;
+    }
+    wr(m, "08-humanized.md", out);
+    return note;
+  });
+
   await stage(m, "visuals", async () => {
-    const article = rd(m, lastDraft);
+    const article = rd(m, "08-humanized.md");
     const plan = await callJson({ agent: "visual-director", shared, docs: [`## Brief\n${rd(m, "02-brief.md")}`, `## Final article\n${article}`], task: `Plan at most ${fmt.infographics_max} infographics. Primary keyword: ${m.keyword}.`, schema: InfographicPlan, usageLog });
     const res = await renderAll(plan.infographics, join(m.dir, "final", "infographics"), { format: m.format, keyword: m.keyword });
     const placed = place(article, res.rendered, "infographics", res.rasterError ? "svg" : "webp");

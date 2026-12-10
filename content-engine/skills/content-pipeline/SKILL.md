@@ -36,6 +36,11 @@ Give it the inputs, brief, keyword json, dossier, author, reviewer and SME notes
 
 Never override the scorer. If the score is capped, the fix is in the text, not in the score.
 
+## 5b. Humanize (subagent: humanizer), once, after the loop ends
+1. `bun scripts/humanize.ts clean runs/<id>/<last draft>.md -o runs/<id>/08-before.md`, then `bun scripts/humanize.ts scan runs/<id>/08-before.md`.
+2. If the scan reports any strong pattern or more than 4 weak ones per 1,000 words, give the `humanizer` subagent `skills/humanizer/SKILL.md`, the knowledge pack and the draft; it returns the full edited Markdown (embedded mode). Save it as `08-humanize-candidate.md`.
+3. `bun scripts/humanize.ts guard runs/<id>/08-before.md runs/<id>/08-humanize-candidate.md`. Keep the candidate only if the guard passes and lint gets no worse; otherwise keep the reviewed draft. Save the result as `08-humanized.md` and use it for every later step.
+
 ## 6. Infographics (subagent: visual-director, at most 3)
 Give it the final draft and the brief's slots. Save its JSON as `final/infographics/plan.json`, copy the draft to `final/article.md`, then run `bun scripts/infographic.ts runs/<id>/final/infographics/plan.json --out runs/<id>/final/infographics --format <format> --keyword "<primary>" --article runs/<id>/final/article.md`. Open each PNG and check it reads in 3 seconds on a phone; if one does not, fix the spec and re-render. Fix any validation error the script reports.
 
