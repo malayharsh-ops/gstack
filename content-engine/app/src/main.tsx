@@ -10,6 +10,7 @@ import { RouterProvider, createHashHistory, createRouter } from "@tanstack/react
 import { routeTree } from "./routeTree.gen";
 import { onDataChange } from "./claude/supabase-shim";
 import { initDesktop } from "./claude/desktop";
+import { resumeInterrupted, timing } from "./claude/v2/runner";
 import "./styles.css";
 
 // Same router options as src/router.tsx, with hash history: an artifact is one page, so routes live after the #.
@@ -32,6 +33,13 @@ let pending: ReturnType<typeof setTimeout> | undefined;
 onDataChange(() => { clearTimeout(pending); pending = setTimeout(() => void queryClient.invalidateQueries(), 400); });
 
 void initDesktop();
+
+// A run belongs to the piece, not to a page. One that was cut off by a closed tab or a reload carries on
+// when the app opens: checked now, and once more after the point where a run that was live a moment ago
+// counts as cut off.
+const pickUp = () => void resumeInterrupted().catch(() => undefined);
+pickUp();
+setTimeout(pickUp, timing.staleMs + 10_000);
 
 createRoot(document.getElementById("app")!).render(
   <StrictMode>

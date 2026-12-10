@@ -16,11 +16,13 @@ export const TABLE_DEFAULTS: Record<string, Record<string, unknown>> = {
   rubric_settings: { threshold: 80, max_passes: 3, updated_at: "now()" },
   // Claude app only: jobs the Claude Code worker picks up (live web research the page cannot do itself).
   research_jobs: { status: "queued", result: null, error: null, created_at: "now()", finished_at: null },
+  // Claude app only: where a piece's run stands, saved at every stage so a closed tab loses one stage at most.
+  run_state: { status: "running", cursor: "plan", pass: 0, note: "", error: null, steps: {}, done: [], warnings: [], calls: [], started_at: "now()", heartbeat_at: "now()", finished_at: null },
   user_feedback: { asset_class: "", agent_id: "", criterion_id: "", rating: null, verdict: "", note: "", created_at: "now()", processed_at: null },
 };
 
 /** Tables whose natural key is not `id`; upserts match on these and the key becomes the document id. */
-export const ON_CONFLICT: Record<string, string> = { rubric_settings: "asset_class" };
-export const KEY_FIELD: Record<string, string> = { rubric_settings: "asset_class" };
+export const ON_CONFLICT: Record<string, string> = { rubric_settings: "asset_class", run_state: "item_id" };
+export const KEY_FIELD: Record<string, string> = { rubric_settings: "asset_class", run_state: "item_id" };
 
 export const TABLES = Object.keys(TABLE_DEFAULTS);
