@@ -1,9 +1,15 @@
+// Some Claude views refuse localStorage; Lovable's theme switch reads it, so give it a working stand-in.
+try { window.localStorage.getItem("probe"); } catch {
+  const mem = new Map<string, string>();
+  Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, String(v)), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear(), key: (i: number) => [...mem.keys()][i] ?? null, get length() { return mem.size; } } });
+}
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient } from "@tanstack/react-query";
 import { RouterProvider, createHashHistory, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { onDataChange } from "./claude/supabase-shim";
+import { initDesktop } from "./claude/desktop";
 import "./styles.css";
 
 // Same router options as src/router.tsx, with hash history: an artifact is one page, so routes live after the #.
@@ -24,6 +30,8 @@ declare module "@tanstack/react-router" {
 // the Claude Code worker), refresh what is on screen. Debounced so bursts cause one refetch.
 let pending: ReturnType<typeof setTimeout> | undefined;
 onDataChange(() => { clearTimeout(pending); pending = setTimeout(() => void queryClient.invalidateQueries(), 400); });
+
+void initDesktop();
 
 createRoot(document.getElementById("app")!).render(
   <StrictMode>

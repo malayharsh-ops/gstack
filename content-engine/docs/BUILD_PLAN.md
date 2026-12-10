@@ -294,6 +294,7 @@ Cost per piece, time per piece and editor acceptance rate. Phase 2 produces the 
 | Gemini images and image review | Claude draws on-brand SVG infographics, rendered to PNG; Claude reviews the rendered image | Built |
 | Research cron (feeds) | Job queue in the app; Claude Code fetches feeds and writes briefs (`skills/app-worker`) | Built; runs when you ask Claude Code or on a schedule you approve |
 | All Lovable data | One-click import through the Lovable connector, read only, every row with its original id, big rows read in slices | Built; you press the button once |
+| A browser tab on lovable.app | Installs as a desktop app (own window, Dock or taskbar icon, review-count badge) from the Claude desktop app on Mac, Windows or Linux; opens on Android and iPhone in the Claude mobile app with a phone layout | Built; phone sizes checked on Android and iPhone screen sizes with no sideways scrolling on any page |
 | Visual image files in Lovable storage | Briefs, prompts, alt text and captions import; images are redrawn with one click each | The storage files cannot be reached from the app |
 
 **Changes from the Lovable code.** Each is a build-time patch that must match exactly once (`app/src/claude/patches.ts`): no embeddings, downloads and delete confirmations that work inside Claude, and the competitor firewall (Lovable prompts and copy benchmarked against a competitor's resource library and suggested citing a competitor's study; both removed; 6 competitor keywords dropped from the keyword library; one competitor feed dropped from research).

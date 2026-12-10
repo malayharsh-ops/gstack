@@ -2,5 +2,13 @@
   "title": "EC-Council Content Engine",
   "slug": "e63a869e-298a-4d25-8d83-5de059229ab1",
   "url": "https://claude.ai/artifact/VRvDHFF446Y6BE8nRgSABJ",
-  "capabilities": ["db", "user", "sample (images)", "assets", "downloads", "mcp: Lovable query_database (import only)"]
+  "capabilities": [
+    "db",
+    "user",
+    "sample (images)",
+    "assets",
+    "downloads",
+    "mcp: Lovable query_database (import only)",
+    "desktop (install as Mac, Windows or Linux app)"
+  ]
 }

@@ -19,11 +19,24 @@ Live app (private to its owner until shared): see `ARTIFACT.json`.
 | Twice-weekly research cron | "Run research scan" files a job; Claude Code fetches the feeds and fills the library (`skills/app-worker`, `scripts/app-research.ts`). |
 | Lovable data | One click on **Import from Lovable** copies every table through your Lovable connector, read-only. |
 
+## Where it runs
+
+| Device | How to open it |
+|---|---|
+| Mac, Windows or Linux | Open the app's link in the Claude desktop app and press **Install app** at the bottom of the sidebar. It gets its own window, its red "CE" icon in the Dock or taskbar, and a badge with the number of pieces waiting in review. |
+| Android or iPhone | Open the same link in the Claude mobile app (or claude.ai in the phone's browser) while signed in. The page menu sits at the top of the screen, every page fits the phone's width, and tap targets are 44px. |
+| Any browser | The link on claude.ai, signed in. |
+
+Every device uses the same database, so a piece started on the laptop is in the Library on the phone.
+Run the one-time **Import from Lovable** from a computer.
+
 ## Build
 
 The Lovable source is copied in locally (it is internal and this repository is public, so it is
 git-ignored). Every change the Claude app needs is a build-time patch in `src/claude/patches.ts`; each
 must match exactly once, so a changed Lovable file fails the build instead of shipping half-patched.
+One of them names the source folders for Tailwind: it skips git-ignored files when it scans a folder,
+so without it most of the styling would silently drop out of the build.
 
 ```bash
 bun install
