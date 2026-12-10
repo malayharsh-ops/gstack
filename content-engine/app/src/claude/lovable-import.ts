@@ -17,6 +17,13 @@ export const IMPORT_TABLES = [
 ] as const;
 export type ImportTable = (typeof IMPORT_TABLES)[number];
 const KEY: Partial<Record<ImportTable, string>> = { rubric_settings: "asset_class" };
+// Pieces that never finished generating are left behind, with their partial passes and visuals.
+const UNFINISHED = `select id from content_items where status = 'generating'`;
+const WHERE: Partial<Record<ImportTable, string>> = {
+  content_items: `where t.status <> 'generating'`,
+  content_passes: `where t.item_id not in (${UNFINISHED})`,
+  content_visuals: `where t.item_id not in (${UNFINISHED})`,
+};
 
 export interface ImportProgress { table: string; done: number; total: number; message: string }
 export interface ImportReport { tables: Record<string, { source: number; imported: number; failed: number }>; errors: string[]; visualsNeedingRender: number }
@@ -50,7 +57,7 @@ export async function importFromLovable(onProgress: (p: ImportProgress) => void 
     const stat = { source: 0, imported: 0, failed: 0 };
     report.tables[table] = stat;
     try {
-      const index = await sql<{ k: string; n: number }>(`select ${key}::text as k, length(${JSONROW}) as n from ${table} t`);
+      const index = await sql<{ k: string; n: number }>(`select ${key}::text as k, length(${JSONROW}) as n from ${table} t ${WHERE[table] ?? ""}`);
       stat.source = index.length;
       onProgress({ table, done: 0, total: index.length, message: `Reading ${index.length} ${table.replace(/_/g, " ")}` });
       // Small rows in batches, big rows in slices.
