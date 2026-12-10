@@ -10,6 +10,7 @@
 !/index.html
 !/vite.claude.config.ts
 !/vitest.claude.config.ts
+!/tsconfig.claude.json
 !/scripts/
 !/src/
 /src/*

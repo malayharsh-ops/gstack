@@ -90,9 +90,9 @@ export const PATCHES: Patch[] = [
   { file: "src/routes/__root.tsx", why: "Phones: 44px touch targets in the page menu.",
     find: "className=\"whitespace-nowrap rounded px-2 py-1 text-xs text-muted-foreground\"",
     replace: "className=\"flex min-h-[44px] items-center whitespace-nowrap rounded px-3 text-sm text-muted-foreground\"" },
-  { file: "src/styles.css", why: "Tailwind skips git-ignored files when it scans a folder, and the Lovable sources are git-ignored here, so name each source folder explicitly or most of the app's styling is never generated.",
+  { file: "src/styles.css", why: "Tailwind skips git-ignored files when it scans a folder, and the Lovable sources are git-ignored here, so name each source folder explicitly or most of the app's styling is never generated. The routes folder itself is tracked (only its files are ignored), so its files are named by pattern.",
     find: "@source \"../src\";",
-    replace: "@source \"./lib\";\n@source \"./routes\";\n@source \"./components\";\n@source \"./data\";\n@source \"./hooks\";\n@source \"./claude\";" },
+    replace: "@source \"./lib\";\n@source \"./routes/**/*.{ts,tsx}\";\n@source \"./components\";\n@source \"./data\";\n@source \"./hooks\";\n@source \"./claude\";" },
 ];
 
 export function applyPatches(file: string, code: string): string {

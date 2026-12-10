@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun scripts/sync-data.ts && vite build --config vite.claude.config.ts",
+    "build": "bun scripts/sync-data.ts && vite build --config vite.claude.config.ts && bun scripts/check-styles.ts",
     "dev": "vite --config vite.claude.config.ts",
     "test": "vitest run --config vitest.claude.config.ts",
-    "typecheck": "tsc -p tsconfig.claude.json",
+    "typecheck": "bun scripts/typecheck.ts",
     "sync-data": "bun scripts/sync-data.ts"
   },
   "dependencies": {

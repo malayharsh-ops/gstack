@@ -115,7 +115,7 @@ function pick(r: Row, cols: string) {
   if (!cols || cols.trim() === "*") return r;
   const out: Row = {};
   for (const c of cols.split(",").map((s) => s.trim()).filter(Boolean)) {
-    const [name, alias] = c.includes(":") ? [c.split(":")[1], c.split(":")[0]] : [c, c];
+    const [name = c, alias = c] = c.includes(":") ? [c.split(":")[1], c.split(":")[0]] : [c, c];
     out[alias.trim()] = r[name.trim()];
   }
   return out;
@@ -210,7 +210,8 @@ class Builder implements PromiseLike<Result> {
     for (const raw of input) {
       const prior = this.mode === "upsert" ? existing.find((r) => keys.every((k) => raw[k] !== undefined && String(r[k]) === String(raw[k]))) : undefined;
       const row: Row = prior ? { ...prior, ...raw, id: prior.id } : { ...defaults(this.name), ...raw };
-      if (!row.id) row.id = KEY_FIELD[this.name] && row[KEY_FIELD[this.name]] != null ? String(row[KEY_FIELD[this.name]]) : uuid();
+      const natural = KEY_FIELD[this.name];
+      if (!row.id) row.id = natural && row[natural] != null ? String(row[natural]) : uuid();
       if ("updated_at" in row && prior) row.updated_at = raw.updated_at ?? now();
       await writeRow(this.name, row, prior ? t.rows.get(String(prior.id)) : undefined);
       t.rows.set(String(row.id), row); t.full.set(String(row.id), row);
