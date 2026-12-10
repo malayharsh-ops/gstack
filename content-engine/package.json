@@ -22,7 +22,9 @@
     "kb:status": "bun scripts/refresh.ts status",
     "competitors": "bun scripts/competitors.ts",
     "lovable": "bun scripts/lovable.ts",
-    "bundle": "bun scripts/bundle.ts"
+    "bundle": "bun scripts/bundle.ts",
+    "verdict": "bun scripts/calibrate.ts verdict",
+    "calibrate": "bun scripts/calibrate.ts report"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
