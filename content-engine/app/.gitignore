@@ -1,0 +1,20 @@
+# This repository is public. The Lovable app source (prompts, style guide, product data, rubrics,
+# schema) is internal EC-Council material: it is copied in locally and never committed.
+# Only the Claude-side layer is tracked: shims, build config, patches, the import page and tests.
+/*
+!/.gitignore
+!/README.md
+!/ARTIFACT.json
+!/package.json
+!/bun.lock
+!/index.html
+!/vite.claude.config.ts
+!/vitest.claude.config.ts
+!/scripts/
+!/src/
+/src/*
+!/src/main.tsx
+!/src/claude/
+!/src/routes/
+/src/routes/*
+!/src/routes/import.tsx

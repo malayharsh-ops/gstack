@@ -1,0 +1,92 @@
+// Every change the Claude app makes to the Lovable source, applied at build time.
+// The Lovable files stay byte-for-byte as copied (and out of this public repo); each patch must match
+// exactly once, so a changed Lovable file fails the build instead of silently skipping a patch.
+export interface Patch { file: string; find: string; replace: string; why: string }
+export const PATCHES: Patch[] = [
+  { file: "src/lib/kb.server.ts", why: "No embeddings: the knowledge library is ranked with local BM25.",
+    find: "import { embed } from \"./providers.server\";",
+    replace: "import { invalidateKb } from \"@/claude/kb-local\";" },
+  { file: "src/lib/kb.server.ts", why: "No embeddings on ingest.",
+    find: "    const vecs = await embed(batch.map((b) => `${b.title}\\n${b.content}`));\n    const { error } = await d.from(\"kb_chunks\").insert(batch.map((b, j) => ({",
+    replace: "    const { error } = await d.from(\"kb_chunks\").insert(batch.map((b) => ({" },
+  { file: "src/lib/kb.server.ts", why: "No embeddings on ingest.",
+    find: "hash: b.hash, embedding: JSON.stringify(vecs[j]) as never,",
+    replace: "hash: b.hash, embedding: null as never," },
+  { file: "src/lib/kb.server.ts", why: "Refresh the local search index after a rebuild.",
+    find: "  return { type, added: fresh.length, removed: stale.length, total: chunks.length };",
+    replace: "  invalidateKb();\n  return { type, added: fresh.length, removed: stale.length, total: chunks.length };" },
+  { file: "src/lib/kb.server.ts", why: "Retrieval by keyword ranking (BM25) instead of pgvector similarity.",
+    find: "    const [v] = await embed([query]);\n    const { data, error } = await d.rpc(\"match_kb\", { query_embedding: JSON.stringify(v), match_count: k, types: types ?? null } as never);",
+    replace: "    const { data, error } = await d.rpc(\"match_kb\", { query_text: query, match_count: k, types: types ?? null } as never);" },
+  { file: "src/lib/kb.server.ts", why: "No embeddings for per-item learning.",
+    find: "      const vectors = await embed(fresh.map((c) => `${row.title}\\n${c.content}`));\n      const { error } = await d.from(\"kb_chunks\").upsert(fresh.map((c, i) => ({ ...c, source_type: row.source_type, source_id: row.source_id, title: row.title, tags: (row.tags ?? {}) as never, embedding: JSON.stringify(vectors[i]) as never })), { onConflict: \"hash\", ignoreDuplicates: true });",
+    replace: "      const { error } = await d.from(\"kb_chunks\").upsert(fresh.map((c) => ({ ...c, source_type: row.source_type, source_id: row.source_id, title: row.title, tags: (row.tags ?? {}) as never, embedding: null as never })), { onConflict: \"hash\", ignoreDuplicates: true });" },
+  { file: "src/lib/kb.server.ts", why: "Refresh the local search index.",
+    find: "  return { added };\n}",
+    replace: "  invalidateKb();\n  return { added };\n}" },
+  { file: "src/lib/export.ts", why: "The page frame refuses <a download>; files go through Claude's downloads capability.",
+    find: "import { exportChecks } from \"./export-checks\";\n\nfunction saveAs(blob: Blob, name: string) {\n  const url = URL.createObjectURL(blob);\n  const a = document.createElement(\"a\");\n  a.href = url;\n  a.download = name;\n  a.click();\n  setTimeout(() => URL.revokeObjectURL(url), 1000);\n}",
+    replace: "import { exportChecks } from \"./export-checks\";\nimport { saveFile } from \"@/claude/frame\";\n\nfunction saveAs(blob: Blob, name: string) {\n  void saveFile(blob, name);\n}" },
+  { file: "src/routes/library.tsx", why: "confirm() is ignored in the page frame.",
+    find: "if (!confirm(\"Delete this piece?\")) return;",
+    replace: "if (!(await confirmAsync(\"Delete this piece?\"))) return;" },
+  { file: "src/routes/library.tsx", why: "In-page confirm dialog.",
+    find: "import { supabase } from \"@/integrations/supabase/client\";",
+    replace: "import { supabase } from \"@/integrations/supabase/client\";\nimport { confirmAsync } from \"@/claude/frame\";" },
+  { file: "src/routes/personas.tsx", why: "confirm() is ignored in the page frame.",
+    find: "if (!confirm(\"Delete this persona?\")) return;",
+    replace: "if (!(await confirmAsync(\"Delete this persona?\"))) return;" },
+  { file: "src/routes/personas.tsx", why: "In-page confirm dialog.",
+    find: "import { supabase } from \"@/integrations/supabase/client\";",
+    replace: "import { supabase } from \"@/integrations/supabase/client\";\nimport { confirmAsync } from \"@/claude/frame\";" },
+  { file: "src/components/VisualsPanel.tsx", why: "Image downloads through Claude's downloads capability.",
+    find: "<a href={v.url} download={v.filename} target=\"_blank\" rel=\"noreferrer\">Download</a>",
+    replace: "<a href={v.url} onClick={(e) => { e.preventDefault(); saveUrl(v.url!, v.filename).catch((err) => toast.error((err as Error).message)); }}>Download</a>" },
+  { file: "src/components/VisualsPanel.tsx", why: "Download helper.",
+    find: "import { toast } from \"sonner\";",
+    replace: "import { toast } from \"sonner\";\nimport { saveUrl } from \"@/claude/frame\";" },
+  { file: "src/routes/__root.tsx", why: "The artifact page already has <html>; the server-rendering shell is dropped.",
+    find: "\n  shellComponent: RootShell,",
+    replace: "" },
+  { file: "src/routes/__root.tsx", why: "Stylesheet bundled by Vite.",
+    find: "import appCss from \"../styles.css?url\";",
+    replace: "const appCss = \"\"; // stylesheet is imported by src/main.tsx" },
+  { file: "src/routes/__root.tsx", why: "Icon for the import page.",
+    find: "Bot, GraduationCap, LifeBuoy, Palette, Sun, Moon,",
+    replace: "Bot, GraduationCap, LifeBuoy, Palette, Sun, Moon, DatabaseZap," },
+  { file: "src/routes/__root.tsx", why: "Sidebar entry for the one-time Lovable import.",
+    find: "  { to: \"/guide\", label: \"User guide\", icon: LifeBuoy },",
+    replace: "  { to: \"/guide\", label: \"User guide\", icon: LifeBuoy },\n  { to: \"/import\", label: \"Import from Lovable\", icon: DatabaseZap }," },
+  { file: "src/data/content-types.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
+    find: "\"Hack The Box-depth resources: guides, cheat sheets, reports, and more.\"",
+    replace: "\"Practitioner-depth resources: guides, cheat sheets, reports, and more.\"" },
+  { file: "src/data/glossary.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
+    find: "Adversarial reviewer calibrated to Hack The Box depth:",
+    replace: "Adversarial reviewer calibrated to hands-on practitioner depth:" },
+  { file: "src/data/rubrics.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
+    find: "\"Hack The Box-level evidence a practitioner can use:",
+    replace: "\"Lab-grade evidence a practitioner can use:" },
+  { file: "src/data/agents.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
+    find: "(benchmark the depth of leading cybersecurity resource hubs such as Hack The Box: practical, hands-on, technically accurate)",
+    replace: "(benchmark the depth of the best practitioner resource hubs: practical, hands-on, technically accurate)" },
+  { file: "src/data/agents.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
+    find: "compared with the best practitioner resources (for example the Hack The Box resources library);",
+    replace: "compared with the best practitioner resources;" },
+  { file: "src/data/agents.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
+    find: "IBM Cost of a Data Breach, ISC2 Workforce Study)",
+    replace: "IBM Cost of a Data Breach)" },
+  { file: "src/lib/chat.functions.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
+    find: "a strict Red Team that demands HackTheBox-level depth,",
+    replace: "a strict Red Team that demands hands-on practitioner depth," },
+];
+
+export function applyPatches(file: string, code: string): string {
+  const mine = PATCHES.filter((p) => file.endsWith(p.file));
+  for (const p of mine) {
+    const n = code.split(p.find).length - 1;
+    if (n !== 1) throw new Error(`Claude app patch for ${p.file} matched ${n} times (expected 1): ${p.why}`);
+    code = code.replace(p.find, () => p.replace);
+  }
+  return code;
+}
+export const patchedFiles = () => [...new Set(PATCHES.map((p) => p.file))];
