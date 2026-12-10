@@ -5,9 +5,10 @@ import type { TextOpts } from "./gemini.server";
 export type Effort = "low" | "medium" | "high";
 export type Provider = Usage["provider"];
 
-export async function generate(instructions: string, prompt: string, _runId?: string, _effort: Effort = "low", opts: TextOpts = {}): Promise<{ text: string; provider: Provider; usage: Usage }> {
+export async function generate(instructions: string, prompt: string, _runId?: string, effort: Effort = "low", opts: TextOpts = {}): Promise<{ text: string; provider: Provider; usage: Usage }> {
   const task: Task = opts.search ? "research" : opts.tier === "pro" ? "write" : "review";
-  const { text, usage } = await route(task, instructions, prompt);
+  // The effort each step asked for now reaches Claude (it was dropped before), so light steps think less.
+  const { text, usage } = await route(task, instructions, prompt, effort);
   return { text, provider: usage.provider, usage };
 }
 
