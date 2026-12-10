@@ -78,6 +78,9 @@ export const PATCHES: Patch[] = [
   { file: "src/lib/chat.functions.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
     find: "a strict Red Team that demands HackTheBox-level depth,",
     replace: "a strict Red Team that demands hands-on practitioner depth," },
+  { file: "src/styles.css", why: "Tailwind skips git-ignored files when it scans a folder, and the Lovable sources are git-ignored here, so name each source folder explicitly or most of the app's styling is never generated.",
+    find: "@source \"../src\";",
+    replace: "@source \"./lib\";\n@source \"./routes\";\n@source \"./components\";\n@source \"./data\";\n@source \"./hooks\";\n@source \"./claude\";" },
 ];
 
 export function applyPatches(file: string, code: string): string {
