@@ -1,6 +1,6 @@
 # Build plan: turnkey agentic content engine
 
-Updated 2026-12-10 (rev 5: Claude only). The Lovable app is rebuilt as a Claude app on the owner's Claude login (section 17), its data moves across with one click, and the headless engine runs on the Claude Code login with no API key. Lovable is no longer needed. Rev 4 added the cockpit loop, calibration, the full pipeline and agent roster, risks and the go-live checklist.
+Updated 2026-12-10 (rev 6: the app's pipeline restructured and measured, section 18. Engine efficacy 83 out of 100, up from 48; one of each asset type costs 58% less at list price). Rev 5, Claude only: The Lovable app is rebuilt as a Claude app on the owner's Claude login (section 17), its data moves across with one click, and the headless engine runs on the Claude Code login with no API key. Lovable is no longer needed. Rev 4 added the cockpit loop, calibration, the full pipeline and agent roster, risks and the go-live checklist.
 
 ## 1. Outcome
 
@@ -9,7 +9,7 @@ Aspiring cyber defenders learn from accurate, easy-to-read EC-Council pieces tha
 Hard rules, enforced in code rather than left to prompts:
 
 - No other cybersecurity training or certification provider, or their certifications, is ever named, cited or linked. No override.
-- No invented authors, reviewers, quotes, statistics, lab results or URLs. Unknowns stay as `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]`, `[EXPERT INPUT]` and block publication.
+- No invented authors, reviewers, quotes, statistics, lab results or URLs. In the plugin engine, unknowns stay as `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]`, `[EXPERT INPUT]` and block publication. In the app (section 18) no model writes a placeholder: what is missing is left out, listed for a person, and approval stays locked until a person supplies it.
 - No promises of rankings, AI answer inclusion, or AI-detector evasion.
 - At most 3 infographics per blog or article.
 - Lovable is read only, and only by the one-time import. Nothing is written to it.
@@ -279,7 +279,7 @@ In Claude Code: `/thought-leadership-engine:create`, which runs on subagents and
 
 ## 16. Not measured yet
 
-Cost per piece, time per piece and editor acceptance rate. Phase 2 produces the first real numbers; until then this plan quotes none.
+Editor acceptance rate: 0 editor verdicts so far, so the pass mark is uncalibrated. Cost per piece and time per piece are now measured for the app's pipeline (section 18.3 and 18.4). The plugin engine (sections 3 to 9) is still unmeasured.
 
 ## 17. Claude app: the Lovable app, rebuilt on Claude
 
@@ -302,3 +302,172 @@ Cost per piece, time per piece and editor acceptance rate. Phase 2 produces the 
 **Team rollout.** Share the app from its page on claude.ai. Everyone with access works on the same database; Contributors and up can write. Each person's Claude use counts against their own plan.
 
 **Limits.** The page cannot browse the web: research briefs come from the queue that Claude Code fills, and the researcher step marks claims it cannot attribute as UNVERIFIED. Token counts in the app are estimates; cost sits on each person's Claude plan, not in the app.
+
+## 18. Rev 6: the app's pipeline, restructured and measured
+
+**Goal.** Study the team's reviews, this plan and the app as built; find why drafts came back the same way each time; restructure the pipeline; measure the result. Everything in this section is the Claude app in `app/`. The headless plugin engine (sections 3 to 9) is unchanged.
+
+### 18.1 What the study found
+
+The team's four written reviews hold 35 distinct points (`app/measure/feedback-audit.json`, paraphrased, no names). Read against the app's code and a measured baseline run of five asset types, they trace back to seven structural causes, not to wording in a prompt.
+
+| # | Cause in the pipeline as ported | What the team saw | Measured on the baseline |
+|---|---|---|---|
+| 1 | The outline was free text. No code could hold a draft to it. | Topic and search-intent drift, forced keywords, the certification named only at the end | 0 of 5 pieces reached the pass mark |
+| 2 | The writer wrote facts from memory and tagged what it was unsure of `[VERIFY]`. | Unverified statistics, a wrong publisher on a figure, a made-up byline | 43 placeholders and 1 invented byline left in 5 final drafts |
+| 3 | Six reviewer seats were model calls, on every pass, and were asked to estimate what code can count. | Slow runs, reviews that disagree about length | 18 calls a piece, whatever the format |
+| 4 | Work only a person can do (byline, code sign-off, a page link) was scored as a draft fault. | Pieces that never pass however often they are revised | Final scores of 59 to 64 after two full passes |
+| 5 | One pipeline for every format. | A social pack planned, researched and reviewed like a long article | 18 calls and 470K tokens for one social post pack |
+| 6 | A run lived in the browser tab. | Stuck "generating" pieces | 1 of 5 runs crashed after 5 calls, with nothing to resume |
+| 7 | Every step reasoned at the same level, and the level each step asked for was dropped. | Cost | See 18.4 |
+
+### 18.2 The restructuring plan, and what was built
+
+One sentence: **plan first, evidence second, checks before reviewers, people's work kept apart, and a run that can be stopped and resumed.** The new code is in `app/src/claude/v2/` and replaces the run loop through build-time patches; the pages, data and prompts the team knows are otherwise the same.
+
+| Step | What changed | Where |
+|---|---|---|
+| Reader profile | The reader, format and brief fix the word range, how technical the piece may be, how much code it may carry and how many FAQ questions it has, before anything is written. | `profile.ts` |
+| Keywords | Assigned keywords that are about another subject are set aside and shown to the person. The field's own question ("what is cybersecurity") is kept only for a piece about the field. | `keywords.ts` |
+| Plan | The Strategist returns a contract: reader question, H1, direct answer, sections with what each must prove, FAQ, where the certification goes, call to action, meta title and description. Code validates it, and a faulty plan is repaired before any drafting. A headline that already holds the keyword's words is not rewritten to quote the phrase. | `contract.ts` |
+| Evidence | Sources come from three places only: links the person pasted, library items on the piece's subject, and the standing authority list. A library item that shares only the field's common words is left out. The research step builds a list of claims, each tied to a source that states it. | `evidence.ts` |
+| Draft | The writer gets the contract, the evidence list and the reader rules. It may not cite from memory and never writes a placeholder or a byline. | `prompts.ts` |
+| Automatic checks | Brand, competitor, search, editorial, contract, evidence, code and counted format limits run in code. A figure no source states, a link outside the evidence, a CVE number nobody named, a figure credited to the wrong publisher, a missing planned section, a post over its counted limit: each is a blocker found without a model call, and repaired in one call before any reviewer is paid. | `gates.ts`, `format.ts`, `code.ts` |
+| Review | Two model reviewers (the editorial checklist and a red team) replace six seats. The brand, search and attribution seats are filled by the automatic checks. Reviewers are handed what the app counted, so they judge the writing. | `rubric.ts`, `runner.ts` |
+| People's work | Byline, reviewer and date, expert sign-off on code, the program page link and thin sourcing are listed for a person. They never cost a model pass, and approval stays locked until a person supplies them. | `gates.ts`, `RunPanel.tsx` |
+| Revision | At most three passes. A pass that gains fewer than 2 points stops the loop. A draft within 5 points with no blocker gets located line edits, not a rewrite. | `runner.ts`, `edits.ts` |
+| Short formats | A social pack or a newsletter is written from its source and read by one reviewer: no planning, no research, counted limits. | `runner.ts`, `format.ts` |
+| Run state | Every stage is saved. Stop and Resume work, a usage limit pauses the run, a brief rate limit is waited out once, and a run cut off by a closed tab carries on when the app opens. | `runner.ts`, `schema-defaults.ts` |
+| Reasoning level | Each step asks for a tier and an effort level, and both now reach the model: planning and line edits at low effort, drafting and review at medium. | `ai.ts`, `runner.ts` |
+
+### 18.3 Before and after, measured
+
+Five briefs, one per asset type, were run through the pipeline as ported ("before") and through the restructured one ("after"), with every model call logged (`app/measure/`, method in its README). Same briefs, same knowledge library, same models. "Passed" means the last review reached the pass mark of 80 with no blocking item open. It does not mean publish-ready.
+
+| Asset type | Calls, before / after | Tokens, before / after | List-price cost, before / after | Minutes, before / after | Before: outcome | After: outcome |
+|---|---|---|---|---|---|---|
+| Blog (SEO, student reader) | 18 / 15 | 454K / 207K | $2.82 / $1.39 | 12 / 6.9 | not passed, 56 to 64 | passed, 69 to 79 to 81 |
+| Resource-hub guide (practitioner) | 5 / 10 | 125K / 182K | $1.10 / $1.27 | 6.5 / 6.4 | crashed, no review | passed, 74 to 81 |
+| ADG framework explainer (leader) | 18 / 14 | 492K / 250K | $2.85 / $1.52 | 11.6 / 5.8 | not passed, 58 to 59 | passed, 68 to 78 to 83 |
+| Cyber Brief newsletter | 18 / 10 | 604K / 169K | $3.76 / $1.22 | 16.1 / 7.1 | not passed, 56 to 59 | passed, 58 to 75 to 80 |
+| Post-launch social pack | 18 / 2 | 470K / 28K | $2.61 / $0.17 | 10.8 / 1 | not passed, 55 to 63 | passed, 81 |
+| **One of each** | 77 / 51 | 2,145K / 835K | $13.14 / $5.57 | 57.0 / 27.2 | 0 of 5 passed | 5 of 5 passed |
+
+One of each asset type now takes 58% less list-price spend, 61% fewer tokens and 52% less time, and all five clear the engine's own pass mark where none did.
+
+### 18.4 Tokens per asset type, and what they would cost on an API key
+
+The app runs on each person's Claude plan and bills nothing per token. This table answers the hypothetical: the same tokens on an external API key at list price (read from the public pricing page on 2026-12-10: Opus 5.5 $4 in and $20 out per million tokens, Sonnet 5.5 $2 and $10, Fable 5.2 $8 and $40; batch is half price). "Tiers as run" is the mix the engine asks for: its strongest tier for planning, drafting, revision, line edits and the red team, its standard tier for the checklist reviewer, the claim list, the plain-language edit and the distribution steps. The measurement maps those tiers to Opus 5.5 and Sonnet 5.5; the hosted app may map them differently.
+
+| Asset type | Model calls | Input tokens | Output tokens | Minutes | Cost, tiers as run | All Sonnet 5.5 | All Opus 5.5 | All Fable 5.2 | Tiers, batch price |
+|---|---|---|---|---|---|---|---|---|---|
+| Blog (SEO, student reader) | 15 | 147K | 61K | 6.9 | $1.39 | $0.90 | $1.80 | $3.60 | $0.70 |
+| Resource-hub guide (practitioner) | 10 | 128K | 54K | 6.4 | $1.27 | $0.79 | $1.59 | $3.17 | $0.64 |
+| ADG framework explainer (leader) | 14 | 197K | 53K | 5.8 | $1.52 | $0.93 | $1.85 | $3.70 | $0.76 |
+| Cyber Brief newsletter | 10 | 115K | 54K | 7.1 | $1.22 | $0.77 | $1.53 | $3.07 | $0.61 |
+| Post-launch social pack | 2 | 20K | 8K | 1 | $0.17 | $0.12 | $0.23 | $0.46 | $0.09 |
+| **One of each** | 51 | 607K | 229K | 27.2 | $5.57 | $3.51 | $7.00 | $14.00 | $2.80 |
+
+- Output tokens include reasoning, which is 53% of output. Input is 32% of the cost.
+- By step, across the five pieces: revision 23%, drafting 20%, red team 20%, checklist review 15%, planning 5%, line edits 4%, distribution pack 4%, everything else 9%.
+- Opus 5.5 made 24 of the 51 calls and 74% of the cost.
+- The table is one run per asset on the final build. Earlier builds of the new engine, run on the same briefs during this work, put the blog at $1.32 to $1.97 (six runs), the guide at $1.27 to $2.21 (six), the ADG explainer at $1.52 to $2.82 (four), the newsletter at $1.22 to $1.53 (three) and the social pack at $0.17 to $0.43 (two). Budget on the upper figure.
+- Not included: a live research scan for a piece (blocker 1), images, and prompt caching, which would lower input cost on an API integration.
+
+### 18.5 Engine efficacy: 83 out of 100, up from 48
+
+The score has seven lines. The weights were fixed before the results were read, and `app/measure/efficacy.ts` recomputes it from the measurement files.
+
+| Line | How it is known | Max | Before | After |
+|---|---|---|---|---|
+| A. Finishes the run | measured | 15 | 12 | 15 |
+| B. Clears the pass mark on its own | measured | 20 | 4.9 | 20 |
+| C. Blind reading on the team's checklist | judged by a model | 15 | 9.4 | 10.7 |
+| D. Team review points held | audited by hand | 20 | 10.9 | 16 |
+| E. Facts and sources | measured and judged | 10 | 3.9 | 6.7 |
+| F. Spend that is first-time work | measured | 10 | 5.1 | 5 |
+| G. Faults left for a person | measured | 10 | 1.6 | 9.2 |
+| **Engine efficacy** |  | 100 | **48** | **83** |
+| Same score without line B (the engine marking its own work), rescaled |  | 100 | 54 | 78 |
+
+How to read it:
+
+- **Line B is the engine marking its own work.** Its reviewers gave every final draft 80 to 83. Taken out, the score is 78 against 54. Quote 78 to a sceptic.
+- **Line C is the independent check, and it is the modest one.** A blind reader put the new drafts at 71 out of 100 and the old ones at 63 (18.6).
+- **Line E is the weak line.** Four of the five new drafts have no sourcing fault under the original app's checks (the fifth, the blog, has no reference list because the library held nothing to cite). But the blind reader scores the new sourcing 3.5 out of 10: the engine cites only what it holds, and the library holds little (blocker 1).
+- **Line F did not move.** Half of the spend is still repairs, revisions and repeat reviews. The bill halved because every step got cheaper, not because rework went away.
+- **Line D is a hand audit.** Each of the 35 review points is marked by how firmly code holds a draft to it. Two marks were lowered after the blind reading did not support them.
+
+### 18.6 The blind reading
+
+A model editor read each pair of final drafts without knowing which engine wrote which, scored both on twelve lines taken from the team's reviews, and did it twice with the order swapped. It ran twice in this work: once on an earlier build, and once on the final build after four faults it had exposed were fixed.
+
+| Asset type | Earlier build, before / after | Final build, before / after | Preferred in the two readings | Spread between the two readings, before / after |
+|---|---|---|---|---|
+| Blog (SEO, student reader) | 65.4 / 66.7 | 62.9 / 74.6 | after, after | 0.8 / 0.8 |
+| Resource-hub guide (practitioner) | 75 / 68.8 | 75.4 / 73.3 | before, before | 0.8 / 3.3 |
+| ADG framework explainer (leader) | 57.1 / 72.9 | 55.4 / 69.6 | after, after | 7.5 / 0.8 |
+| Cyber Brief newsletter | 64.2 / 58.8 | 55.8 / 65 | after, after | 3.3 / 3.4 |
+| Post-launch social pack | 67.5 / 70.8 | 64.6 / 74.2 | after, after | 0.8 / 1.7 |
+| **Mean** | 65.8 / 67.6 | 62.8 / 71.3 |  |  |
+
+| Checklist line (0 to 10) | Before | After |
+|---|---|---|
+| reader | 6.8 | 8.0 |
+| intent | 5.8 | 8.3 |
+| opening | 6.6 | 8.0 |
+| keywords | 4.6 | 7.4 |
+| program | 6.6 | 6.5 |
+| sourcing | 8.1 | 3.5 |
+| accuracy | 7.5 | 7.1 |
+| clarity | 7.0 | 7.7 |
+| structure | 5.5 | 7.4 |
+| complete | 2.2 | 6.8 |
+| voice | 7.0 | 7.4 |
+| useful | 7.7 | 7.5 |
+
+What the first reading exposed, all four now fixed and pinned by tests: library items about another subject written in as filler, the field's own question forced into an FAQ, a headline rearranged to quote a keyword, and thin sourcing that nobody was told about. After the fixes the reader prefers the new draft in four of five pairs, in both orders.
+
+What the final reading still finds in the new drafts, not fixed in this pass:
+
+- No sources at all in the blog, and program facts stated with no reference entry. The engine now tells the person; it does not fix it (blocker 1).
+- The resource guide still reads better in the old engine's version, 75 to 73: it leads on sourcing (9 against 3) and on how the program is woven in (8 against 6), and trails on finished text (3 against 7). The old draft's citations were written from memory and are unverified; the reader cannot tell.
+- A citation suffix left without its pair (a "b" with no "a") when only one of two sources from the same publisher is cited.
+- One subsection whose text does not match its heading, and one FAQ answer that contradicts a definition earlier in the same piece.
+- Newsletter sections with no input filled with a standing line, and advisories filed under breaches.
+- A point answered twice, in the body and again in the FAQ.
+
+Two cautions on the instrument. The newsletter and social pack drafts did not change between the two readings; their scores moved because the second reading was given the team's format template, and by reading noise: the two readings of one draft differed by up to 7.5 points. The template statement left out the three ad blocks and the banner-only section the team's format requires, so the final reading marks the new newsletter down for following the format.
+
+### 18.7 Blockers, called out
+
+Work went ahead with each of these open. None is hidden by the score.
+
+| # | Blocker | Effect today | What clears it |
+|---|---|---|---|
+| 1 | **The library holds almost nothing on the subject of a given piece.** It collects recent news and papers twice a week. For the three long pieces measured it offered 0, 0 and 1 item on the subject. | Pieces are honest and thin: they explain and advise, cite nothing they cannot source, and tell the person so. A blind reader marks them down on sourcing. | Research for each piece: the app queues a request, Claude Code fetches primary sources for that title and writes them to the library. The queue and worker exist; a per-piece request type does not. Top next step. |
+| 2 | **The app page cannot browse, and this build session could not reach four primary-source hosts** (they did not resolve from here). | A test with sources supplied could not be run, so the gain from good sources is not measured. | Paste links with the passage to cite into a brief and run it, or allow the hosts in the environment. No network setting was changed. |
+| 3 | **The engine's own pass mark is not calibrated.** Its reviewers gave 80 to 83 to drafts a blind reader scored lower. | "Passed" means "cleared the engine's checks", not "an editor would publish". | 12 or more editor verdicts recorded in the app, then the calibration script sets the mark. 0 verdicts so far. |
+| 4 | **People's inputs the engine will not invent.** Author, reviewer and date; expert sign-off on each code block; the program page link (the product data holds no page addresses). | Approval stays locked until a person supplies them. Every measured long piece ends with 2 to 4 such items. | Add page addresses to the product data; name the authors and reviewers. |
+| 5 | **No server.** A run is driven by the open app. | A run cut off by a closed tab carries on when the app opens again, not in the background. | A scheduled Claude Code worker for runs, if the team wants unattended batches. |
+| 6 | **Material not yet supplied.** The newer framework document and one reviewer's consolidated document. | One review point (of 35) is unaddressed; the ADG explainer lists what a person must confirm. | The files, from the team. |
+| 7 | **Newsletter sections with no input.** The format fixes fifteen sections. The month's research covers the news sections only. | The webinar, podcast, leaderboard, community and ad sections carry a standing line, which a reader sees as filler. | The month's own items pasted into the source box. |
+| 8 | **Keyword suggestions on the Generate page still offer broad head terms.** | The engine sets off-subject ones aside at run time, and shows them. | Change the suggestion rule in the copied page (a build-time patch). |
+| 9 | **Half of the spend is still rework** (repairs, revisions, repeat reviews). | Cost per piece is roughly half the baseline, not a quarter. | Better first drafts need better evidence (blocker 1); the rest is the price of two reviewers per pass. |
+| 10 | **Still with the owner.** The one-click data import, the private repository and its GitHub App install, and company sign-off before any sale outside EC-Council. | The app runs on seed data until the import is pressed. | One click each. |
+
+### 18.8 What the numbers cannot say
+
+- One run per asset type on each engine. Earlier builds of the new engine, run on the same blog brief, cost $1.32 to $1.97 and ended at 80 or 81 in five of six runs; treat a few points, or 20% in cost, as noise.
+- The blind reader is the same model family that wrote the drafts, prefers whichever draft it reads first often enough to matter (hence two readings, order swapped), and cannot check a citation against the web. A from-memory citation that looks complete reads as better sourced than an honest "no source held". An editor's verdict on the same pairs is the real test.
+- The baseline resource guide is a draft from a run that crashed before any review. It is scored as written.
+- No AI-detector was run and no detector result is promised.
+- Costs are list prices for the tokens measured, with no prompt caching. The app itself bills nothing: it runs on each person's Claude plan.
+
+### 18.9 Next, in order
+
+1. Research for each piece through the Claude Code worker, so a draft starts from primary sources on its own subject. This is the largest gain left on lines C and E.
+2. Twelve editor verdicts in the app, then calibrate the pass mark (section 9).
+3. Page addresses in the product data, so the call to action carries its link.
+4. The remaining faults from the final reading: the citation suffix, the heading and text check, the repeated answer.
+5. A background worker for unattended batches, if the team wants them.
