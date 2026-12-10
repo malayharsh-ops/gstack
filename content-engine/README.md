@@ -1,0 +1,87 @@
+# Thought-leadership engine
+
+A Claude-native, agentic content system for EC-Council's Cybersecurity Exchange. It researches a topic, finds the keywords and questions people search, plans a piece with a defended point of view, writes it, scores it against a rubric that covers SEO, AEO, GEO and AIO (not just SEO), revises until it passes, adds up to three branded infographics, builds a companion GitHub repo readers can use from Claude Code, and packages schema, HTML, PDF and a distribution pack.
+
+It replaces the Lovable "Cert Builder Bot" pipeline and fixes the defects found in the December 2026 audit: runs that stalled in the browser, a review gate no piece ever passed, AI search readiness worth 2 of 26 points and scored leniently, no search update tracking, and no citation measurement.
+
+## Two ways to run it
+
+| | Interactive (Claude Code plugin) | Headless (Claude API) |
+|---|---|---|
+| Start | `/thought-leadership-engine:create "Kerberoasting detection" --format blog:seo` | `bun scripts/run.ts create --topic "Kerberoasting detection" --format blog:seo --keyword "kerberoasting detection"` |
+| Orchestrator | Claude, following `skills/content-pipeline` | `scripts/run.ts` |
+| Workers | The plugin's 14 subagents | The same 14 prompts over the Messages API |
+| Best for | Editorial runs with a human watching | Scale, schedules, CI |
+| Resume | Re-run the command; it reads `manifest.json` | `bun scripts/run.ts resume runs/<id>` |
+
+Both write the same run folder: `runs/<date>-<slug>/` with every stage's output, scorecards, decisions, `usage.jsonl` (tokens and estimated cost per call) and `final/`.
+
+## Install
+
+```bash
+cd content-engine
+bun install
+ant auth login        # or set ANTHROPIC_API_KEY (headless mode only)
+bun test              # 26 deterministic tests, free
+```
+
+Playwright is needed for PNG, WebP and PDF output (`npm i -D playwright && npx playwright install chromium` if your machine does not have it). Without it, SVG infographics and HTML still work.
+
+Plugin: add this folder as a local plugin in Claude Code (`/plugin` then add a local marketplace or directory), or copy `agents/`, `skills/` and `commands/` into `.claude/`.
+
+## The pipeline
+
+```
+keywords (web search) -> brief (thesis, outline, information-gain plan, infographic slots, repo decision)
+  -> research dossier (web search + fetch, exact quotes) -> draft
+  -> [lint -> deterministic fix pass -> plain-language pass -> 4 reviewers in parallel -> score with caps -> revise] x up to 3
+  -> infographics (max 3, rendered SVG/PNG/WebP, placed under their H2)
+  -> companion repo (Claude skill included) -> final lint -> JSON-LD -> HTML (+ PDF for white papers)
+  -> distribution pack -> proposed learnings (human approves)
+```
+
+| Agent | Job |
+|---|---|
+| keyword-researcher | SERP intent, consensus, gaps, questions, entities, secondaries |
+| strategist | Thesis, outline with answer-first H2s, information-gain plan, infographic slots, repo decision |
+| researcher | Primary-source dossier with exact quotes and recency flags |
+| writer | Draft and every revision |
+| plain-language-editor | Simplifies only sections over the persona's grade target |
+| guardian | voice, readability, format, cta |
+| search-reviewer | seo, aeo, geo, aio, visuals, plus title, meta, slug, links |
+| auditor | accuracy, sourcing, information_gain against top-result consensus |
+| red-team | depth, technical, experience, persona |
+| visual-director | Up to 3 infographic specs with image-search metadata |
+| repo-builder | Companion repo with tests, CI, CLAUDE.md and a Claude skill |
+| distributor | Channel plan and social pack |
+| feedback-loop | Proposes rule changes for approval |
+| search-watcher | Twice-monthly change cards from Google, Bing, OpenAI, Perplexity, Anthropic, schema.org |
+
+## How scoring works (rubric v2)
+
+16 weighted criteria in `config/rubric.json`, each owned by one reviewer. Pass mark 82 with zero blockers, at most 3 passes, stop early when a pass gains under 2 points.
+
+The deterministic linter (`scripts/lint.ts`, about 35 checks, no model calls) caps criteria when the text fails a measurable rule. No 40 to 60 word answer capsule caps AEO at 5. No References section caps GEO at 4. No byline or reviewer caps AIO at 5. Blockers that stop publication: guaranteed outcomes, competitor names without sign-off, keyword stuffing, 4 or more stock AI phrases, and open `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]` or `[EXPERT INPUT]` placeholders in final mode.
+
+Search-related criteria (seo, aeo, geo, aio, visuals) now carry 10 of 34 points, up from 4 of 26.
+
+## Formats
+
+`blog:seo`, `blog:pmm`, `article:thought-leadership`, `whitepaper`, `resource:guide`, `resource:cheat-sheet`, defined in `config/formats.json` (length, FAQ count, takeaways, required sections, citations, infographic limit, repo policy, schema types, information-gain minimum).
+
+## Staying current
+
+- `bun scripts/run.ts watch` (or `/thought-leadership-engine:watch`) on the 1st and 15th. Cron: `17 9 1,15 * *`.
+- Approve cards with `bun scripts/run.ts approve watch/<date>.json 1,3`; they are appended to `config/engine-notes.md`, which every writer and reviewer call reads.
+- `bun scripts/run.ts track --questions questions.txt` measures citations. Claude is built in; ChatGPT, Gemini and Perplexity need adapters and their own keys (see `skills/citation-tracker`).
+- The watcher source URLs in `config/sources.json` were set from documentation known in mid 2026; the first run reports any that no longer resolve.
+
+## Cost
+
+All stages default to Claude Opus 5.5 ($4 input, $20 output per million tokens), with effort tuned per stage (high for the writer, low for extraction and visuals). The shared context is cached for an hour and the draft is cached across the four reviewers. `--batch` sends reviewers through the Message Batches API at half price. Server-side refusal fallbacks are on, because security topics can trip the cyber classifier. Every call's tokens and estimated cost land in `usage.jsonl`; change models per stage in `config/models.json`.
+
+No live run has been measured yet. Measure one run before committing to a per-piece budget.
+
+## Reused Claude skills
+
+When available in the session, the pipeline calls: `deep-research` (white paper research), `blog-editorial-review` (EC-Council editorial SOP), `eccouncil-cro-copywriter` (compliance redlines for product and CTA copy), `ec-council-learner-persona-builder` (personas), `searchfit-seo:keyword-clustering` (keyword lists), `docx` (Word white papers) and `claude-api` (when changing the runner).

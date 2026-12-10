@@ -1,0 +1,12 @@
+# Thought-leadership engine: operating rules for Claude
+
+This folder is a Claude Code plugin and a headless Claude API app with one set of prompts.
+
+- Prompts live only in `agents/*.md`. The headless runner (`scripts/run.ts`) reads the same files, so edit prompts there and nowhere else.
+- Config is data: `config/brand.json`, `config/rubric.json` (versioned), `config/formats.json`, `config/sources.json`, `config/engine-notes.md`. Bump the rubric `version` and add a changelog line for any weight, cap or threshold change.
+- Deterministic checks live in `scripts/lint.ts`; scoring in `scripts/score.ts`. Run `bun test` after changing either.
+- Run folders (`runs/<id>/`) hold every stage's output and `manifest.json`. Resume with `bun scripts/run.ts resume runs/<id>`; never hand-edit a manifest to mark a stage done.
+- Never invent authors, reviewers, quotes, lab results, statistics or URLs. Never name competitors without recorded Legal sign-off. Never promise rankings, AI answer inclusion or AI-detector evasion.
+- Companion repos are defensive and educational only, with synthetic data and no secrets.
+- At most 3 infographics per blog or article.
+- When changing Claude API code, load the `claude-api` skill first; default model `claude-opus-5-5`, tuned per stage with effort in `scripts/lib/claude.ts` or `config/models.json`.
