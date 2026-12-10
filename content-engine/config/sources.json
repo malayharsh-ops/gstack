@@ -1,0 +1,19 @@
+{
+  "_note": "Watcher sources are read on the 1st and 15th of each month. 'official' sources can confirm a change; 'industry' sources only raise unconfirmed signals.",
+  "watcher": [
+    { "id": "google-status", "name": "Google Search Status Dashboard", "url": "https://status.search.google.com/", "engines": ["google", "gemini"], "tier": "official" },
+    { "id": "google-central-blog", "name": "Google Search Central Blog", "url": "https://developers.google.com/search/blog", "engines": ["google", "gemini"], "tier": "official" },
+    { "id": "google-doc-updates", "name": "Google Search documentation updates", "url": "https://developers.google.com/search/updates", "engines": ["google", "gemini"], "tier": "official" },
+    { "id": "google-ai-features", "name": "Google: AI features and your website", "url": "https://developers.google.com/search/docs/appearance/ai-features", "engines": ["google", "gemini"], "tier": "official" },
+    { "id": "bing-blog", "name": "Bing Webmaster Blog", "url": "https://blogs.bing.com/webmaster/", "engines": ["chatgpt", "bing"], "tier": "official" },
+    { "id": "openai-bots", "name": "OpenAI crawler documentation", "url": "https://platform.openai.com/docs/bots", "engines": ["chatgpt"], "tier": "official" },
+    { "id": "perplexity-bots", "name": "Perplexity crawler documentation", "url": "https://docs.perplexity.ai/guides/bots", "engines": ["perplexity"], "tier": "official" },
+    { "id": "anthropic-bots", "name": "Anthropic crawler documentation", "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler", "engines": ["claude"], "tier": "official" },
+    { "id": "schema-releases", "name": "schema.org releases", "url": "https://schema.org/docs/releases.html", "engines": ["all"], "tier": "official" },
+    { "id": "industry-1", "name": "Search Engine Land", "url": "https://searchengineland.com/library/google", "engines": ["all"], "tier": "industry" },
+    { "id": "industry-2", "name": "Search Engine Roundtable", "url": "https://www.seroundtable.com/", "engines": ["all"], "tier": "industry" }
+  ],
+  "authority_domains": ["nist.gov", "cisa.gov", "enisa.europa.eu", "mitre.org", "attack.mitre.org", "nvd.nist.gov", "owasp.org", "ibm.com", "verizon.com", "europa.eu", "iso.org", "sans.edu", "first.org", "cert.org", "ncsc.gov.uk", "fbi.gov", "ic3.gov", "microsoft.com", "google.com", "arxiv.org"],
+  "research_feeds": ["https://www.cisa.gov/news-events/cybersecurity-advisories", "https://isc.sans.edu/", "https://www.bleepingcomputer.com/", "https://thehackernews.com/", "https://www.darkreading.com/", "https://arxiv.org/list/cs.CR/recent"],
+  "internal_link_hubs": ["https://www.eccouncil.org/cybersecurity-exchange/", "https://www.eccouncil.org/train-certify/"]
+}

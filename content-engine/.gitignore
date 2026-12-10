@@ -1,0 +1,7 @@
+node_modules/
+runs/*
+!runs/.gitkeep
+watch/usage.jsonl
+tracking/usage.jsonl
+*.audit.json
+.export.html

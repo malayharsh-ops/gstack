@@ -1,0 +1,35 @@
+{
+  "version": "2026-12-10",
+  "organization": {
+    "name": "EC-Council",
+    "url": "https://www.eccouncil.org",
+    "blog_url": "https://www.eccouncil.org/cybersecurity-exchange/",
+    "logo": "https://www.eccouncil.org/wp-content/uploads/ec-council-logo.png"
+  },
+  "locale": "en-US",
+  "voice_pillars": ["Credibility First", "Clear and Direct", "Mission-Oriented", "Professionally Empowering"],
+  "certification_format_examples": ["Certified Ethical Hacker (C|EH)", "Computer Hacking Forensic Investigator (C|HFI)", "Certified Penetration Testing Professional (C|PENT)", "Certified Network Defender (C|ND)", "Certified Chief Information Security Officer (C|CISO)"],
+  "cta_phrases": ["Explore Certifications", "Download the Guide", "Start Learning", "Talk to an Advisor", "Get the Syllabus"],
+  "banned_phrases": ["delve", "in today's landscape", "in today's digital landscape", "ever-evolving", "it's important to note", "navigate the complexities", "tapestry", "realm", "harness the power", "unlock", "seamless", "robust", "pivotal", "moreover", "furthermore", "in conclusion", "at its core", "a testament to", "game-changing", "game changer", "guru", "rockstar", "crush", "amazing", "cutting-edge", "revolutionize", "landscape of", "embark", "elevate your", "look no further", "dive into", "deep dive"],
+  "guarantee_patterns": ["guarantee(d)? (a |you )?(job|employment|salary|promotion)", "will get you hired", "earn \\$?[0-9,]+ more", "100% pass", "get hired fast"],
+  "competitors": ["ISACA", "(ISC)2", "ISC2", "CompTIA", "OffSec", "Offensive Security", "SANS", "GIAC", "PMI", "CyberSeek"],
+  "competitor_policy": "Any competitor name or competitor-produced dataset is a publish blocker until Legal sign-off is recorded in the run manifest (signoffs.competitor_mentions = true).",
+  "style": {
+    "forbid_em_dash": true,
+    "max_paragraph_sentences": 4,
+    "words_per_heading": 250,
+    "max_avg_sentence_words": 22,
+    "target_grade": { "beginner": 9, "practitioner": 11, "executive": 12 }
+  },
+  "visual": {
+    "background": "#111214",
+    "panel": "#1c1e22",
+    "accent": "#d91f26",
+    "text": "#ffffff",
+    "muted": "#a2a8b0",
+    "font_stack": "Inter, 'Helvetica Neue', Arial, sans-serif",
+    "forbidden_motifs": ["purple", "gradients", "glow", "hooded hackers", "skulls", "padlocks", "matrix code", "fake logos", "real faces"],
+    "width": 1200,
+    "height": 675
+  }
+}
