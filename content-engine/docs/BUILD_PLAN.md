@@ -177,6 +177,8 @@ Proof on a live draft read from the Lovable app:
 
 ## 8. Cockpit loop: Lovable in, Lovable out
 
+**Superseded in rev 5.** The cockpit is now the Content Engine app on Claude (section 17), with its own pipeline and data. This section records the link that was planned for the Lovable app. Nothing is sent to Lovable.
+
 | Direction | What moves | How |
 |---|---|---|
 | App to engine | Docs, products, personas, research, authority sources, keywords | `knowledge-library` skill through Lovable MCP reads, then `bun run kb:build` |
@@ -225,6 +227,8 @@ The pass mark of 82 is a starting guess until editors say otherwise. `bun run ca
 
 ## 12. Lovable app change request (needs approval before sending, uses credits)
 
+**Withdrawn in rev 5.** Never sent, and no longer needed: the app runs on Claude (section 17). Kept for the record.
+
 1. Run "Update library" once: it ingests the 9 unindexed documents with no code change.
 2. Add `persona` and `authority` to `SOURCE_TYPES` in `src/lib/kb.server.ts` so the app's agents can retrieve them.
 3. Keep rebuilding the other types when one type fails, and show the failed type, instead of stopping at the first error.
@@ -268,6 +272,8 @@ In Claude Code: `/thought-leadership-engine:create`, which runs on subagents and
 
 ## 15. Decisions needed
 
+This is the rev 4 list. Since then the twice-weekly research scan was scheduled, the network environment was approved and the Lovable change request was withdrawn. What is open today is in section 18.7.
+
 - Re-supply the 30+ resources, SEO platform list and your top-ranking blog URLs (files or a URL list).
 - Allow the 26 feed hosts in this environment, or run `kb:refresh` on your machine.
 - Schedule the Mon and Thu refresh.
@@ -275,7 +281,7 @@ In Claude Code: `/thought-leadership-engine:create`, which runs on subagents and
 - Review `config/competitors.json`: add or remove providers.
 - Private repo for the engine (internal documents are gitignored either way).
 - Who confirms `[VERIFY]` product facts for AI|E, C|AIPM, C|OASP and C|RAGE.
-- Approval to send the Lovable change request (items 1 to 8) and the Phase 0 lockdown, and to reset the 10 stuck items.
+- Withdrawn in rev 5: the Lovable change request and the reset of the 10 stuck items. Still the owner's to decide while the Lovable app stays online: its Phase 0 security items.
 
 ## 16. Not measured yet
 
