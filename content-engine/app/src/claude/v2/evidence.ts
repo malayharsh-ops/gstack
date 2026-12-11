@@ -2,7 +2,7 @@
 // evidence pack: research briefs and approved snippets from the knowledge library, the registered
 // authority sources, and links the person pasted into the brief. The checks below are deterministic:
 // a URL outside the pack, or a figure no source states, is caught without a model call.
-import { mentionsCompetitor } from "../research-core";
+import { hostOf, mentionsCompetitor, normUrl, publisherOf } from "../research-core";
 import { mainClause, specific, stems } from "./keywords";
 
 export interface Source { id: string; kind: "research" | "snippet" | "archive" | "authority" | "supplied"; title: string; publisher: string; url: string; year: string; text: string }
@@ -10,16 +10,7 @@ export interface Claim { id: string; text: string; source: string; supports?: st
 export interface Evidence { sources: Source[]; claims: Claim[]; gaps: string[]; notes: string }
 export interface EvidenceIssue { rule: "unlisted-url" | "own-link" | "ungrounded-figure" | "ungrounded-cve" | "misattributed-figure"; severity: "blocker" | "warning"; message: string; excerpt: string }
 
-const PUBLISHERS: Record<string, string> = { "arxiv.org": "arXiv", "cisa.gov": "CISA", "nist.gov": "NIST", "mitre.org": "MITRE", "bleepingcomputer.com": "BleepingComputer", "thehackernews.com": "The Hacker News", "feedburner.com": "The Hacker News", "darkreading.com": "Dark Reading", "eccouncil.org": "EC-Council", "mit.edu": "MIT News", "stanford.edu": "Stanford HAI", "cmu.edu": "Carnegie Mellon CyLab", "owasp.org": "OWASP", "iso.org": "ISO", "europa.eu": "European Union", "bls.gov": "U.S. Bureau of Labor Statistics", "enisa.europa.eu": "ENISA", "first.org": "FIRST" };
-export const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
-export function publisherOf(url: string, hint = ""): string {
-  if (hint) return hint;
-  const host = hostOf(url);
-  for (const [k, v] of Object.entries(PUBLISHERS)) if (host === k || host.endsWith(`.${k}`)) return v;
-  const base = host.split(".").slice(-2, -1)[0] ?? host;
-  return base ? base.charAt(0).toUpperCase() + base.slice(1) : "Source";
-}
-export const normUrl = (u: string) => u.trim().replace(/[).,;:!?\]>"']+$/, "").replace(/#.*$/, "").replace(/\/+$/, "").replace(/^http:/, "https:").replace(/^https:\/\/www\./, "https://").toLowerCase();
+export { hostOf, normUrl, publisherOf };
 const yearOf = (s: string) => s.match(/\b(20[12]\d)\b/)?.[1] ?? "";
 /** The four-digit year in a date of any shape ("2026-12-08", "Tue, 08 Dec 2026 10:00:00 +0530"); empty when there is none, never a fragment of the date. */
 export const yearIn = (s: string) => s.match(/\b(?:19|20)\d{2}\b/)?.[0] ?? "";

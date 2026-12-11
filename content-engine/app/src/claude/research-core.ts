@@ -38,6 +38,27 @@ const CASED = re(TERMS.filter((t) => EXACT.has(t)), "");
 const ANYCASE = re(TERMS.filter((t) => !EXACT.has(t)), "i");
 export const mentionsCompetitor = (s: string) => CASED.test(s) || ANYCASE.test(s);
 
+// Who published a page, from its address. Shared by the app's evidence pack and the research worker, so a
+// source is named the same way wherever it is cited.
+const PUBLISHERS: Record<string, string> = { "arxiv.org": "arXiv", "cisa.gov": "CISA", "nist.gov": "NIST", "mitre.org": "MITRE", "bleepingcomputer.com": "BleepingComputer", "thehackernews.com": "The Hacker News", "feedburner.com": "The Hacker News", "darkreading.com": "Dark Reading", "eccouncil.org": "EC-Council", "mit.edu": "MIT News", "stanford.edu": "Stanford HAI", "cmu.edu": "Carnegie Mellon CyLab", "owasp.org": "OWASP", "iso.org": "ISO", "europa.eu": "European Union", "bls.gov": "U.S. Bureau of Labor Statistics", "enisa.europa.eu": "ENISA", "first.org": "FIRST", "ncsc.gov.uk": "UK NCSC", "oecd.ai": "OECD", "ic3.gov": "FBI IC3", "ftc.gov": "FTC", "sec.gov": "SEC" };
+export const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
+/** The publisher a known host stands for, or "" when the host is not one the engine has a name for. */
+export function knownPublisher(url: string): string {
+  const host = hostOf(url);
+  // The longest matching entry wins, so enisa.europa.eu is ENISA and not the European Union.
+  const hit = Object.keys(PUBLISHERS).filter((k) => host === k || host.endsWith(`.${k}`)).sort((a, b) => b.length - a.length)[0];
+  return hit ? PUBLISHERS[hit]! : "";
+}
+export function publisherOf(url: string, hint = ""): string {
+  if (hint) return hint;
+  const known = knownPublisher(url);
+  if (known) return known;
+  const host = hostOf(url);
+  const base = host.split(".").slice(-2, -1)[0] ?? host;
+  return base ? base.charAt(0).toUpperCase() + base.slice(1) : "Source";
+}
+export const normUrl = (u: string) => u.trim().replace(/[).,;:!?\]>"']+$/, "").replace(/#.*$/, "").replace(/\/+$/, "").replace(/^http:/, "https:").replace(/^https:\/\/www\./, "https://").toLowerCase();
+
 const strip = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#8217;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const tag = (block: string, name: string) => { const m = block.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "i")); return m ? strip(m[1]!) : ""; };
 
