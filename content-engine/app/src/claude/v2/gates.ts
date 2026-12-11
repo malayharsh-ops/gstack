@@ -1,6 +1,7 @@
 // Every deterministic check on a draft, in one place, run BEFORE any reviewer is paid for.
 // Each finding is either machine-fixable ("fix": it goes to the reviser) or a human gate ("human":
-// a real author and reviewer, an expert's sign-off on code, sources the library does not hold).
+// a real author and reviewer, an expert's sign-off on code, sources the library does not hold, which
+// the person can have Claude Code research for the piece).
 // Human gates never trigger another model pass. They block approval, not the loop.
 import { lintContent, lintScorecard, type LintIssue } from "@/lib/brand-lint";
 import { lintSearchReady } from "@/lib/search-ready";
@@ -85,7 +86,7 @@ export function runGates(i: GateInput): GateReport {
   }
   const fromLint = (gate: Gate, all: LintIssue[]): Finding[] => all.filter(keep).map((l) => {
     const noSources = l.rule === "references" && !i.evidence.sources.length;
-    return { gate, rule: l.rule, severity: l.severity, kind: HUMAN_RULES.has(l.rule) || noSources ? "human" as const : "fix" as const, message: noSources ? "No citable source for this topic in the library yet, so the piece has no references. Request live research or paste source links into the brief; the engine will not invent them." : l.message, excerpt: l.excerpt };
+    return { gate, rule: l.rule, severity: l.severity, kind: HUMAN_RULES.has(l.rule) || noSources ? "human" as const : "fix" as const, message: noSources ? "No citable source for this topic in the library yet, so the piece has no references. Use Find sources for this piece, or paste source links into the brief; the engine will not invent them." : l.message, excerpt: l.excerpt };
   });
   const findings: Finding[] = [
     ...fromLint("brand", lintContent(i.body)),
@@ -106,7 +107,7 @@ export function runGates(i: GateInput): GateReport {
   // With no source at all, the missing reference list above already says so.
   const onSubjectSources = i.evidence.sources.filter((x) => x.kind !== "authority").length;
   if (long && ["blog", "resource", "adg"].includes(i.contentType) && i.body && onSubjectSources < 2 && !findings.some((f) => f.rule === "references" && f.kind === "human")) {
-    findings.push({ gate: "evidence", rule: "thin-sourcing", severity: "warning", kind: "human", message: `The library holds ${onSubjectSources ? "one source" : "no source"} on this subject, so the piece makes its points without statistics. To lift it, paste links to primary sources into the brief, each with the passage you want cited, then run the piece again. The research scan collects news and papers, not sources for one topic.${i.evidence.gaps.length ? ` The plan asked for: ${i.evidence.gaps.slice(0, 3).map((g) => { const t = g.trim().replace(/[.;:\s]+$/, ""); return t.length > 140 ? `${t.slice(0, 137).trimEnd()}...` : t; }).join("; ")}.` : ""}` });
+    findings.push({ gate: "evidence", rule: "thin-sourcing", severity: "warning", kind: "human", message: `The library holds ${onSubjectSources ? "one source" : "no source"} on this subject, so the piece makes its points without statistics. To lift it, use Find sources for this piece (Claude Code finds primary sources and checks each passage against the page), or paste links to primary sources into the brief, each with the passage you want cited, then run the piece again.${i.evidence.gaps.length ? ` The plan asked for: ${i.evidence.gaps.slice(0, 3).map((g) => { const t = g.trim().replace(/[.;:\s]+$/, ""); return t.length > 140 ? `${t.slice(0, 137).trimEnd()}...` : t; }).join("; ")}.` : ""}` });
   }
   // The same fault is often reported by two linters; keep one line per rule and message.
   const seen = new Set<string>();

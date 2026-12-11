@@ -122,6 +122,9 @@ const passes = async (id: string) => (await db.from("content_passes").select("*"
 beforeAll(async () => {
   db = await import("../supabase-shim");
   runner = await import("../v2/runner");
+  // The library in these tests holds one source on the subject. Except where a test is about the wait for
+  // sources, pieces are written without it, as a person who chose "write without sources" would have them.
+  runner.prefs.research = "skip";
   const ai = await import("../ai");
   ai.limits.backoffMs = 1;
   runner.timing.rateWaitMs = 5;
@@ -538,5 +541,167 @@ describe("sources for a piece", () => {
     expect(sources.some((s) => /Agentic offensive frameworks/.test(s.title))).toBe(true);
     expect(sources.some((s) => s.kind === "supplied" && /workforce-report/.test(s.url))).toBe(true);
     expect(calls).toEqual([]);
+  });
+});
+
+describe("research for one piece", () => {
+  const sent = (step: string) => ((globalThis as any).__sent as { step: string; text: string }[]).filter((x) => x.step === step);
+  const asking = async <T,>(fn: () => Promise<T>) => { runner.prefs.research = "ask"; try { return await fn(); } finally { runner.prefs.research = "skip"; } };
+  const until = async (id: string, status: string) => { for (let i = 0; i < 240 && (await runner.readRun(id))?.status !== status; i++) await new Promise((r) => setTimeout(r, 25)); return (await runner.readRun(id))?.status; };
+  /** What the Claude Code worker does when it finishes a request: the passages first, then the job. */
+  async function workerFinishes(jobId: string, itemId: string, docs: { title: string; url: string; content: string; source: string; date?: string }[]) {
+    for (const [i, d] of docs.entries()) await db.from("kb_chunks").insert({ source_type: "research", source_id: `p-${jobId}-${i}`, title: d.title, url: d.url, content: d.content, tags: { source: d.source, date: d.date ?? "", piece: itemId, job: jobId, kind: "primary" }, hash: `p-${jobId}-${i}` });
+    await db.from("research_jobs").update({ status: "done", finished_at: new Date().toISOString(), result: { candidates: 5, fetched: 4, kept: docs.length, passages: docs.length * 2, blocked_hosts: ["www.example.gov"], skipped: [{ url: "https://www.example.gov/x", reason: "blocked" }] } }).eq("id", jobId);
+  }
+
+  test("a cited piece with a thin library stops before any model call and asks the person", async () => {
+    reset();
+    const id = await newItem();
+    const r = await asking(() => runner.startRun(id));
+    expect(r.state?.status).toBe("awaiting-research");
+    expect(r.state?.cursor).toBe("plan");
+    expect(r.state?.note).toMatch(/holds one source on this subject/);
+    expect(calls).toEqual([]);
+    expect(runner.canResume(r.state!)).toBe(true);
+    // Nothing was filed for the worker: the person has not asked for it.
+    expect(await (await import("../v2/piece-research")).pieceJobs(id)).toEqual([]);
+  });
+
+  test("choosing to write without sources carries on, and the thin sourcing is still named for the person", async () => {
+    reset();
+    const id = await newItem();
+    await asking(() => runner.startRun(id));
+    const r = await runner.startRun(id, { resume: true, skipResearch: true });
+    expect(r.state?.status).toBe("done");
+    expect(calls[0]).toBe("strategist");
+    expect(runner.gatesFor(await item(id), "beginner").humanGates.find((g) => g.rule === "thin-sourcing")?.message).toContain("Find sources for this piece");
+    // The choice belongs to this piece's run; it is not asked again on resume.
+    expect((await runner.readRun(id))?.skip_research).toBe(true);
+  });
+
+  test("with the preference off, or with enough sources, nothing stops", async () => {
+    reset();
+    const off = await newItem();
+    expect((await runner.startRun(off)).state?.status).toBe("done");
+    reset();
+    const linked = await newItem({ brief: "For students. About 400 words. Labour figures: https://www.example.gov/workforce-report" });
+    expect((await asking(() => runner.startRun(linked))).state?.status).toBe("done");
+  });
+
+  test("a request is filed once, the run waits, and it carries on by itself when the checked passages arrive", async () => {
+    reset();
+    const pr = await import("../v2/piece-research");
+    const id = await newItem({ title: "What Is a Ransomware Tabletop Exercise?", keywords: ["ransomware tabletop exercise"], brief: "For students. About 400 words." });
+    expect((await asking(() => runner.startRun(id))).state?.note).toMatch(/holds no source on this subject/);
+    const job = await pr.requestPieceResearch(await item(id), { reader: "Student Sam, Student, reading level beginner" });
+    expect(job).toMatchObject({ kind: "piece", status: "queued", item_id: id, title: "What Is a Ransomware Tabletop Exercise?", content_type: "blog", max_sources: 6 });
+    expect(job.keywords).toContain("ransomware tabletop exercise");
+    expect((await pr.requestPieceResearch(await item(id))).id).toBe(job.id);
+    expect(await pr.pieceJobs(id)).toHaveLength(1);
+    // Still waiting: resuming without the sources changes nothing and costs nothing.
+    const waiting = await asking(() => runner.startRun(id, { resume: true }));
+    expect(waiting.state?.status).toBe("awaiting-research");
+    expect(waiting.state?.note).toMatch(/^Sources requested/);
+    expect(await runner.resumeResearched()).toEqual([]);
+    expect(calls).toEqual([]);
+
+    await workerFinishes(job.id, id, [
+      { title: "Tabletop Exercise Packages", url: "https://www.cisa.gov/resources-tools/services/cisa-tabletop-exercise-packages", content: "CISA Tabletop Exercise Packages are a comprehensive set of resources designed to assist stakeholders in conducting their own exercises.\nEach package includes template exercise objectives, scenarios, and discussion questions.", source: "CISA", date: "2025" },
+      { title: "Incident Response Recommendations and Considerations", url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final", content: "Organizations should conduct exercises involving simulated incidents at least once a year.", source: "NIST" },
+    ]);
+    script.reply["strategist"] = "Angle.\n\n```json\n" + JSON.stringify({ ...CONTRACT, h1: "What Is a Ransomware Tabletop Exercise?", primary_keyword: "ransomware tabletop exercise" }) + "\n```";
+    script.reply["researcher"] = '```json\n{"claims":[{"text":"NIST says organizations should conduct exercises involving simulated incidents at least once a year.","source":"S2","supports":"x"}],"gaps":[],"notes":""}\n```';
+    expect(await runner.resumeResearched()).toEqual([id]);
+    expect(["done", "failed"]).toContain(await until(id, "done"));
+    const outputs = (await item(id)).outputs as Record<string, string>;
+    const evidence = JSON.parse(outputs["v2:evidence"]!);
+    expect(evidence.sources.slice(0, 2).map((s: any) => [s.id, s.kind, s.publisher, s.year])).toEqual([["S1", "primary", "CISA", "2025"], ["S2", "primary", "NIST", ""]]);
+    expect(evidence.claims).toHaveLength(1);
+    // The planner sees what each researched source states, not only its title.
+    expect(sent("strategist")[0]!.text).toContain("S1 [primary] CISA (2025): Tabletop Exercise Packages. It states: CISA Tabletop Exercise Packages are a comprehensive set");
+    expect(sent("strategist")[0]!.text).not.toContain("The library holds little on this subject");
+    expect(outputs["researcher"]).toContain("2 researched for this piece");
+    expect((await runner.readRun(id))?.status).toBe("done");
+    expect(pr.describeResult((await pr.latestPieceJob(id))!)).toBe("Found 2 sources with 4 passages checked word for word against the page. 1 site could not be read because the network where the worker ran does not allow it: www.example.gov.");
+    // Written from the sources it holds, so nothing new is offered; a later request that adds one is.
+    expect(pr.unusedSources(await pr.pieceChunks(id), evidence)).toEqual([]);
+    await db.from("kb_chunks").insert({ source_type: "research", source_id: "late", title: "Later source", url: "https://www.cisa.gov/later", content: "A later passage.", tags: { source: "CISA", piece: id, job: "later" }, hash: "late" });
+    expect(pr.unusedSources(await pr.pieceChunks(id), evidence).map((c) => c.title)).toEqual(["Later source"]);
+  });
+
+  test("a request that failed, or that a worker took and never finished, leaves the choice with the person", async () => {
+    reset();
+    const pr = await import("../v2/piece-research");
+    const id = await newItem({ title: "How Do Honeypots Detect Attackers?", keywords: ["honeypot"] });
+    await asking(() => runner.startRun(id));
+    const job = await pr.requestPieceResearch(await item(id));
+    await db.from("research_jobs").update({ status: "failed", error: "The search step returned nothing.", finished_at: new Date().toISOString() }).eq("id", job.id);
+    const r = await asking(() => runner.startRun(id, { resume: true }));
+    expect(r.state?.status).toBe("awaiting-research");
+    expect(r.state?.note).toBe("The research request did not finish: The search step returned nothing. Ask again, or write the piece without statistics.");
+    expect(await runner.resumeResearched()).toEqual([]);
+    // Asking again files a new request; the failed one stays on record.
+    const again = await pr.requestPieceResearch(await item(id));
+    expect(again.id).not.toBe(job.id);
+    await db.from("research_jobs").update({ status: "running", started_at: new Date(Date.now() - 2 * 3600_000).toISOString() }).eq("id", again.id);
+    expect(pr.jobState(await pr.latestPieceJob(id))).toBe("failed");
+    expect(pr.isOpen(await pr.latestPieceJob(id))).toBe(false);
+    await db.from("research_jobs").update({ started_at: new Date().toISOString() }).eq("id", again.id);
+    expect(pr.jobState(await pr.latestPieceJob(id))).toBe("running");
+    expect(calls).toEqual([]);
+  });
+
+  test("a finished request that found nothing does not ask twice", async () => {
+    reset();
+    const pr = await import("../v2/piece-research");
+    const id = await newItem({ title: "How Do Canary Tokens Work?", keywords: ["canary tokens"] });
+    await asking(() => runner.startRun(id));
+    const job = await pr.requestPieceResearch(await item(id));
+    await db.from("research_jobs").update({ status: "done", finished_at: new Date().toISOString(), result: { candidates: 3, fetched: 0, kept: 0, passages: 0, blocked_hosts: [], skipped: [] } }).eq("id", job.id);
+    expect(pr.describeResult((await pr.latestPieceJob(id))!)).toMatch(/^Looked at 3 candidate pages and kept none/);
+    const r = await asking(() => runner.startRun(id, { resume: true }));
+    expect(r.state?.status).toBe("done");
+    expect(calls[0]).toBe("strategist");
+  });
+
+  test("passages researched for one piece are that piece's sources, and a competitor's page never is", async () => {
+    reset();
+    const a = await newItem({ title: "What Is Zero Trust Segmentation?", keywords: ["zero trust segmentation"] });
+    const b = await newItem({ title: "What Is Zero Trust Segmentation?", keywords: ["zero trust segmentation"] });
+    await db.from("kb_chunks").insert([
+      { source_type: "research", source_id: "za", title: "Microsegmentation guidance", url: "https://www.cisa.gov/zt/microsegmentation", content: "Microsegmentation limits lateral movement by an intruder.", tags: { source: "CISA", date: "2025", piece: a, job: "j" }, hash: "za" },
+      { source_type: "research", source_id: "zc", title: "CompTIA Security+ study notes on segmentation", url: "https://www.example.com/notes", content: "Notes.", tags: { source: "Example", piece: a, job: "j" }, hash: "zc" },
+    ]);
+    (await import("../kb-local")).invalidateKb();
+    const forA = await runner.gatherSources(await item(a));
+    expect(forA.filter((s) => s.kind === "primary").map((s) => s.title)).toEqual(["Microsegmentation guidance"]);
+    expect(forA.some((s) => /CompTIA/.test(s.title))).toBe(false);
+    // The other piece on the same subject can still find it in the library, as an ordinary research item.
+    const forB = await runner.gatherSources(await item(b));
+    expect(forB.some((s) => s.kind === "primary")).toBe(false);
+    expect(runner.thin(forA)).toBe(true);
+  });
+
+  test("a pack rewritten from supplied text, a review pass and a revision never wait for sources", async () => {
+    reset();
+    const derived = await newItem({ content_type: "amplify", subtype: "social-pack", source_material: body(), brief: "" });
+    script.reply["writer"] = "## LinkedIn\n\nShort post. [UTM]";
+    const r = await asking(() => runner.startRun(derived));
+    expect(r.state?.status).not.toBe("awaiting-research");
+    reset();
+    const id = await newItem();
+    await runner.startRun(id);
+    reset();
+    expect((await asking(() => runner.startRun(id, { mode: "review" }))).state?.status).toBe("done");
+    expect(calls).not.toContain("strategist");
+  });
+
+  test("the run preferences survive a reload", async () => {
+    runner.prefs.pauseOutline = true; runner.prefs.research = "skip";
+    await runner.savePrefs();
+    runner.prefs.pauseOutline = false; runner.prefs.research = "ask";
+    expect(await runner.loadPrefs()).toEqual({ pauseOutline: true, research: "skip" });
+    runner.prefs.pauseOutline = false;
+    await runner.savePrefs();
   });
 });

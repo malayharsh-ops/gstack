@@ -634,15 +634,18 @@ describe("faults a blind reading found in passed drafts", () => {
   test("a long piece with fewer than two sources on its subject says so to the person, and costs no model pass", () => {
     const body = "# Will AI Replace Cybersecurity Jobs?\n\nShort answer here.\n\n## What AI Already Does in Security Work\n\nText.\n\n## References\n\nCISA. (2026). Advisory. https://www.cisa.gov/a\n";
     const base = { contentType: "blog", keywords: [], product: "CEH", extraProducts: [], readingLevel: "beginner", profile: { ...student, words: null }, contract: null, facts: "", signedOff: [], body };
-    const source = (id: string, kind: "research" | "authority") => ({ id, kind, title: `Source ${id}`, publisher: "CISA", url: `https://www.cisa.gov/${id}`, year: "2026", text: "x" });
+    const source = (id: string, kind: "research" | "authority" | "primary") => ({ id, kind, title: `Source ${id}`, publisher: "CISA", url: `https://www.cisa.gov/${id}`, year: "2026", text: "x" });
     const thin = runGates({ ...base, evidence: { sources: [source("S1", "research"), source("S2", "authority"), source("S3", "authority")], claims: [], gaps: ["share of alerts automated"], notes: "" } });
     const gate = thin.humanGates.find((f) => f.rule === "thin-sourcing");
     expect(gate?.message).toMatch(/holds one source on this subject/);
+    expect(gate?.message).toContain("use Find sources for this piece");
     expect(gate?.message).toContain("The plan asked for: share of alerts automated.");
     expect(thin.fixBlockers.some((f) => f.rule === "thin-sourcing")).toBe(false);
     expect(measured({ ...base, evidence: { sources: [source("S1", "research")], claims: [], gaps: [], notes: "" } }, thin).join("\n")).toMatch(/do not ask for statistics or references the evidence does not hold/);
     const enough = runGates({ ...base, evidence: { sources: [source("S1", "research"), source("S2", "research")], claims: [], gaps: [], notes: "" } });
     expect(enough.humanGates.some((f) => f.rule === "thin-sourcing")).toBe(false);
+    // Sources researched for the piece count like any other on-subject source.
+    expect(runGates({ ...base, evidence: { sources: [source("S1", "primary"), source("S2", "primary")], claims: [], gaps: [], notes: "" } }).humanGates.some((f) => f.rule === "thin-sourcing")).toBe(false);
     // A social pack is written from a published piece: it has no sources of its own to be thin on.
     const pack = runGates({ ...base, contentType: "amplify", subtype: "social-pack", profile: social, evidence: { sources: [], claims: [], gaps: [], notes: "" } });
     expect(pack.humanGates.some((f) => f.rule === "thin-sourcing")).toBe(false);

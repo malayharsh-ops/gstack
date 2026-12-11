@@ -3,6 +3,8 @@
 // the piece. Order: plan (a contract the app validates) -> evidence -> draft -> automatic checks (and
 // one repair) -> two model reviewers -> revise -> distribution. People are asked only for what a model
 // must not make up: a real byline, an expert's sign-off on code, and sources the library does not hold.
+// When the library is thin for a piece, the run stops before any model call and asks whether to have
+// Claude Code find primary sources first (piece-research.ts); it carries on by itself when they arrive.
 import authority from "../../../../knowledge/authority-sources.json";
 import { assetClassOf } from "@/data/rubrics";
 import { aggregate, decide, parseScorecard, type Scorecard } from "@/lib/scoring";
@@ -21,9 +23,10 @@ import { applyEdits, parseEdits } from "./edits";
 import { checkFormat } from "./format";
 import { planKeywords, stems } from "./keywords";
 import { draftPrompt, factsOf, ledgerPrompt, planPrompt, polishPrompt, readerLine, reviewPrompt, revisePrompt, topicOf, type Item, type Persona, type Prompt } from "./prompts";
+import { ENOUGH_SOURCES, RESEARCHED_TYPES, arrived, jobState, latestPieceJob, pieceChunks, tagOf, type PieceJob } from "./piece-research";
 
 export type Cursor = "plan" | "research" | "draft" | "precheck" | "review" | "revise" | "post" | "learn" | "done";
-export type RunStatus = "running" | "paused" | "failed" | "done" | "stopped" | "awaiting-outline";
+export type RunStatus = "running" | "paused" | "failed" | "done" | "stopped" | "awaiting-outline" | "awaiting-research";
 export type Mode = "full" | "review" | "revise";
 export type StepMark = "running" | "done" | "error" | "skipped";
 export interface CallRecord { label: string; pass: number; tier: Tier; effort: Effort; inChars: number; outChars: number; ms: number }
@@ -31,12 +34,23 @@ export interface RunState {
   item_id: string; owner: string; status: RunStatus; mode: Mode; cursor: Cursor; pass: number; note: string; error: string | null;
   started_at: string; heartbeat_at: string; finished_at: string | null;
   steps: Record<string, StepMark>; done: string[]; warnings: string[]; calls: CallRecord[];
-  fix_tried: boolean; refresh_plan: boolean; pause_outline: boolean; outline_approved: boolean; waited: boolean; learned: boolean; revised?: boolean; fix_rules?: string[]; fix_stuck?: string[]; polish?: boolean; outcome: "" | "pass" | "stop";
+  fix_tried: boolean; refresh_plan: boolean; pause_outline: boolean; outline_approved: boolean; waited: boolean; learned: boolean; revised?: boolean;
+  /** The person chose to write this piece without waiting for researched sources. */
+  skip_research?: boolean; fix_rules?: string[]; fix_stuck?: string[]; polish?: boolean; outcome: "" | "pass" | "stop";
 }
 export const STAGE_LABEL: Record<Cursor, string> = { plan: "Planning", research: "Gathering evidence", draft: "Drafting", precheck: "Automatic checks", review: "Review", revise: "Revising", post: "Distribution pack", learn: "Learning", done: "Done" };
 /** Timings are data so tests can shorten them. */
 export const timing = { heartbeatMs: 20_000, staleMs: 80_000, rateWaitMs: 60_000, resumeWindowMs: 24 * 3600_000 };
-export const prefs = { pauseOutline: false };
+/** "ask": a long piece with a thin library stops and asks whether to find sources first. "skip": it is written without them. */
+export const prefs: { pauseOutline: boolean; research: "ask" | "skip" } = { pauseOutline: false, research: "ask" };
+const PREFS_ID = "run";
+/** The two run preferences are kept in the app database, so they survive a reload. */
+export async function loadPrefs() {
+  const { data } = await from("app_prefs").select("*").eq("id", PREFS_ID).maybeSingle();
+  if (data) { prefs.pauseOutline = !!data.pause_outline; prefs.research = data.research === "skip" ? "skip" : "ask"; }
+  return prefs;
+}
+export async function savePrefs() { await from("app_prefs").upsert({ id: PREFS_ID, pause_outline: prefs.pauseOutline, research: prefs.research }); }
 
 const OWNER = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const controllers = new Map<string, AbortController>();
@@ -47,7 +61,7 @@ const parse = <T,>(s: string | undefined, fallback: T): T => { try { return s ? 
 export const isRunningHere = (itemId: string) => controllers.has(itemId);
 /** A run marked running whose owner stopped reporting was cut off (closed tab, lost connection). */
 export const isStale = (r: RunState, at = Date.now()) => r.status === "running" && !controllers.has(r.item_id) && at - Date.parse(r.heartbeat_at) > timing.staleMs;
-export const canResume = (r: RunState | null) => !!r && !controllers.has(r.item_id) && (isStale(r) || ["paused", "failed", "stopped", "awaiting-outline"].includes(r.status));
+export const canResume = (r: RunState | null) => !!r && !controllers.has(r.item_id) && (isStale(r) || ["paused", "failed", "stopped", "awaiting-outline", "awaiting-research"].includes(r.status));
 
 export async function readRun(itemId: string): Promise<RunState | null> {
   const { data } = await from("run_state").select("*").eq("item_id", itemId).maybeSingle();
@@ -96,18 +110,24 @@ export function publishIssues(item: Item, level: unknown): LintIssue[] {
   return gatesFor(item, level).findings.map((f) => ({ rule: f.rule as LintIssue["rule"], severity: f.severity, line: 0, excerpt: f.excerpt ?? "", message: f.kind === "human" ? `Needs a person: ${f.message}` : f.message }));
 }
 
-const tag = (tags: unknown, key: string) => typeof tags === "string" ? tags.match(new RegExp(`['"]${key}['"]:\\s*['"]([^'"]+)['"]`))?.[1] ?? "" : String((tags as Record<string, unknown> | null)?.[key] ?? "");
+/** How much of a stored passage set a source carries. Passages researched for the piece are all kept. */
+const PRIMARY_TEXT = 3200, LIBRARY_TEXT = 1200;
 
-/** Everything the piece may cite: links in the brief, research briefs and library snippets that are about
- *  this piece's subject, and the standing authority list (for what a framework or body is, never for
- *  figures). No web access. A library with nothing on the subject yields an empty list, and the piece is
- *  then planned without statistics and the person is told which sources would lift it. */
+/** Everything the piece may cite: links in the brief, passages the worker researched for this piece,
+ *  research briefs and library snippets that are about this piece's subject, and the standing authority
+ *  list (for what a framework or body is, never for figures). The page has no web access. A library with
+ *  nothing on the subject yields an empty list; the piece is then planned without statistics and the
+ *  person is told which sources would lift it. */
 export async function gatherSources(item: Item): Promise<Source[]> {
   const topic = `${item["product"] ?? ""} ${topicOf(item)}`;
   const title = String(item["title"] ?? "");
+  // Passages researched for this piece were chosen for it, so they skip the on-subject filter, like pasted links.
+  const researched = await pieceChunks(String(item["id"] ?? ""));
   const found = (await searchChunks(topic, 40, ["research", "snippet", "archive"])).filter((h) => h.url);
   const floor = (found[0]?.similarity ?? 0) * 0.35;
-  const hits = onSubject(title, found.map((h) => ({ ...h, text: h.content.slice(0, 1200) }))).filter((h) => h.similarity >= floor).slice(0, 10);
+  const hits = onSubject(title, found.map((h) => ({ ...h, text: h.content.slice(0, LIBRARY_TEXT) }))).filter((h) => h.similarity >= floor).slice(0, 10);
+  const publisher = (h: { url: string; tags: unknown }) => publisherOf(h.url, tagOf(h.tags, "source").replace(/\s*\(.*\)\s*$/, ""));
+  const year = (h: { tags: unknown; created_at?: string }, fallback = true) => yearIn(tagOf(h.tags, "date")) || (fallback ? yearIn(h.created_at || "") : "");
   const { data: rows } = await from("authority_sources").select("name,url,category").limit(200);
   type Standing = { name: string; url: string; category: string; use_for?: string };
   const standing: Standing[] = [...((rows ?? []) as Standing[]), ...(authority as { sources: Standing[] }).sources];
@@ -116,7 +136,9 @@ export async function gatherSources(item: Item): Promise<Source[]> {
   const relevant = !subject.size ? [] : standing.map((a) => ({ a, s: stems(`${a.name} ${a.use_for ?? ""}`).filter((t) => subject.has(t)).length })).filter((x) => x.s >= need).sort((x, y) => y.s - x.s).slice(0, 3);
   return buildPack([
     ...suppliedSources(`${item["brief"] ?? ""}\n${item["source_material"] ?? ""}`),
-    ...hits.map((h) => ({ kind: h.source_type as Source["kind"], title: h.title, publisher: publisherOf(h.url, tag(h.tags, "source").replace(/\s*\(.*\)\s*$/, "")), url: h.url, year: yearIn(tag(h.tags, "date")) || yearIn(h.created_at || ""), text: h.text })),
+    // The year a page was fetched is not the year it was published: a researched source without a stated year is cited as n.d.
+    ...researched.map((h) => ({ kind: "primary" as const, title: h.title, publisher: publisher(h), url: h.url, year: year(h, false), text: h.content.slice(0, PRIMARY_TEXT) })),
+    ...hits.map((h) => ({ kind: h.source_type as Source["kind"], title: h.title, publisher: publisher(h), url: h.url, year: year(h), text: h.text })),
     ...relevant.map(({ a }) => ({ kind: "authority" as const, title: a.name, publisher: publisherOf(a.url), url: a.url, year: "", text: `${a.name}. ${a.use_for ?? a.category}` })),
   ], 14);
 }
@@ -185,6 +207,18 @@ async function setBody(c: Ctx, body: string) {
 
 const readerNote = (c: Ctx) => `${readerLine(c.persona)}\n\n**How this piece is pitched** (set by the app from the reader, the format and the brief; enforced by the automatic checks)\n\n- Lane: ${c.profile.lane === "long" ? "planned, evidenced and reviewed" : "rewritten from your source text"}\n- Depth: ${c.profile.depth}\n- Search intent: ${c.profile.intent}\n- Code: ${c.profile.code.blocks ? `up to ${c.profile.code.blocks} blocks of ${c.profile.code.lines} lines` : "none"}\n- Length: ${c.profile.words ? `${c.profile.words[0] || "up to"}${c.profile.words[0] ? " to " : " "}${c.profile.words[1]} words` : "set by the format"}\n\n_Automatic step, no model call._`;
 
+/** True when a piece would be written without statistics: fewer on-subject sources than a cited piece needs. */
+export const thin = (sources: Source[]) => sources.filter((s) => s.kind !== "authority").length < ENOUGH_SOURCES;
+export const researchable = (item: Item, profile: Profile) => profile.lane === "long" && RESEARCHED_TYPES.includes(String(item["content_type"]));
+function waitNote(at: ReturnType<typeof jobState>, sources: Source[], job: PieceJob | null): string {
+  const held = sources.filter((s) => s.kind !== "authority").length;
+  if (at === "queued") return "Sources requested. Claude Code finds and checks primary sources for this piece, and the run carries on by itself when they arrive.";
+  if (at === "running") return "Claude Code is finding and checking primary sources for this piece. The run carries on by itself when they arrive.";
+  if (at === "done") return "The sources are arriving. The run carries on in a moment.";
+  if (at === "failed") return `The research request did not finish${job?.error ? `: ${job.error.replace(/[.\s]+$/, "")}` : ""}. Ask again, or write the piece without statistics.`;
+  return `The library holds ${held ? "one source" : "no source"} on this subject. Have Claude Code find primary sources first, or write the piece without statistics.`;
+}
+
 // ---------------------------------------------------------------- stages
 
 async function plan(run: Live): Promise<void | "halt"> {
@@ -194,9 +228,22 @@ async function plan(run: Live): Promise<void | "halt"> {
     await merge(c.item.id, { persona: readerNote(c), "v2:profile": JSON.stringify(c.profile) });
     return go(run, "draft");
   }
+  let sources = await gatherSources(c.item);
+  // A cited format with a thin library stops here, before any model call. A finished research request
+  // settles it whatever it found, and so does the person's choice to write without sources.
+  if (researchable(c.item, c.profile) && thin(sources) && !run.state.skip_research) {
+    const job = await latestPieceJob(String(c.item.id));
+    const at = jobState(job);
+    if (at !== "done" || !(await arrived(job!))) {
+      run.state.status = "awaiting-research";
+      run.state.note = waitNote(at, sources, job);
+      return "halt";
+    }
+    // The worker has finished: read the library once more, in case its passages landed a moment ago.
+    sources = await gatherSources(c.item);
+  }
   mark(run, "strategist", "running");
   await run.save();
-  const sources = await gatherSources(c.item);
   const key = await digest(JSON.stringify([c.item.title, c.item.brief, c.item.product, c.item.extra_products, c.item.keywords, c.item.source_material, c.persona, c.profile, sources.map((s) => s.url)]));
   const out: Record<string, string> = { persona: readerNote(c), "v2:profile": JSON.stringify(c.profile) };
   if (run.state.refresh_plan || !c.contract || c.outputs["v2:planKey"] !== key) {
@@ -480,7 +527,7 @@ async function drive(run: Live) {
   }
 }
 
-export interface StartOpts { mode?: Mode; refreshPlan?: boolean; resume?: boolean; approveOutline?: boolean }
+export interface StartOpts { mode?: Mode; refreshPlan?: boolean; resume?: boolean; approveOutline?: boolean; /** Write this piece without waiting for researched sources. */ skipResearch?: boolean }
 
 /** Starts or resumes the run for a piece. Resolves when the run ends, pauses or stops. */
 export async function startRun(itemId: string, opts: StartOpts = {}): Promise<{ ok: boolean; reason?: string; state?: RunState }> {
@@ -494,8 +541,8 @@ export async function startRun(itemId: string, opts: StartOpts = {}): Promise<{ 
     const resume = !!opts.resume && !!prior && prior.cursor !== "done";
     const mode: Mode = resume ? prior!.mode : opts.mode ?? "full";
     const state: RunState = resume
-      ? { ...prior!, owner: OWNER, status: "running", error: null, heartbeat_at: now(), waited: false, outline_approved: prior!.outline_approved || !!opts.approveOutline || prior!.status === "awaiting-outline" }
-      : { item_id: itemId, owner: OWNER, status: "running", mode, cursor: mode === "full" ? "plan" : mode === "review" ? "precheck" : "revise", pass: 0, note: "", error: null, started_at: now(), heartbeat_at: now(), finished_at: null, steps: {}, done: [], warnings: [], calls: [], fix_tried: mode !== "full", refresh_plan: !!opts.refreshPlan, pause_outline: prefs.pauseOutline, outline_approved: false, waited: false, learned: false, outcome: "" };
+      ? { ...prior!, owner: OWNER, status: "running", error: null, heartbeat_at: now(), waited: false, outline_approved: prior!.outline_approved || !!opts.approveOutline || prior!.status === "awaiting-outline", skip_research: !!prior!.skip_research || !!opts.skipResearch }
+      : { item_id: itemId, owner: OWNER, status: "running", mode, cursor: mode === "full" ? "plan" : mode === "review" ? "precheck" : "revise", pass: 0, note: "", error: null, started_at: now(), heartbeat_at: now(), finished_at: null, steps: {}, done: [], warnings: [], calls: [], fix_tried: mode !== "full", refresh_plan: !!opts.refreshPlan, pause_outline: prefs.pauseOutline, outline_approved: false, waited: false, learned: false, skip_research: prefs.research === "skip" || !!opts.skipResearch, outcome: "" };
     const save = async () => { state.heartbeat_at = now(); const { error } = await from("run_state").upsert({ ...state }); if (error) throw new Error(error.message); };
     await save();
     // Two windows can pick up the same interrupted run at the same moment. The later writer keeps it.
@@ -518,6 +565,20 @@ export async function resumeInterrupted(): Promise<string[]> {
   const cut = ((data ?? []) as RunState[]).filter((r) => isStale(r) && Date.now() - Date.parse(r.started_at) < timing.resumeWindowMs).sort((a, b) => b.started_at.localeCompare(a.started_at)).slice(0, 2);
   for (const r of cut) void startRun(r.item_id, { resume: true }).catch(() => undefined);
   return cut.map((r) => r.item_id);
+}
+
+/** Runs that stopped to wait for sources carry on once the worker has finished and its passages are in
+ *  this window's copy of the library. A request that failed is left for the person to decide. */
+export async function resumeResearched(): Promise<string[]> {
+  const { data } = await from("run_state").select("*").eq("status", "awaiting-research");
+  const started: string[] = [];
+  for (const r of ((data ?? []) as RunState[]).filter((x) => !controllers.has(x.item_id)).slice(0, 4)) {
+    const job = await latestPieceJob(r.item_id);
+    if (jobState(job) !== "done" || !(await arrived(job!))) continue;
+    started.push(r.item_id);
+    void startRun(r.item_id, { resume: true }).catch(() => undefined);
+  }
+  return started;
 }
 
 /** The one line the app adds from real people. It is never generated. */

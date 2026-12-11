@@ -1,11 +1,13 @@
 // Evidence-bound writing. The app page has no web access, so a draft may cite only what is in the
-// evidence pack: research briefs and approved snippets from the knowledge library, the registered
+// evidence pack: passages researched for this piece (found, fetched and checked word for word by the
+// Claude Code worker), research briefs and approved snippets from the knowledge library, the registered
 // authority sources, and links the person pasted into the brief. The checks below are deterministic:
 // a URL outside the pack, or a figure no source states, is caught without a model call.
 import { hostOf, mentionsCompetitor, normUrl, publisherOf } from "../research-core";
 import { mainClause, specific, stems } from "./keywords";
 
-export interface Source { id: string; kind: "research" | "snippet" | "archive" | "authority" | "supplied"; title: string; publisher: string; url: string; year: string; text: string }
+/** "primary" is a source researched for this piece: its text is passages copied word for word from the page. */
+export interface Source { id: string; kind: "primary" | "research" | "snippet" | "archive" | "authority" | "supplied"; title: string; publisher: string; url: string; year: string; text: string }
 export interface Claim { id: string; text: string; source: string; supports?: string }
 export interface Evidence { sources: Source[]; claims: Claim[]; gaps: string[]; notes: string }
 export interface EvidenceIssue { rule: "unlisted-url" | "own-link" | "ungrounded-figure" | "ungrounded-cve" | "misattributed-figure"; severity: "blocker" | "warning"; message: string; excerpt: string }
@@ -207,9 +209,13 @@ export function attributionRisk(issues: EvidenceIssue[], e: Evidence): "Low" | "
 
 /** Human-readable record of what the research step found, kept with the piece. */
 export function evidenceReport(e: Evidence, dropped: string[] = []): string {
-  if (!e.sources.length) return "## Evidence\n\nThe knowledge library holds no citable source for this topic, and the brief supplied none. The draft is written without statistics. To add sourced facts, paste links into the source material or request a research scan, then re-run.\n\nNo live web access was used.";
+  if (!e.sources.length) return "## Evidence\n\nThe knowledge library holds no citable source for this topic, and the brief supplied none. The draft is written without statistics. To add sourced facts, use Find sources for this piece on the article page, or paste links into the source material, then run the piece again.\n\nNo live web access was used.";
+  const primary = e.sources.filter((s) => s.kind === "primary").length;
+  const count = `${e.sources.length} source${e.sources.length === 1 ? "" : "s"}`;
   return [
-    `## Evidence pack\n\n${e.sources.length} sources from your knowledge library and the links in the brief. No live web access was used, and nothing outside this list may be cited.`,
+    primary
+      ? `## Evidence pack\n\n${count}: ${primary} researched for this piece (the research worker opened each page and copied its passages word for word), the rest from your knowledge library and the links in the brief. Nothing outside this list may be cited.`
+      : `## Evidence pack\n\n${count} from your knowledge library and the links in the brief. No live web access was used, and nothing outside this list may be cited.`,
     `| # | Source | Year | Kind |\n|---|---|---|---|\n${e.sources.map((s) => `| ${s.id} | [${s.publisher}: ${s.title.replace(/\|/g, "/")}](${s.url}) | ${s.year || "n.d."} | ${s.kind} |`).join("\n")}`,
     e.claims.length ? `## Claims the writer may use\n\n${e.claims.map((c) => `- ${c.text} (${c.source})`).join("\n")}` : "## Claims the writer may use\n\nNone could be grounded in the sources, so the draft carries no statistics.",
     e.gaps.length ? `## Gaps: wanted by the outline, not found in any source\n\n${e.gaps.map((g) => `- ${g}`).join("\n")}` : "",

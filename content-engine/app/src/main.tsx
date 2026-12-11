@@ -10,7 +10,7 @@ import { RouterProvider, createHashHistory, createRouter } from "@tanstack/react
 import { routeTree } from "./routeTree.gen";
 import { onDataChange } from "./claude/supabase-shim";
 import { initDesktop } from "./claude/desktop";
-import { resumeInterrupted, timing } from "./claude/v2/runner";
+import { loadPrefs, resumeInterrupted, resumeResearched, timing } from "./claude/v2/runner";
 import "./styles.css";
 
 // Same router options as src/router.tsx, with hash history: an artifact is one page, so routes live after the #.
@@ -40,6 +40,13 @@ void initDesktop();
 const pickUp = () => void resumeInterrupted().catch(() => undefined);
 pickUp();
 setTimeout(pickUp, timing.staleMs + 10_000);
+
+// A run that stopped to wait for sources carries on when the Claude Code worker has stored them, whichever
+// page is open. The check reads this window's copy of the database, so it costs nothing.
+void loadPrefs().catch(() => undefined);
+const carryOn = () => void resumeResearched().catch(() => undefined);
+carryOn();
+setInterval(carryOn, 15_000);
 
 createRoot(document.getElementById("app")!).render(
   <StrictMode>
