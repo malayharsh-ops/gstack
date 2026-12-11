@@ -91,7 +91,7 @@ bun scripts/humanize.ts guard before.md after.md
 
 The Lovable Content Engine now runs as a Claude app on your own Claude login: same pages, same 13-agent pipeline, same scoring, learning, visuals, keywords, calendar and chat, with no Lovable, Supabase, Gemini or API keys. It lives in `app/` (see `app/README.md` and `app/ARTIFACT.json` for the link). Open it on claude.ai, press **Import from Lovable** once to bring every table across, and work there from then on. It starts private to you; share it from its page when the team is ready.
 
-What a page cannot do, Claude Code does: live web research for the knowledge library (`skills/app-worker`, `bun scripts/app-research.ts`). The app's Lovable source is copied in locally and never committed, because this repository is public.
+What a page cannot do, Claude Code does (`skills/app-worker`): the twice-weekly research scan for the knowledge library (`bun scripts/app-research.ts`), and research for one piece. When the library is thin for a long piece, the app asks whether to find sources first; Claude Code then finds primary sources, opens each page, and stores only passages that appear word for word on it (`bun scripts/app-piece-research.ts`). The piece carries on by itself when they arrive. The app's Lovable source is copied in locally and never committed, because this repository is public.
 
 Every engine run still ends with `final/lovable-bundle.json` (also `bun run bundle runs/<id>`): the article, each review pass and each infographic, shaped like the app's `content_items`, `content_passes` and `content_visuals` tables. Approved rules from the Learning page are synced to `learnings/approved.md` (local only) and every agent reads them.
 

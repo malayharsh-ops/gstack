@@ -17,6 +17,7 @@ Live app (private to its owner until shared): see `ARTIFACT.json`.
 | pgvector embeddings | Keyword ranking (BM25) over the same knowledge chunks (`src/claude/kb-local.ts`). |
 | Supabase storage | Artifact file storage. |
 | Twice-weekly research cron | "Run research scan" files a job; Claude Code fetches the feeds and fills the library (`skills/app-worker`, `scripts/app-research.ts`). |
+| Nothing: Lovable wrote facts from memory | Research for one piece. A long piece with a thin library stops before any model call and asks; "Find sources first" files a request, Claude Code finds primary sources and keeps only passages that appear word for word on the page it opened (`scripts/app-piece-research.ts`), and the run carries on when they arrive (`src/claude/v2/piece-research.ts`). |
 | Lovable data | One click on **Import from Lovable** copies every table through your Lovable connector, read-only. |
 
 ## Where it runs
