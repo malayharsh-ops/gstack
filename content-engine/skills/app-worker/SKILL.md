@@ -39,7 +39,9 @@ kept, sites refused) and nothing more.
 
 ## Research scan
 
-1. Mark the job `running` with `db_write` (`update`, with the version you just read).
+A scan job is a `research_jobs` document with `kind: "scan"` or with no `kind`. A job with `kind: "piece"` is never a scan job: do not mark it running, done or failed from this section. When a scan is asked for, by the person or by a schedule, and no scan job is queued, create one first with `db_write` `set`: `{kind: "scan", status: "queued", created_at: <now, ISO>}`. Queued piece jobs do not count as one, and they stay queued for "Research for one piece".
+
+1. Mark the scan job `running` with `db_write` (`update`, with the version you just read).
 2. Collect the research and archive ids already stored, so nothing is summarized twice: query `kb_chunks` where `source_type` is `research`, then `archive`, and write the `source_id` values to a JSON array in the scratchpad.
 3. Run `bun scripts/app-research.ts --seen <that file> --out <scratchpad>/app-research.json`. It fetches the feeds, applies the app's own ranking and competitor filter (`app/src/claude/research-core.ts`), and distills each batch with the Market Research prompt through `claude -p` on this login.
 4. Write each document in `docs` to `kb_chunks/<id>` with `db_write` `set` (new documents need no version). At most 50 ops per call; wait 2 seconds between calls.
