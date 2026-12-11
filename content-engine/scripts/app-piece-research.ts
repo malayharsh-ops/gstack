@@ -228,12 +228,28 @@ async function extractWithClaude(job: PieceJob, page: Page, text: string): Promi
 }
 
 // ---------- the run ----------
+/**
+ * The address on the form of the site the person listed. A search often names example.org when the network
+ * allows www.example.org, or the other way round: one site under two names, so the listed name is the one
+ * opened. Only a leading "www." changes, and only towards a listed site: nothing is tried to see if it works.
+ */
+export function listedForm(url: string, reachable: string[]): string {
+  if (!reachable.length || !URL.canParse(url)) return url;
+  const u = new URL(url);
+  const host = u.hostname.toLowerCase();
+  const twin = host.startsWith("www.") ? host.slice(4) : `www.${host}`;
+  if (reachable.includes(host) || !reachable.includes(twin)) return url;
+  u.hostname = twin;
+  return u.toString();
+}
+
 export async function researchPiece(job: PieceJob, steps: Partial<Steps> = {}, o: { urls?: Candidate[]; reachable?: string[]; now?: Date } = {}): Promise<PieceOutput> {
   const s: Steps = { search: searchWithClaude, fetchPage, extract: extractWithClaude, ...steps };
   const now = o.now ?? new Date();
   const max = job.max_sources;
   const terms = jobTerms(job);
-  const found = o.urls ?? await s.search(job, { reachable: o.reachable ?? [], max: max + 4, today: now.toISOString().slice(0, 10) });
+  const reachable = (o.reachable ?? []).map((h) => h.trim().toLowerCase()).filter(Boolean);
+  const found = o.urls ?? await s.search(job, { reachable, max: max + 4, today: now.toISOString().slice(0, 10) });
 
   const held = new Set(job.have.map(normUrl));
   const seen = new Set<string>();
@@ -249,7 +265,7 @@ export async function researchPiece(job: PieceJob, steps: Partial<Steps> = {}, o
 
   for (const c of found) {
     if (docs.length >= max || looked >= max * 2 + 2) break;
-    const url = String(c.url ?? "").trim();
+    const url = listedForm(String(c.url ?? "").trim(), reachable);
     if (!URL.canParse(url) || firewalled(url, c.title ?? "")) continue;
     const key = normUrl(url);
     if (held.has(key) || seen.has(key)) continue;
@@ -311,7 +327,7 @@ if (import.meta.main) {
   const job = readJob(JSON.parse(readFileSync(jobFile, "utf8")));
   const urlsFile = arg("--urls");
   const out = arg("--out") ?? "runs/app-piece-research.json";
-  const reachable = (arg("--reachable") ?? "").split(",").map((h) => h.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0]!).filter(Boolean);
+  const reachable = (arg("--reachable") ?? "").split(",").map((h) => h.trim().replace(/^https?:\/\//i, "").split("/")[0]!).filter(Boolean);
   const r = await researchPiece(job, {}, { urls: urlsFile ? readUrls(JSON.parse(readFileSync(urlsFile, "utf8"))) : undefined, reachable });
   writeFileSync(out, JSON.stringify(r, null, 1));
   const b = r.result.blocked_hosts;

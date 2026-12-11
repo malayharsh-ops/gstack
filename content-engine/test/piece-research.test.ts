@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { PASSAGE, dateFor, jobTerms, locate, looksLikeInstruction, onSubject, plainTitle, publisherFor, readJob, readUrls, researchPiece, verify, windowFor, writtenMonths, type Extraction, type PieceJob, type Steps } from "../scripts/app-piece-research";
+import { PASSAGE, dateFor, jobTerms, listedForm, locate, looksLikeInstruction, onSubject, plainTitle, publisherFor, readJob, readUrls, researchPiece, verify, windowFor, writtenMonths, type Extraction, type PieceJob, type Steps } from "../scripts/app-piece-research";
 import { citeUrl, clean, decodeEntities, fetchUrlFor, flat, htmlTitle, htmlToText, isoDate, metaOf, pageDate, readPage, reflow, type FetchOutcome, type Page } from "../scripts/lib/page";
 
 const FILLER = Array.from({ length: 12 }, (_v, i) => `<p>Paragraph ${i + 1} explains how an agency prepares, detects, contains and recovers, and who is told at each step of the response.</p>`).join("\n");
@@ -224,6 +224,19 @@ describe("research for one piece", () => {
     const out = await researchPiece(job, { ...steps(), search: async () => { throw new Error("search must not run"); } }, { now, urls: readUrls({ urls: ["https://example.com/extra", { url: "https://www.cisa.gov/guide", title: "Guide" }] }) });
     expect(out.docs.map((d) => d.url)).toEqual(["https://example.com/extra", "https://www.cisa.gov/guide"]);
     expect(out.docs[0]!.tags).toMatchObject({ source: "Example", date: "" });
+  });
+
+  test("a page named without www is opened on the listed form of the same site, and no other site is touched", async () => {
+    expect(listedForm("https://cisa.gov/guide", ["www.cisa.gov"])).toBe("https://www.cisa.gov/guide");
+    expect(listedForm("https://www.example.org/a?b=1#c", ["example.org"])).toBe("https://example.org/a?b=1#c");
+    for (const kept of ["https://www.cisa.gov/guide", "https://other.cisa.gov/guide", "https://cisa.gov.example.com/guide", "https://arxiv.org/abs/2401.01234", "not an address"]) expect(listedForm(kept, ["www.cisa.gov", "export.arxiv.org"])).toBe(kept);
+    expect(listedForm("https://cisa.gov/guide", ["cisa.gov", "www.cisa.gov"])).toBe("https://cisa.gov/guide");
+    expect(listedForm("https://cisa.gov/guide", [])).toBe("https://cisa.gov/guide");
+    const log: string[] = [];
+    const out = await researchPiece(job, steps(log), { now, urls: [{ url: "https://cisa.gov/guide" }, { url: "https://www.cisa.gov/guide" }], reachable: [" WWW.CISA.GOV "] });
+    expect(log).toEqual(["fetch https://www.cisa.gov/guide", "extract https://www.cisa.gov/guide"]);
+    expect(out.docs.map((d) => d.url)).toEqual(["https://www.cisa.gov/guide"]);
+    expect(out.result).toMatchObject({ candidates: 1, kept: 1, blocked_hosts: [] });
   });
 
   test("nothing found is a result, not a failure; a model step that fails on every page is a failure", async () => {
