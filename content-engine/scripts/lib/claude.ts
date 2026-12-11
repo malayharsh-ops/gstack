@@ -37,6 +37,10 @@ const DEFAULT_MODELS: Record<string, StageModel> = {
   "search-watcher": { model: "claude-opus-5-5", effort: "low", max_tokens: 16000 },
   humanizer: { model: "claude-opus-5-5", effort: "medium", max_tokens: 64000 }, // returns the whole article
   "feed-scout": { model: "claude-sonnet-5-5", effort: "low", max_tokens: 16000 },
+  // Research for one piece (scripts/app-piece-research.ts): finding pages and copying passages is clerical work,
+  // and a script checks every passage against the page, so the cheaper model at low effort is enough.
+  "source-scout": { model: "claude-sonnet-5-5", effort: "low", max_tokens: 8000 },
+  "passage-clerk": { model: "claude-sonnet-5-5", effort: "low", max_tokens: 8000 },
 };
 
 export function stageModel(agent: string): StageModel {
