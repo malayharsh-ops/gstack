@@ -1,6 +1,6 @@
 # Build plan: turnkey agentic content engine
 
-Updated 2026-12-11 (rev 7: research for each piece, section 19. A long piece with a thin library can wait while Claude Code finds primary sources and checks every passage against the page it opened. Built, tested and proven on live pages; its effect on the score is not measured yet). Rev 6: the app's pipeline restructured and measured, section 18. Engine efficacy 83 out of 100, up from 48; one of each asset type costs 58% less at list price. Rev 5, Claude only: The Lovable app is rebuilt as a Claude app on the owner's Claude login (section 17), its data moves across with one click, and the headless engine runs on the Claude Code login with no API key. Lovable is no longer needed. Rev 4 added the cockpit loop, calibration, the full pipeline and agent roster, risks and the go-live checklist.
+Updated 2026-12-11 (rev 7: research for each piece, section 19. A long piece with a thin library can wait while Claude Code finds primary sources and checks every passage against the page it opened. Built, tested and proven on live pages from three publishers, one of them a PDF, after the owner allowed 13 more primary-source sites; its effect on the score is not measured yet). Rev 6: the app's pipeline restructured and measured, section 18. Engine efficacy 83 out of 100, up from 48; one of each asset type costs 58% less at list price. Rev 5, Claude only: The Lovable app is rebuilt as a Claude app on the owner's Claude login (section 17), its data moves across with one click, and the headless engine runs on the Claude Code login with no API key. Lovable is no longer needed. Rev 4 added the cockpit loop, calibration, the full pipeline and agent roster, risks and the go-live checklist.
 
 ## 1. Outcome
 
@@ -206,7 +206,7 @@ The pass mark of 82 is a starting guess until editors say otherwise. `bun run ca
 | Humanize stage, AI-pattern scan, invisible-character clean-up, fact guard | Built, tested, proven on one live draft |
 | Live feeds, intake, freshness gate | Built, tested with fixtures; no live pull yet because this session's network blocks the feed hosts |
 | Competitor firewall (6 layers) | Built, tested |
-| Research for one piece (app request, worker, passage check) | Built, tested, proven on live pages from the one government site this network allows (section 19) |
+| Research for one piece (app request, worker, passage check) | Built, tested, proven on live pages from three publishers, one of them a PDF (section 19) |
 | Lovable import bundle | Built, tested with a synthetic run |
 | Editor verdicts and calibration | Built, tested; 0 verdicts so far |
 | Headless Claude API runner | Built, fails safely; not yet run live (no credentials in the build session) |
@@ -214,7 +214,7 @@ The pass mark of 82 is a starting guess until editors say otherwise. `bun run ca
 | Citation tracker | Claude probe only; ChatGPT, Gemini and Perplexity adapters not written |
 | Search watcher source URLs | Unverified until the first watcher run |
 
-100 engine tests and 226 app tests pass; TypeScript compiles clean.
+101 engine tests and 226 app tests pass; TypeScript compiles clean.
 
 ## 11. Phases
 
@@ -456,7 +456,7 @@ Work went ahead with each of these open. None is hidden by the score.
 | # | Blocker | Effect today | What clears it |
 |---|---|---|---|
 | 1 | **The library holds almost nothing on the subject of a given piece.** It collects recent news and papers twice a week. For the three long pieces measured it offered 0, 0 and 1 item on the subject. | Pieces are honest and thin: they explain and advise, cite nothing they cannot source, and tell the person so. A blind reader marks them down on sourcing. | **Built in rev 7 (section 19).** The app asks, Claude Code finds primary sources for the title, and only passages checked against the page are stored. The gain on the blind reading is not measured yet. |
-| 2 | **The app page cannot browse, and this build session could not reach four primary-source hosts** (they did not resolve from here). | A test with sources supplied could not be run, so the gain from good sources is not measured. Rev 7: the worker now does the browsing for the app, and a live run kept sources from the one government site this network allows. | Allow the primary-source hosts in the environment's network settings (section 19.6 lists them; the decision is the owner's), then re-measure. |
+| 2 | **The app page cannot browse, and this build session could not reach four primary-source hosts** (they did not resolve from here). | A test with sources supplied could not be run, so the gain from good sources is not measured. Rev 7: the worker now does the browsing for the app, and a live run kept sources from three publishers (section 19.4). | The owner allowed 13 more primary-source hosts on 2026-12-11 (section 19.6). What is left is to measure again with researched sources. |
 | 3 | **The engine's own pass mark is not calibrated.** Its reviewers gave 80 to 83 to drafts a blind reader scored lower. | "Passed" means "cleared the engine's checks", not "an editor would publish". | 12 or more editor verdicts recorded in the app, then the calibration script sets the mark. 0 verdicts so far. |
 | 4 | **People's inputs the engine will not invent.** Author, reviewer and date; expert sign-off on each code block; the program page link (the product data holds no page addresses). | Approval stays locked until a person supplies them. Every measured long piece ends with 2 to 4 such items. | Add page addresses to the product data; name the authors and reviewers. |
 | 5 | **No server.** A run is driven by the open app. | A run cut off by a closed tab carries on when the app opens again, not in the background. | A scheduled Claude Code worker for runs, if the team wants unattended batches. |
@@ -476,7 +476,7 @@ Work went ahead with each of these open. None is hidden by the score.
 
 ### 18.9 Next, in order
 
-1. Research for each piece through the Claude Code worker: built in rev 7 (section 19). What is left of it, in section 19.7: allow the primary-source hosts, run one real piece from the app, and re-measure lines C and E.
+1. Research for each piece through the Claude Code worker: built in rev 7 (section 19). What is left of it, in section 19.7: run one real piece from the app, and re-measure lines C and E.
 2. Twelve editor verdicts in the app, then calibrate the pass mark (section 9).
 3. Page addresses in the product data, so the call to action carries its link.
 4. The remaining faults from the final reading: the citation suffix, the heading and text check, the repeated answer.
@@ -505,7 +505,7 @@ A second checkbox on the panel, "Ask me about sources when the library is thin",
 | Wait | A new run status, `awaiting-research`, set at the top of the plan stage for the three cited formats. No model has been called at that point, so waiting costs nothing. A check every 15 seconds carries the run on once the request is done and its passages are in this window's copy of the library. A request left running for 45 minutes counts as not finished, and the person is asked again. | `runner.ts`, `main.tsx` |
 | One-click start | The app's comments capability sends one comment to Claude from the person's click, which wakes the session that published the app. Requests share one thread. Nothing runs on page load. | `ask-claude.ts`, `RunPanel.tsx` |
 | Search | A nested Claude call with web search only names up to ten candidate pages. It never opens a page and nothing it says is cited. It is told never to put anything that identifies the publisher into a query, and the request's brief and product are not sent to it. | `agents/source-scout.md` |
-| Fetch | The script opens each page itself: HTML and PDF become plain text, with the page's own title, site name and date. It reads at most 12 MB and the first 60 pages of a PDF, gives a page 20 seconds, and sends a generic client name. A site the network refuses is recorded for the person and never worked around. | `scripts/lib/page.ts` |
+| Fetch | The script opens each page itself: HTML and PDF become plain text, with the page's own title, site name and date. It reads at most 12 MB and the first 60 pages of a PDF, gives a page 20 seconds, and sends a generic client name. A site the network refuses is recorded for the person and never worked around. A page the search names as `example.org` is opened at `www.example.org` when that is the name the network lists (or the other way round), and the unlisted name is never tried. | `scripts/lib/page.ts`, `scripts/app-piece-research.ts` |
 | Extract | A model with no tools is given the page text and copies out at most five passages a piece could cite. | `agents/passage-clerk.md` |
 | Verify | A passage is kept only as the page's own words: an exact copy, or, when the copy has a small slip, the page's own text between the passage's first and last five words. A passage of the wrong length, one that addresses a model, or one that names another training provider is dropped. | `scripts/app-piece-research.ts` |
 | Store | One library document per source, tagged with the piece and the request. The publisher comes from the known-host table or from what the page calls itself. The year comes from the page's own date, never from the day it was fetched. | `scripts/app-piece-research.ts`, `skills/app-worker` |
@@ -529,35 +529,40 @@ So a number in a piece can be traced back to a sentence on a page the worker ope
 | Check | Result |
 |---|---|
 | App tests | 226 pass, up from 209. New: the stop before any model call, the request document, both choices, the automatic carry-on, a failed and a stale request, sources staying with their own piece, the year rule, and the one-click path. |
-| Engine tests | 100 pass, up from 74. New: reading HTML and PDF text, typography, dates, matching and repairing a passage, the instruction and competitor filters, publisher and date rules, and a whole request with stand-in pages. |
+| Engine tests | 101 pass, up from 74. New: reading HTML and PDF text, typography, dates, matching and repairing a passage, the instruction and competitor filters, publisher and date rules, the listed-name rule, and a whole request with stand-in pages. |
 | Browser test on the built app | Five scenarios, desktop and phone. The run stops with 0 model calls, the question and both buttons show, the request is filed, the run carries on by itself when a stand-in worker stores two sources, and the piece finishes with both sources in its evidence. All 13 pages load with no errors. |
 | Live run, 2026-12-11 | One real title on a government vulnerability catalog, limited to three sources. Three pages opened, three kept, 13 passages, 24.8 seconds. |
 | Live run through the app's database | A request document written to the live app database, taken, researched (three sources, 14 passages, 26.9 seconds), stored, marked done and read back, then removed again. The database was empty before and is empty after. |
-| Cost, at list price | $0.16 for the first live run: $0.05 for the search and $0.03 to $0.05 for each page read. $0.08 for the second, because two of the three page texts were still in the prompt cache. |
+| Live run across several sites, 2026-12-11 | Run after the owner allowed 13 more hosts. One real title on incident response planning, limited to four sources. Seven pages were looked at: five were read and four kept, from three publishers: the UK cyber security centre (two pages), the US cyber security agency and the EU cyber security agency. 16 passages, 41 seconds. One of the four is a PDF guide, fetched, read and checked like a web page. |
+| New sites, read without a model | The front page of each of the 13 newly allowed hosts was opened with the worker's own reader. Ten read cleanly. `atlas.mitre.org` needs a script to render and came back empty. `www.iso.org` and `www.bls.gov` answer an automated reader with a refusal of their own (HTTP 403 from the site, not from the network). Two real PDFs, of 78,000 and 103,000 characters, were each read in about a second. |
+| Cost, at list price | $0.16 for the first live run: $0.05 for the search and $0.03 to $0.05 for each page read. $0.08 for the second, because two of the three page texts were still in the prompt cache. $0.24 for the run across several sites: $0.11 for the search and $0.02 to $0.04 for each of five pages read. |
 
-A request for six sources, the app's default, has not been run. From the unit costs above it would be roughly $0.30 to $0.60: an estimate, not a measurement. On the owner's Claude plan this is usage, not a bill; the figures are what the same tokens would cost on an API key.
+A request for six sources, the app's default, has not been run; the largest live request asked for four. From the unit costs above six would be roughly $0.30 to $0.60: an estimate, not a measurement. On the owner's Claude plan this is usage, not a bill; the figures are what the same tokens would cost on an API key.
 
 The live run also found a fault outside this feature. The Claude Code CLI in this session (2.1.345) refused the JSON schema of a structured stage, because the schema named its own draft. Every structured stage of the headless engine passes its schema the same way, so each would have been refused on the signed-in plan. It is fixed and pinned by a test.
+
+The run across several sites found a fault in the worker itself. The search named two pages on `cisa.gov` and `enisa.europa.eu`, while the network lists `www.cisa.gov` and `www.enisa.europa.eu`, so both came back as refused and two of seven pages were lost. The worker now opens such a page under the listed name of the same site. Checked afterwards without a model call: the first lost page then read in full (a 103,000-character PDF), and the second does not exist at that address, which is now what the person is told.
+
+The same run showed a limit that is not a fault. One page was read and gave nothing to cite: a standards body's landing page that carries only an abstract. Its full text is linked through `doi.org`, which is not among the allowed hosts.
 
 ### 19.5 Not proven yet
 
 - **The gain in quality.** The efficacy score in section 18.5 is still 83. The measurement was not run again with researched sources, so the expected gain on lines C and E is an expectation.
 - **The first real click.** The parts were proven separately: the app against a stand-in database in a browser, the worker against live pages and the live database, the one-click path in unit tests. A person has not yet taken one piece through the published app from the question to the finished draft. The consent prompt for the comment and the wake-up of the Claude Code session are first met there.
-- **More than one site.** Every source in the live runs came from one government site, because this session's network allows nine hosts and refuses the rest (19.6). The search was told which sites were reachable, so it looked there first.
-- **A live PDF.** PDF reading is covered by tests on a stand-in file. No PDF was fetched in the live runs.
+- **The default of six sources.** The largest live request asked for four.
 
 ### 19.6 Blockers, called out
 
 | # | Blocker | Effect today | What clears it |
 |---|---|---|---|
-| 1 | **This cloud environment's network refuses most primary-source sites.** The engine's own authority list names ten hosts the network does not allow, and the proxy refused six in an earlier probe (the US standards institute, a threat framework, an application-security project, the EU agency, an incident-response forum and a labour statistics office). | The worker reports each refused site to the person and keeps what it can read. In this environment that means one government site, a university news site, two research institutes and a preprint archive. | The owner allows the named hosts in the environment's network settings: `www.nist.gov`, `nist.gov`, `csrc.nist.gov`, `attack.mitre.org`, `atlas.mitre.org`, `genai.owasp.org`, `www.enisa.europa.eu`, `www.first.org`, `www.ncsc.gov.uk`, `www.iso.org`, `oecd.ai`, `artificialintelligenceact.eu`, `www.bls.gov`. The limit belongs to this environment, not to the worker. |
+| 1 | **The network decides which sites can be read.** Mostly cleared: on 2026-12-11 the owner allowed 13 more primary-source hosts (`www.nist.gov`, `nist.gov`, `csrc.nist.gov`, `attack.mitre.org`, `atlas.mitre.org`, `genai.owasp.org`, `www.enisa.europa.eu`, `www.first.org`, `www.ncsc.gov.uk`, `www.iso.org`, `oecd.ai`, `artificialintelligenceact.eu`, `www.bls.gov`), which makes 22 with the nine already there. | Ten of the 13 read cleanly; the other three are blocker 3. Some publishers keep their full documents on a second host that is still refused: the standards landing page in 19.4 is one. The worker names every refused host at the end of each request. | Nothing now. After a few real requests, the refused hosts they report are the evidence for allowing more. The limit belongs to this environment, not to the worker. |
 | 2 | **The fetching needs a Claude Code session.** The app cannot browse. | A request waits until a session takes it: by the one-click comment while the publishing session is open, or when the person says `process app jobs`. Nothing times a waiting request out, and "Write without waiting" is always there. | The twice-weekly scheduled scan could also clear waiting requests. Its stored instructions were not changed; that is the owner's call. |
-| 3 | **Sites that need a script to render, or that turn automated readers away.** | They come back empty or refused, and are listed for the person. | A person pastes the link and the passage into the brief, which the engine already supports. |
+| 3 | **Sites that need a script to render, or that turn automated readers away.** Among the allowed hosts: `atlas.mitre.org` (script), `www.iso.org` and `www.bls.gov` (refusal). | They come back empty or refused, and are listed for the person. The worker does not disguise itself or look for a copy elsewhere. | A person pastes the link and the passage into the brief, which the engine already supports. |
 | 4 | **The search runs on the signed-in plan.** | Each request spends plan usage: one search call and one small call per page. | Nothing to clear. The figures are in 19.4. |
 
 ### 19.7 Next, in order
 
-1. The owner decides on the network hosts (blocker 1).
-2. One real piece through the published app, from the question to the finished draft.
-3. Re-run the measurement for the three cited formats with researched sources, then the blind reading. This is what moves the 83, and line E in particular.
+1. One real piece through the published app, from the question to the finished draft.
+2. Re-run the measurement for the three cited formats with researched sources, then the blind reading. This is what moves the 83, and line E in particular.
+3. After a few real requests, read the refused hosts they report and decide whether to allow more (blocker 1).
 4. Items 2 to 5 of section 18.9, unchanged.
