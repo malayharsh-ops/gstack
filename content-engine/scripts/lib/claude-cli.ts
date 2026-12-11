@@ -7,7 +7,8 @@ import { z } from "zod";
 
 export interface CliCall {
   agent: string; model: string; effort: string; system: string; prompt: string;
-  schema?: z.ZodType; web?: boolean; usageLog?: string; stageLabel?: string;
+  /** true gives the stage WebSearch and WebFetch; "search" gives it WebSearch only, for stages whose pages a script fetches and checks. */
+  schema?: z.ZodType; web?: boolean | "search"; usageLog?: string; stageLabel?: string;
 }
 
 export const cliBin = () => process.env["CLAUDE_BIN"] || "claude";
@@ -21,7 +22,8 @@ export function useCli(env = process.env): boolean {
 
 export function cliArgs(c: CliCall): string[] {
   const args = ["-p", "--output-format", "json", "--model", c.model, "--effort", c.effort, "--system-prompt", c.system, "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""];
-  if (c.web) args.push("--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch");
+  const tools = c.web === "search" ? "WebSearch" : c.web ? "WebSearch,WebFetch" : "";
+  if (tools) args.push("--tools", tools, "--allowedTools", tools);
   else args.push("--tools", "");
   if (c.schema) {
     // The CLI's validator does not know the draft the "$schema" key points at and refuses the whole schema, so the key is left out.

@@ -18,6 +18,11 @@ describe("Claude Code backend", () => {
     const w = cliArgs({ ...base, web: true });
     expect(w[w.indexOf("--tools") + 1]).toBe("WebSearch,WebFetch");
   });
+  test("a search-only stage gets the search tool and nothing else", () => {
+    const a = cliArgs({ agent: "source-scout", model: "m", effort: "low", system: "S", prompt: "P", web: "search" });
+    expect(a[a.indexOf("--tools") + 1]).toBe("WebSearch");
+    expect(a[a.indexOf("--allowedTools") + 1]).toBe("WebSearch");
+  });
   test("passes a JSON schema for structured stages", () => {
     const a = cliArgs({ agent: "guardian", model: "m", effort: "low", system: "S", prompt: "P", schema: z.object({ score: z.number() }) });
     const sent = JSON.parse(a[a.indexOf("--json-schema") + 1]!);

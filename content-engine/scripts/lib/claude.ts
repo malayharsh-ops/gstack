@@ -75,7 +75,8 @@ export interface CallOpts<T extends z.ZodType | undefined> {
   docs?: string[]; // per-run documents, cached as the first user block
   task: string; // stage-specific instruction, after the cache breakpoint
   schema?: T;
-  webSearch?: { max_uses: number; allowed_domains?: string[] };
+  /** search_only: the stage may search but not open pages itself (a script fetches and checks them). */
+  webSearch?: { max_uses: number; allowed_domains?: string[]; search_only?: boolean };
   usageLog?: string; // path to usage.jsonl
   stageLabel?: string;
 }
@@ -157,8 +158,8 @@ export async function callJson<T extends z.ZodType>(o: CallOpts<T> & { schema: T
 function viaCli(o: CallOpts<z.ZodType | undefined>) {
   const m = stageModel(o.agent);
   const prompt = [...(o.docs ?? []), `${agentPrompt(o.agent)}\n\n## Task\n${o.task}`].join("\n\n");
-  const web = o.webSearch ? `\n\nWeb research: use WebSearch and WebFetch, at most ${o.webSearch.max_uses} searches. Never open or cite these domains: ${(o.webSearch.allowed_domains ? [] : competitorDomains()).join(", ")}.${o.webSearch.allowed_domains ? ` Only use: ${o.webSearch.allowed_domains.join(", ")}.` : ""}` : "";
-  return runCli({ agent: o.agent, model: m.model, effort: m.effort, system: o.shared + web, prompt, schema: o.schema, web: Boolean(o.webSearch), usageLog: o.usageLog, stageLabel: o.stageLabel });
+  const web = o.webSearch ? `\n\nWeb research: use ${o.webSearch.search_only ? "WebSearch only" : "WebSearch and WebFetch"}, at most ${o.webSearch.max_uses} searches. Never open or cite these domains: ${(o.webSearch.allowed_domains ? [] : competitorDomains()).join(", ")}.${o.webSearch.allowed_domains ? ` Only use: ${o.webSearch.allowed_domains.join(", ")}.` : ""}` : "";
+  return runCli({ agent: o.agent, model: m.model, effort: m.effort, system: o.shared + web, prompt, schema: o.schema, web: o.webSearch?.search_only ? "search" : Boolean(o.webSearch), usageLog: o.usageLog, stageLabel: o.stageLabel });
 }
 
 /** Extracts and validates the last fenced json block of a text answer, with a cheap repair call on failure. */
