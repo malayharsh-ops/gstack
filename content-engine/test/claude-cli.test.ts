@@ -20,6 +20,9 @@ describe("Claude Code backend", () => {
   });
   test("passes a JSON schema for structured stages", () => {
     const a = cliArgs({ agent: "guardian", model: "m", effort: "low", system: "S", prompt: "P", schema: z.object({ score: z.number() }) });
-    expect(JSON.parse(a[a.indexOf("--json-schema") + 1]!).properties.score.type).toBe("number");
+    const sent = JSON.parse(a[a.indexOf("--json-schema") + 1]!);
+    expect(sent.properties.score.type).toBe("number");
+    // The CLI refuses a schema that names its draft.
+    expect(sent.$schema).toBeUndefined();
   });
 });

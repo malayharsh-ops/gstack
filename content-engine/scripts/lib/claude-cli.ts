@@ -23,7 +23,11 @@ export function cliArgs(c: CliCall): string[] {
   const args = ["-p", "--output-format", "json", "--model", c.model, "--effort", c.effort, "--system-prompt", c.system, "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""];
   if (c.web) args.push("--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch");
   else args.push("--tools", "");
-  if (c.schema) args.push("--json-schema", JSON.stringify(z.toJSONSchema(c.schema)));
+  if (c.schema) {
+    // The CLI's validator does not know the draft the "$schema" key points at and refuses the whole schema, so the key is left out.
+    const { $schema: _draft, ...schema } = z.toJSONSchema(c.schema) as Record<string, unknown>;
+    args.push("--json-schema", JSON.stringify(schema));
+  }
   return args;
 }
 
