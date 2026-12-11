@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/claude/**/*.ts", "src/claude/**/*.tsx", "src/main.tsx", "measure/**/*.ts"],
+  "compilerOptions": {
+    "noPropertyAccessFromIndexSignature": false,
+    "paths": {
+      "@/integrations/supabase/client.server": ["./src/claude/supabase-shim.ts"],
+      "@/integrations/supabase/client": ["./src/claude/supabase-shim.ts"],
+      "@tanstack/react-start": ["./src/claude/react-start-shim.ts"],
+      "@/*": ["./src/*"]
+    }
+  }
+}

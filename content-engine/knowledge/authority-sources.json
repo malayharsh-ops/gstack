@@ -1,0 +1,20 @@
+{
+ "note": "Primary sources agents should cite before secondary coverage. Mirrors the Lovable app's authority_sources table. last_checked is set by the search-watcher run.",
+ "sources": [
+  {"category": "Cybersecurity", "name": "MITRE ATT&CK", "url": "https://attack.mitre.org/", "use_for": "Technique IDs, tactics, detections"},
+  {"category": "Cybersecurity", "name": "NIST Cybersecurity Framework 2.0", "url": "https://www.nist.gov/cyberframework", "use_for": "Program structure, governance functions"},
+  {"category": "Cybersecurity", "name": "CISA Known Exploited Vulnerabilities", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "use_for": "Actively exploited CVEs and due dates"},
+  {"category": "Cybersecurity", "name": "ENISA", "url": "https://www.enisa.europa.eu/", "use_for": "EU threat landscape, NIS2 guidance"},
+  {"category": "Cybersecurity", "name": "FIRST", "url": "https://www.first.org/", "use_for": "CVSS, EPSS, incident response community"},
+  {"category": "Cybersecurity", "name": "UK NCSC", "url": "https://www.ncsc.gov.uk/", "use_for": "Practical guidance, advisories"},
+  {"category": "AI governance", "name": "EU AI Act", "url": "https://artificialintelligenceact.eu/", "use_for": "Obligations, risk tiers, timelines"},
+  {"category": "AI governance", "name": "ISO/IEC 42001", "url": "https://www.iso.org/standard/81230.html", "use_for": "AI management system requirements"},
+  {"category": "AI governance", "name": "NIST AI Risk Management Framework", "url": "https://www.nist.gov/itl/ai-risk-management-framework", "use_for": "AI risk functions and profiles"},
+  {"category": "AI governance", "name": "OECD AI Policy Observatory", "url": "https://oecd.ai/", "use_for": "Policy comparisons, AI incident data"},
+  {"category": "AI systems and models", "name": "CISA AI resources", "url": "https://www.cisa.gov/ai", "use_for": "Secure AI deployment guidance"},
+  {"category": "AI systems and models", "name": "MITRE ATLAS", "url": "https://atlas.mitre.org/", "use_for": "Adversarial ML techniques and case studies"},
+  {"category": "AI systems and models", "name": "OWASP Top 10 for LLM Applications", "url": "https://genai.owasp.org/", "use_for": "LLM and agent risk categories"},
+  {"category": "Academic", "name": "arXiv cs.CR and cs.AI", "url": "https://arxiv.org/list/cs.CR/recent", "use_for": "New research; preprints are not peer reviewed, say so"},
+  {"category": "Academic", "name": "Stanford HAI AI Index", "url": "https://hai.stanford.edu/ai-index", "use_for": "Annual AI adoption and capability statistics"}
+ ]
+}

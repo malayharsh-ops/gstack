@@ -1,0 +1,792 @@
+{
+ "note": "Numbers behind section 18 of docs/BUILD_PLAN.md. One run per asset type and engine. Costs are list prices for the measured tokens (USD), not a bill: the app runs on each person's Claude plan. No draft text and no reader notes are kept here.",
+ "date": "2026-12-10",
+ "passMark": 80,
+ "pricesPerMillionTokens": {
+  "opus-5.5": {
+   "in": 4,
+   "out": 20
+  },
+  "sonnet-5.5": {
+   "in": 2,
+   "out": 10
+  },
+  "fable-5.2": {
+   "in": 8,
+   "out": 40
+  },
+  "batchDiscount": 0.5
+ },
+ "runs": {
+  "blog": {
+   "before": {
+    "calls": 18,
+    "input": 317809,
+    "output": 136431,
+    "thinking": 75481,
+    "wallMinutes": 12,
+    "costTiered": 2.82,
+    "costAllSonnet": 2,
+    "costAllOpus": 4,
+    "costAllFable": 8,
+    "costBatch": 1.41,
+    "words": 2193,
+    "passed": false,
+    "scores": [
+     56,
+     64
+    ]
+   },
+   "after": {
+    "calls": 15,
+    "input": 146522,
+    "output": 60583,
+    "thinking": 33288,
+    "wallMinutes": 6.9,
+    "costTiered": 1.39,
+    "costAllSonnet": 0.9,
+    "costAllOpus": 1.8,
+    "costAllFable": 3.6,
+    "costBatch": 0.7,
+    "words": 1797,
+    "passed": true,
+    "scores": [
+     69,
+     79,
+     81
+    ]
+   }
+  },
+  "resource": {
+   "before": {
+    "calls": 5,
+    "input": 73629,
+    "output": 50891,
+    "thinking": 18726,
+    "wallMinutes": 6.5,
+    "costTiered": 1.1,
+    "costAllSonnet": 0.66,
+    "costAllOpus": 1.31,
+    "costAllFable": 2.62,
+    "costBatch": 0.55,
+    "words": 4561,
+    "passed": false,
+    "scores": []
+   },
+   "after": {
+    "calls": 10,
+    "input": 128375,
+    "output": 53593,
+    "thinking": 21197,
+    "wallMinutes": 6.4,
+    "costTiered": 1.27,
+    "costAllSonnet": 0.79,
+    "costAllOpus": 1.59,
+    "costAllFable": 3.17,
+    "costBatch": 0.64,
+    "words": 3901,
+    "passed": true,
+    "scores": [
+     74,
+     81
+    ]
+   }
+  },
+  "adg": {
+   "before": {
+    "calls": 18,
+    "input": 358191,
+    "output": 133933,
+    "thinking": 65056,
+    "wallMinutes": 11.6,
+    "costTiered": 2.85,
+    "costAllSonnet": 2.06,
+    "costAllOpus": 4.11,
+    "costAllFable": 8.22,
+    "costBatch": 1.43,
+    "words": 3535,
+    "passed": false,
+    "scores": [
+     58,
+     59
+    ]
+   },
+   "after": {
+    "calls": 14,
+    "input": 196527,
+    "output": 53219,
+    "thinking": 25322,
+    "wallMinutes": 5.8,
+    "costTiered": 1.52,
+    "costAllSonnet": 0.93,
+    "costAllOpus": 1.85,
+    "costAllFable": 3.7,
+    "costBatch": 0.76,
+    "words": 2563,
+    "passed": true,
+    "scores": [
+     68,
+     78,
+     83
+    ]
+   }
+  },
+  "newsletter": {
+   "before": {
+    "calls": 18,
+    "input": 422892,
+    "output": 181065,
+    "thinking": 116656,
+    "wallMinutes": 16.1,
+    "costTiered": 3.76,
+    "costAllSonnet": 2.66,
+    "costAllOpus": 5.31,
+    "costAllFable": 10.63,
+    "costBatch": 1.88,
+    "words": 2208,
+    "passed": false,
+    "scores": [
+     56,
+     59
+    ]
+   },
+   "after": {
+    "calls": 10,
+    "input": 114879,
+    "output": 53727,
+    "thinking": 37761,
+    "wallMinutes": 7.1,
+    "costTiered": 1.22,
+    "costAllSonnet": 0.77,
+    "costAllOpus": 1.53,
+    "costAllFable": 3.07,
+    "costBatch": 0.61,
+    "words": 1033,
+    "passed": true,
+    "scores": [
+     58,
+     75,
+     80
+    ]
+   }
+  },
+  "postlaunch": {
+   "before": {
+    "calls": 18,
+    "input": 342039,
+    "output": 128356,
+    "thinking": 81908,
+    "wallMinutes": 10.8,
+    "costTiered": 2.61,
+    "costAllSonnet": 1.97,
+    "costAllOpus": 3.94,
+    "costAllFable": 7.87,
+    "costBatch": 1.3,
+    "words": 1372,
+    "passed": false,
+    "scores": [
+     55,
+     63
+    ]
+   },
+   "after": {
+    "calls": 2,
+    "input": 20322,
+    "output": 7543,
+    "thinking": 4643,
+    "wallMinutes": 1,
+    "costTiered": 0.17,
+    "costAllSonnet": 0.12,
+    "costAllOpus": 0.23,
+    "costAllFable": 0.46,
+    "costBatch": 0.09,
+    "words": 562,
+    "passed": true,
+    "scores": [
+     81
+    ]
+   }
+  }
+ },
+ "efficacy": {
+  "before": {
+   "total": 48,
+   "withoutSelfGrade": 54,
+   "lines": [
+    {
+     "id": "A",
+     "name": "Finishes the run",
+     "max": 15,
+     "kind": "measured",
+     "points": 12
+    },
+    {
+     "id": "B",
+     "name": "Clears the pass mark on its own",
+     "max": 20,
+     "kind": "measured",
+     "points": 4.9
+    },
+    {
+     "id": "C",
+     "name": "Blind reading on the team's checklist",
+     "max": 15,
+     "kind": "judged by a model",
+     "points": 9.4
+    },
+    {
+     "id": "D",
+     "name": "Team review points held",
+     "max": 20,
+     "kind": "audited by hand",
+     "points": 10.9
+    },
+    {
+     "id": "E",
+     "name": "Facts and sources",
+     "max": 10,
+     "kind": "measured and judged",
+     "points": 3.9
+    },
+    {
+     "id": "F",
+     "name": "Spend that is first-time work",
+     "max": 10,
+     "kind": "measured",
+     "points": 5.1
+    },
+    {
+     "id": "G",
+     "name": "Faults left for a person",
+     "max": 10,
+     "kind": "measured",
+     "points": 1.6
+    }
+   ],
+   "inputs": {
+    "finishedShare": 0.8,
+    "passShare": 0,
+    "scoreVsPassMark": 0.613,
+    "blindReading": 0.628,
+    "feedbackHeld": 0.543,
+    "noSourcingFaultShare": 0,
+    "blindSourcingAccuracy": 0.78,
+    "firstTimeSpendShare": 0.51,
+    "faultsCleared": 0.16
+   }
+  },
+  "after": {
+   "total": 83,
+   "withoutSelfGrade": 78,
+   "lines": [
+    {
+     "id": "A",
+     "name": "Finishes the run",
+     "max": 15,
+     "kind": "measured",
+     "points": 15
+    },
+    {
+     "id": "B",
+     "name": "Clears the pass mark on its own",
+     "max": 20,
+     "kind": "measured",
+     "points": 20
+    },
+    {
+     "id": "C",
+     "name": "Blind reading on the team's checklist",
+     "max": 15,
+     "kind": "judged by a model",
+     "points": 10.7
+    },
+    {
+     "id": "D",
+     "name": "Team review points held",
+     "max": 20,
+     "kind": "audited by hand",
+     "points": 16
+    },
+    {
+     "id": "E",
+     "name": "Facts and sources",
+     "max": 10,
+     "kind": "measured and judged",
+     "points": 6.7
+    },
+    {
+     "id": "F",
+     "name": "Spend that is first-time work",
+     "max": 10,
+     "kind": "measured",
+     "points": 5
+    },
+    {
+     "id": "G",
+     "name": "Faults left for a person",
+     "max": 10,
+     "kind": "measured",
+     "points": 9.2
+    }
+   ],
+   "inputs": {
+    "finishedShare": 1,
+    "passShare": 1,
+    "scoreVsPassMark": 1,
+    "blindReading": 0.713,
+    "feedbackHeld": 0.8,
+    "noSourcingFaultShare": 0.8,
+    "blindSourcingAccuracy": 0.53,
+    "firstTimeSpendShare": 0.505,
+    "faultsCleared": 0.92
+   }
+  }
+ },
+ "blindReading": {
+  "finalBuild": {
+   "blog": {
+    "before": {
+     "total": 62.9,
+     "lines": {
+      "reader": 6,
+      "intent": 5,
+      "opening": 7.5,
+      "keywords": 4,
+      "program": 7,
+      "sourcing": 8.5,
+      "accuracy": 8,
+      "clarity": 7.5,
+      "structure": 5,
+      "complete": 2,
+      "voice": 7,
+      "useful": 8
+     }
+    },
+    "after": {
+     "total": 74.6,
+     "lines": {
+      "reader": 8.5,
+      "intent": 9,
+      "opening": 9,
+      "keywords": 7,
+      "program": 7,
+      "sourcing": 2,
+      "accuracy": 8,
+      "clarity": 8,
+      "structure": 8,
+      "complete": 7.5,
+      "voice": 8,
+      "useful": 7.5
+     }
+    },
+    "preferred": [
+     "after",
+     "after"
+    ],
+    "spread": {
+     "before": 0.8,
+     "after": 0.8
+    }
+   },
+   "resource": {
+    "before": {
+     "total": 75.4,
+     "lines": {
+      "reader": 8,
+      "intent": 7.5,
+      "opening": 7.5,
+      "keywords": 6.5,
+      "program": 8,
+      "sourcing": 9,
+      "accuracy": 8,
+      "clarity": 8,
+      "structure": 8,
+      "complete": 3,
+      "voice": 8,
+      "useful": 9
+     }
+    },
+    "after": {
+     "total": 73.3,
+     "lines": {
+      "reader": 8.5,
+      "intent": 7.5,
+      "opening": 8.5,
+      "keywords": 6.5,
+      "program": 6,
+      "sourcing": 3,
+      "accuracy": 8,
+      "clarity": 8,
+      "structure": 8,
+      "complete": 7,
+      "voice": 8,
+      "useful": 9
+     }
+    },
+    "preferred": [
+     "before",
+     "before"
+    ],
+    "spread": {
+     "before": 0.8,
+     "after": 3.3
+    }
+   },
+   "adg": {
+    "before": {
+     "total": 55.4,
+     "lines": {
+      "reader": 6.5,
+      "intent": 5.5,
+      "opening": 5,
+      "keywords": 4,
+      "program": 5.5,
+      "sourcing": 7.5,
+      "accuracy": 7,
+      "clarity": 6.5,
+      "structure": 5.5,
+      "complete": 1,
+      "voice": 6.5,
+      "useful": 6
+     }
+    },
+    "after": {
+     "total": 69.6,
+     "lines": {
+      "reader": 8,
+      "intent": 8,
+      "opening": 6,
+      "keywords": 8,
+      "program": 7,
+      "sourcing": 3,
+      "accuracy": 6.5,
+      "clarity": 7,
+      "structure": 7,
+      "complete": 8,
+      "voice": 7,
+      "useful": 8
+     }
+    },
+    "preferred": [
+     "after",
+     "after"
+    ],
+    "spread": {
+     "before": 7.5,
+     "after": 0.8
+    }
+   },
+   "newsletter": {
+    "before": {
+     "total": 55.8,
+     "lines": {
+      "reader": 6.5,
+      "intent": 5,
+      "opening": 6,
+      "keywords": 3,
+      "program": 5.5,
+      "sourcing": 8,
+      "accuracy": 7.5,
+      "clarity": 7,
+      "structure": 3,
+      "complete": 1,
+      "voice": 7,
+      "useful": 7.5
+     }
+    },
+    "after": {
+     "total": 65,
+     "lines": {
+      "reader": 7,
+      "intent": 8,
+      "opening": 8,
+      "keywords": 7.5,
+      "program": 5,
+      "sourcing": 5.5,
+      "accuracy": 7,
+      "clarity": 7.5,
+      "structure": 6,
+      "complete": 4,
+      "voice": 6.5,
+      "useful": 6
+     }
+    },
+    "preferred": [
+     "after",
+     "after"
+    ],
+    "spread": {
+     "before": 3.3,
+     "after": 3.4
+    }
+   },
+   "postlaunch": {
+    "before": {
+     "total": 64.6,
+     "lines": {
+      "reader": 7,
+      "intent": 6,
+      "opening": 7,
+      "keywords": 5.5,
+      "program": 7,
+      "sourcing": 7.5,
+      "accuracy": 7,
+      "clarity": 6,
+      "structure": 6,
+      "complete": 4,
+      "voice": 6.5,
+      "useful": 8
+     }
+    },
+    "after": {
+     "total": 74.2,
+     "lines": {
+      "reader": 8,
+      "intent": 9,
+      "opening": 8.5,
+      "keywords": 8,
+      "program": 7.5,
+      "sourcing": 4,
+      "accuracy": 6,
+      "clarity": 8,
+      "structure": 8,
+      "complete": 7.5,
+      "voice": 7.5,
+      "useful": 7
+     }
+    },
+    "preferred": [
+     "after",
+     "after"
+    ],
+    "spread": {
+     "before": 0.8,
+     "after": 1.7
+    }
+   }
+  },
+  "earlierBuild": {
+   "blog": {
+    "before": {
+     "total": 65.4,
+     "lines": {
+      "reader": 6.5,
+      "intent": 5.5,
+      "opening": 7.5,
+      "keywords": 4.5,
+      "program": 7.5,
+      "sourcing": 8,
+      "accuracy": 8,
+      "clarity": 8,
+      "structure": 5.5,
+      "complete": 2,
+      "voice": 7.5,
+      "useful": 8
+     }
+    },
+    "after": {
+     "total": 66.7,
+     "lines": {
+      "reader": 6,
+      "intent": 7,
+      "opening": 8,
+      "keywords": 6,
+      "program": 7,
+      "sourcing": 5.5,
+      "accuracy": 6.5,
+      "clarity": 6.5,
+      "structure": 7,
+      "complete": 6.5,
+      "voice": 7,
+      "useful": 7
+     }
+    },
+    "preferred": [
+     "before",
+     "after"
+    ],
+    "spread": {
+     "before": 4.2,
+     "after": 1.7
+    }
+   },
+   "resource": {
+    "before": {
+     "total": 75,
+     "lines": {
+      "reader": 8,
+      "intent": 8,
+      "opening": 7.5,
+      "keywords": 6.5,
+      "program": 8,
+      "sourcing": 9,
+      "accuracy": 8,
+      "clarity": 7.5,
+      "structure": 8,
+      "complete": 2.5,
+      "voice": 8,
+      "useful": 9
+     }
+    },
+    "after": {
+     "total": 68.8,
+     "lines": {
+      "reader": 8,
+      "intent": 6,
+      "opening": 8,
+      "keywords": 6,
+      "program": 5.5,
+      "sourcing": 4,
+      "accuracy": 7,
+      "clarity": 7.5,
+      "structure": 7.5,
+      "complete": 7,
+      "voice": 7,
+      "useful": 9
+     }
+    },
+    "preferred": [
+     "before",
+     "before"
+    ],
+    "spread": {
+     "before": 0,
+     "after": 4.1
+    }
+   },
+   "adg": {
+    "before": {
+     "total": 57.1,
+     "lines": {
+      "reader": 6.5,
+      "intent": 6,
+      "opening": 4.5,
+      "keywords": 4.5,
+      "program": 6,
+      "sourcing": 8,
+      "accuracy": 7,
+      "clarity": 6.5,
+      "structure": 6,
+      "complete": 1,
+      "voice": 6.5,
+      "useful": 6
+     }
+    },
+    "after": {
+     "total": 72.9,
+     "lines": {
+      "reader": 8,
+      "intent": 7.5,
+      "opening": 7.5,
+      "keywords": 7,
+      "program": 8,
+      "sourcing": 5.5,
+      "accuracy": 6.5,
+      "clarity": 7.5,
+      "structure": 7,
+      "complete": 8,
+      "voice": 7,
+      "useful": 8
+     }
+    },
+    "preferred": [
+     "after",
+     "after"
+    ],
+    "spread": {
+     "before": 9.2,
+     "after": 2.5
+    }
+   },
+   "newsletter": {
+    "before": {
+     "total": 64.2,
+     "lines": {
+      "reader": 7.5,
+      "intent": 6.5,
+      "opening": 6.5,
+      "keywords": 3.5,
+      "program": 6.5,
+      "sourcing": 8.5,
+      "accuracy": 7,
+      "clarity": 7.5,
+      "structure": 6.5,
+      "complete": 1.5,
+      "voice": 7,
+      "useful": 8.5
+     }
+    },
+    "after": {
+     "total": 58.8,
+     "lines": {
+      "reader": 6,
+      "intent": 7,
+      "opening": 7.5,
+      "keywords": 7,
+      "program": 4.5,
+      "sourcing": 4.5,
+      "accuracy": 6.5,
+      "clarity": 6.5,
+      "structure": 5.5,
+      "complete": 3,
+      "voice": 6.5,
+      "useful": 6
+     }
+    },
+    "preferred": [
+     "before",
+     "before"
+    ],
+    "spread": {
+     "before": 5,
+     "after": 2.5
+    }
+   },
+   "postlaunch": {
+    "before": {
+     "total": 67.5,
+     "lines": {
+      "reader": 6.5,
+      "intent": 6,
+      "opening": 7.5,
+      "keywords": 5,
+      "program": 8,
+      "sourcing": 7,
+      "accuracy": 7,
+      "clarity": 7,
+      "structure": 6,
+      "complete": 6,
+      "voice": 7,
+      "useful": 8
+     }
+    },
+    "after": {
+     "total": 70.8,
+     "lines": {
+      "reader": 7.5,
+      "intent": 8.5,
+      "opening": 8.5,
+      "keywords": 7.5,
+      "program": 7,
+      "sourcing": 3,
+      "accuracy": 6,
+      "clarity": 8,
+      "structure": 7.5,
+      "complete": 7,
+      "voice": 7.5,
+      "useful": 7
+     }
+    },
+    "preferred": [
+     "before",
+     "after"
+    ],
+    "spread": {
+     "before": 1.6,
+     "after": 8.3
+    }
+   }
+  },
+  "caution": "The final reading was given a newsletter template statement that left out three ad blocks and a banner-only section the format requires, so it marks the restructured newsletter down for following the format."
+ }
+}

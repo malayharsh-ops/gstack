@@ -1,0 +1,2 @@
+{"products":[{"code":"CSA","name":"Certified SOC Analyst (C|SA)","short":"C|SA","track":"Defensive","level":"Core","description":"SOC operations, SIEM and alert triage.","skills":["SIEM"],"roles":["SOC analyst"],"exam":"100 questions, 3 hours","prerequisites":"1 year"},
+ {"code":"CCISO","name":"Certified CISO (C|CISO)","short":"C|CISO","track":"Leadership","level":"Executive","description":"Governance, risk and strategy for security executives.","skills":["Governance"],"roles":["CISO"],"exam":"150 questions","prerequisites":"5 years"}]}

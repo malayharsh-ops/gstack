@@ -1,0 +1,3 @@
+[test]
+# The Claude app under app/ has its own vitest suite; the engine tests live in test/.
+root = "test"

@@ -1,0 +1,12 @@
+node_modules/
+runs/*
+!runs/.gitkeep
+watch/usage.jsonl
+tracking/usage.jsonl
+*.audit.json
+.export.html
+# Knowledge library: internal EC-Council documents stay local. Sync with the knowledge-library skill.
+knowledge/sources/
+knowledge/index.json
+# Approved and pending learnings come from internal editor feedback
+learnings/
