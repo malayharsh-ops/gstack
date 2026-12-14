@@ -43,9 +43,10 @@ A scan job is a `research_jobs` document with `kind: "scan"` or with no `kind`. 
 
 1. Mark the scan job `running` with `db_write` (`update`, with the version you just read).
 2. Collect the research and archive ids already stored, so nothing is summarized twice: query `kb_chunks` where `source_type` is `research`, then `archive`, and write the `source_id` values to a JSON array in the scratchpad.
-3. Run `bun scripts/app-research.ts --seen <that file> --out <scratchpad>/app-research.json`. It fetches the feeds, applies the app's own ranking and competitor filter (`app/src/claude/research-core.ts`), and distills each batch with the Market Research prompt through `claude -p` on this login.
-4. Write each document in `docs` to `kb_chunks/<id>` with `db_write` `set` (new documents need no version). At most 50 ops per call; wait 2 seconds between calls.
-5. Mark the job `done` with `result: {scanned, research, archive}` and `finished_at`. On any failure mark it `failed` with a one-line `error`, and tell the user which step failed.
+3. Run `bun scripts/app-research.ts --seen <that file> --out <scratchpad>/app-research.json`. It fetches the feeds, applies the app's own ranking and competitor filter (`app/src/claude/research-core.ts`), and distills each batch with the Market Research prompt through `claude -p` on this login. Its last line and the `failed` list in the output name every feed that refused, could not be reached, timed out or held nothing.
+4. Write each document in `docs` to `kb_chunks/<id>` with a `set` (new documents need no version). Prefer `db_write_files`, one file per document in the scratchpad, so the briefs do not pass through the conversation; `db_write` with the documents inline does the same. At most 50 documents per call; wait 2 seconds between calls.
+5. Mark the job `done` with `result: {scanned, research, archive, failed}` and `finished_at`. On any failure mark it `failed` with a one-line `error`, and tell the user which step failed.
+6. Tell the user the counts and the feeds that failed, each with its reason. A feed that fails is reported, not replaced: never guess a new address for it, and never disguise the reader to get past a site's own bot check.
 
 ## Rules
 
