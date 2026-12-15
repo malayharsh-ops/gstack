@@ -32,6 +32,37 @@ Live app (private to its owner until shared): see `ARTIFACT.json`.
 Every device uses the same database, so a piece started on the laptop is in the Library on the phone.
 The optional **Import from Lovable** is best run from a computer.
 
+## First open
+
+The app opens with its starting data: 11 personas, 6 approved rules, a knowledge library of 286
+passages (85 of them research briefs) and 15 authority sources.
+
+1. Open the app's link while signed in to Claude.
+2. The first AI action asks once to use Claude on your plan. Choose **Allow use of Claude**. There is
+   no key to add.
+3. Brief a piece on the Generate page, press **Run all agents** on its page, and keep the app open
+   while it runs. A stopped run resumes where it left off.
+4. If a long piece stops for sources, choose **Find sources first**. Where no Claude Code session can
+   be woken, say `process app jobs` in Claude Code. The run can always go on without them.
+5. Past pieces, feedback notes and proposed rules from the Lovable app are optional: **Import from
+   Lovable** adds them and leaves what is already here alone.
+
+## Sharing with a team
+
+Sharing is the owner's step, from the page's own menu on claude.ai. Nothing in this repository can
+change who sees the app.
+
+| Question | Answer |
+|---|---|
+| Whose Claude plan does a run use? | The plan of the person who pressed the button. The permission prompt says so the first time. |
+| Who can save? | The database keeps its default rules: a signed-in person the app is shared with can read, a person who can contribute can write, and a viewer or commenter cannot. |
+| Do people see each other's work? | Yes. Pieces, personas, rules and the library are one shared set. |
+| Who finds sources and runs the scan? | A Claude Code session with this plugin (`skills/app-worker`). A teammate's request is filed in the shared database and waits for that session; the app offers "Write without waiting" meanwhile. |
+| What does a person without the Lovable connector miss? | Only the optional import, which the owner runs once. |
+
+Only the owner has opened the app so far, so the answers above come from the platform's rules and the
+app's code, not from a second person's session.
+
 ## Build
 
 The Lovable source is copied in locally (it is internal and this repository is public, so it is

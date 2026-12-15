@@ -1,6 +1,6 @@
 # Build plan: turnkey agentic content engine
 
-Updated 2026-12-11 (rev 7: research for each piece, section 19. A long piece with a thin library can wait while Claude Code finds primary sources and checks every passage against the page it opened. Built, tested and proven on live pages from three publishers, one of them a PDF, after the owner allowed 13 more primary-source sites; its effect on the score is not measured yet). Rev 6: the app's pipeline restructured and measured, section 18. Engine efficacy 83 out of 100, up from 48; one of each asset type costs 58% less at list price. Rev 5, Claude only: The Lovable app is rebuilt as a Claude app on the owner's Claude login (section 17), its data moves across with one click, and the headless engine runs on the Claude Code login with no API key. Lovable is no longer needed. Rev 4 added the cockpit loop, calibration, the full pipeline and agent roster, risks and the go-live checklist.
+Updated 2026-12-15 (rev 8: ready on first open, section 20. The live app opens with its personas, approved rules and knowledge library, the first scheduled research scan has run, and the screens a new user meets describe this app. One real piece through the published app is still to be run). Rev 7: research for each piece, section 19. A long piece with a thin library can wait while Claude Code finds primary sources and checks every passage against the page it opened. Built, tested and proven on live pages from three publishers, one of them a PDF, after the owner allowed 13 more primary-source sites; its effect on the score is not measured yet. Rev 6: the app's pipeline restructured and measured, section 18. Engine efficacy 83 out of 100, up from 48; one of each asset type costs 58% less at list price. Rev 5, Claude only: The Lovable app is rebuilt as a Claude app on the owner's Claude login (section 17), its data moves across with one click, and the headless engine runs on the Claude Code login with no API key. Lovable is no longer needed. Rev 4 added the cockpit loop, calibration, the full pipeline and agent roster, risks and the go-live checklist.
 
 ## 1. Outcome
 
@@ -567,7 +567,7 @@ The same run showed a limit that is not a fault. One page was read and gave noth
 3. After a few real requests, read the refused hosts they report and decide whether to allow more (blocker 1).
 4. Items 2 to 5 of section 18.9, unchanged.
 
-## 20. Ready on first open (2026-12-15)
+## 20. Rev 8: ready on first open (2026-12-15)
 
 The app was complete but opened empty, and three screens still described the stack it replaced. This section is what changed so that a person can open the link and start.
 
@@ -604,9 +604,9 @@ It ran on 2026-12-14: 220 items read from the feeds, 28 briefs stored, three of 
 | Check | Result |
 |---|---|
 | App tests | 248 pass, up from 226. New: the scan button (6), the import into an app that already has its starting data (7), the authority list (6), and the patches for three more screens. |
-| Engine tests | 104 pass. |
+| Engine tests | 104 pass, up from 101. New: a feed that answers, a feed that fails being named with its reason, and the client name the feed reader sends. |
 | The rebuilt app in the real viewer, with the live rows loaded into a stand-in database | No errors. The library counts read 8, 162, 25, 6 and 85. The scan click filed one queued request and showed the new message. Search returned results. The authority list showed 15 built-in sources and one button, Add source. A chat message brought up the one-time permission prompt, and after Allow the reply came back through the runtime. That reply was canned: no model ran in the check. |
-| Published files | The ten live files match the local build byte for byte. |
+| Published files | The ten live files match the local build byte for byte, and the live database still holds 304 documents. |
 
 ### 20.5 Not proven yet
 
@@ -614,3 +614,32 @@ It ran on 2026-12-14: 220 items read from the feeds, 28 briefs stored, three of 
 - **The import against the real earlier database.** It is tested against a stand-in that answers the same kinds of read. The first real import is the owner's click.
 - **The wake-up from the scan button.** Unit tests and the viewer check cover both answers. A live session being woken by that button has not been seen yet.
 - **The two university feeds and the article archive** (20.2). Each needs a working address from the owner, or removal.
+- **A second person.** Only the owner has opened the app. Sharing is the owner's step (20.7).
+
+### 20.6 The first session, step by step
+
+1. Open the app's link while signed in to Claude. It is private to its owner until the owner shares it.
+2. The first AI action asks once to use Claude on the signed-in plan. Choose **Allow use of Claude**. There is no key to add.
+3. Brief a piece on the Generate page, press **Run all agents** on its page, and keep the app open while it runs.
+4. If a long piece stops for sources, choose **Find sources first**. Where no Claude Code session can be woken, say `process app jobs` in Claude Code. The run can always go on without them: "Write without sources" before a request is filed, "Write without waiting" after.
+5. Past pieces, feedback notes and proposed rules from the earlier app are optional. The Import page brings them in and leaves what is already here alone.
+
+### 20.7 Sharing with a team
+
+The app is one page with one database. Sharing it is the owner's step, from the page's own menu on claude.ai: nothing in this repository can change who sees it.
+
+| Question | Answer |
+|---|---|
+| Whose Claude plan does a run use? | The plan of the person who pressed the button. The permission prompt says so the first time. |
+| Who can save? | The database keeps its default rules: a signed-in person the app is shared with can read, a person who can contribute can write, and a viewer or commenter cannot. |
+| Do people see each other's work? | Yes. Pieces, personas, rules and the library are one shared set. |
+| Who finds sources and runs the scan? | A Claude Code session with this plugin (`skills/app-worker`). Today that is the owner's session and the twice-weekly scheduled scan. A teammate's request for sources is filed in the shared database and waits for it; the app offers "Write without waiting" meanwhile. |
+| What does a person without the Lovable connector miss? | Only the optional import, which the owner runs once. |
+
+### 20.8 Next, in order
+
+1. One real piece through the published app, with "Find sources first", from the question to the finished draft.
+2. A working address for each of the three failing feeds, or their removal.
+3. The optional import, if the past pieces and the proposed rules are wanted here.
+4. Share with the first teammate once a piece reads well.
+5. Measure again with researched sources. This is what moves the 83.
