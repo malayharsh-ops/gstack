@@ -5,7 +5,6 @@
 // must not make up: a real byline, an expert's sign-off on code, and sources the library does not hold.
 // When the library is thin for a piece, the run stops before any model call and asks whether to have
 // Claude Code find primary sources first (piece-research.ts); it carries on by itself when they arrive.
-import authority from "../../../../knowledge/authority-sources.json";
 import { assetClassOf } from "@/data/rubrics";
 import { aggregate, decide, parseScorecard, type Scorecard } from "@/lib/scoring";
 import { readingLevel, type ReadingLevel } from "@/lib/editorial";
@@ -14,6 +13,7 @@ import { observeRule } from "@/lib/learning";
 import { from, supabase } from "../supabase-shim";
 import { AiError, claude, hooks, lastAiError, type Effort, type Tier } from "../ai";
 import { searchChunks } from "../kb-local";
+import { standingSources, type Authority } from "../authority";
 import { deriveProfile, type Profile } from "./profile";
 import { contractBrief, parseContract, repairContract, validateContract, briefOf, type Contract, type Issue } from "./contract";
 import { buildPack, evidenceReport, onSubject, parseLedger, publisherOf, subjectOf, suppliedSources, yearIn, type Evidence, type Source } from "./evidence";
@@ -129,8 +129,8 @@ export async function gatherSources(item: Item): Promise<Source[]> {
   const publisher = (h: { url: string; tags: unknown }) => publisherOf(h.url, tagOf(h.tags, "source").replace(/\s*\(.*\)\s*$/, ""));
   const year = (h: { tags: unknown; created_at?: string }, fallback = true) => yearIn(tagOf(h.tags, "date")) || (fallback ? yearIn(h.created_at || "") : "");
   const { data: rows } = await from("authority_sources").select("name,url,category").limit(200);
-  type Standing = { name: string; url: string; category: string; use_for?: string };
-  const standing: Standing[] = [...((rows ?? []) as Standing[]), ...(authority as { sources: Standing[] }).sources];
+  // One entry per site, so a source the team also added cannot take two of the three places below.
+  const standing = standingSources((rows ?? []) as Authority[]);
   const subject = new Set(subjectOf(title));
   const need = Math.min(2, subject.size);
   const relevant = !subject.size ? [] : standing.map((a) => ({ a, s: stems(`${a.name} ${a.use_for ?? ""}`).filter((t) => subject.has(t)).length })).filter((x) => x.s >= need).sort((x, y) => y.s - x.s).slice(0, 3);
