@@ -19,7 +19,7 @@ Live app (private to its owner until shared): see `ARTIFACT.json`.
 | Twice-weekly research cron | "Run research scan" files a job and, in the same click, asks Claude Code to start; Claude Code fetches the feeds and fills the library (`skills/app-worker`, `scripts/app-research.ts`). The button says whether Claude was asked or the job waits for the next scheduled scan. |
 | Authority library refresh (Gemini with Google Search) | Removed: the page has no web access, so a refresh would be written from memory. The 15 sources shipped with the app show beside the rows a team adds, one entry per site (`src/claude/authority.ts`). Fresh sources come from the scan and from research for one piece. |
 | Nothing: Lovable wrote facts from memory | Research for one piece. A long piece with a thin library stops before any model call and asks; "Find sources first" files a request, Claude Code finds primary sources and keeps only passages that appear word for word on the page it opened (`scripts/app-piece-research.ts`), and the run carries on when they arrive (`src/claude/v2/piece-research.ts`). |
-| Lovable data | The starting data (personas, approved rules, knowledge library, research briefs) is loaded once by Claude Code from the knowledge sync (`measure/seed-export.measure.ts`, `skills/app-worker`). **Import from Lovable** is optional: it adds past pieces, passes, visuals, feedback, proposed rules, calendar and chats through your Lovable connector, read-only. Rows already here are left alone, a second import adds nothing, and sources from or about another training or certification provider are left out (`src/claude/lovable-import.ts`). |
+| Lovable data | The starting data (personas, approved rules, knowledge library, research briefs) is loaded once by Claude Code from the knowledge sync (`measure/seed-export.measure.ts`, `skills/app-worker`). The app needs nothing from Lovable. The one-time import from the earlier app is off by default and is not part of the published app: its page, menu entry and connector are built in only with `CE_LOVABLE_IMPORT=1 bun run build`. When built in, it adds past pieces, passes, visuals, feedback, proposed rules, calendar and chats through your Lovable connector, read-only. Rows already here are left alone, a second import adds nothing, and sources from or about another training or certification provider are left out (`src/claude/lovable-import.ts`). |
 
 ## Where it runs
 
@@ -30,7 +30,6 @@ Live app (private to its owner until shared): see `ARTIFACT.json`.
 | Any browser | The link on claude.ai, signed in. |
 
 Every device uses the same database, so a piece started on the laptop is in the Library on the phone.
-The optional **Import from Lovable** is best run from a computer.
 
 ## First open
 
@@ -44,8 +43,8 @@ passages (85 of them research briefs) and 15 authority sources.
    while it runs. A stopped run resumes where it left off.
 4. If a long piece stops for sources, choose **Find sources first**. Where no Claude Code session can
    be woken, say `process app jobs` in Claude Code. The run can always go on without them.
-5. Past pieces, feedback notes and proposed rules from the Lovable app are optional: **Import from
-   Lovable** adds them and leaves what is already here alone.
+5. Nothing has to be imported. Past pieces from the earlier app can be added later by a build made
+   with `CE_LOVABLE_IMPORT=1`; the published app has no such page and no Lovable connector.
 
 ## Sharing with a team
 
@@ -58,7 +57,7 @@ change who sees the app.
 | Who can save? | The database keeps its default rules: a signed-in person the app is shared with can read, a person who can contribute can write, and a viewer or commenter cannot. |
 | Do people see each other's work? | Yes. Pieces, personas, rules and the library are one shared set. |
 | Who finds sources and runs the scan? | A Claude Code session with this plugin (`skills/app-worker`). A teammate's request is filed in the shared database and waits for that session; the app offers "Write without waiting" meanwhile. |
-| What does a person without the Lovable connector miss? | Only the optional import, which the owner runs once. |
+| Does anyone need the Lovable connector? | No. The published app does not declare it or call it. |
 
 Only the owner has opened the app so far, so the answers above come from the platform's rules and the
 app's code, not from a second person's session.

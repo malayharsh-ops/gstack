@@ -21,7 +21,7 @@ Both write the same run folder: `runs/<date>-<slug>/` with every stage's output,
 ```bash
 cd content-engine
 bun install
-bun test              # 74 deterministic tests, free
+bun test              # 104 deterministic tests, free
 ```
 
 Headless runs use your Claude Code login by default: with no `ANTHROPIC_API_KEY` set, every stage runs through `claude -p` with the same prompt, model and effort (web stages get WebSearch and WebFetch, structured stages get `--json-schema`). Set `CE_BACKEND=api` and a key to use the Claude API with prompt caching and batch discounts instead.
@@ -62,7 +62,7 @@ keywords (web search) -> brief (thesis, outline, information-gain plan, infograp
 
 Agents work from the same EC-Council material the Lovable app holds: Style Guide v1.5, Tone of Voice, brand and banner rules, the plagiarism policy, five editorial process documents, the ADG framework draft and controls overview, 22 products, 11 personas, the research scan, 15 authority sources and the 1,615-term keyword ranking library. `bun run kb:build` indexes `knowledge/sources/` into about 295 searchable chunks (local BM25, no embedding provider, no cost). Every run then gets a pack of about 5K tokens with one persona card, the matching product facts, the rules for its format, ADG passages, the latest news, papers, search and LLM platform changes, our own posts on the topic, ranked keywords for the product, and a freshness line.
 
-The internal documents are gitignored. Sync them from Lovable with the `knowledge-library` skill, then `bun run kb:build`. `knowledge/manifest.json` records what is indexed, by segment.
+The internal documents are gitignored. They are already in `knowledge/sources/` on a working copy; `bun run kb:build` rebuilds the index. Nothing is fetched from Lovable. `knowledge/manifest.json` records what is indexed, by segment.
 
 ```bash
 bun run kb:search "agentic AI minimum controls" --segment framework,product
@@ -121,7 +121,7 @@ The pass mark is checked against editors, not assumed. After reading a finished 
 
 All stages default to Claude Opus 5.5 ($4 input, $20 output per million tokens), with effort tuned per stage (high for the writer, low for extraction and visuals). The shared context is cached for an hour and the draft is cached across the four reviewers. `--batch` sends reviewers through the Message Batches API at half price. Server-side refusal fallbacks are on, because security topics can trip the cyber classifier. Every call's tokens and estimated cost land in `usage.jsonl`; change models per stage in `config/models.json`.
 
-No live run has been measured yet. Measure one run before committing to a per-piece budget.
+Measured figures for the app's engine are in `docs/BUILD_PLAN.md` (rev 6 onward). The headless runner here has no measured live run yet.
 
 ## Reused Claude skills
 

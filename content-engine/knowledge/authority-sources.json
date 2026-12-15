@@ -1,5 +1,5 @@
 {
- "note": "Primary sources agents should cite before secondary coverage. Mirrors the Lovable app's authority_sources table. last_checked is set by the search-watcher run.",
+ "note": "Primary sources agents should cite before secondary coverage. Same shape as the app's authority_sources table. last_checked is set by the search-watcher run.",
  "sources": [
   {"category": "Cybersecurity", "name": "MITRE ATT&CK", "url": "https://attack.mitre.org/", "use_for": "Technique IDs, tactics, detections"},
   {"category": "Cybersecurity", "name": "NIST Cybersecurity Framework 2.0", "url": "https://www.nist.gov/cyberframework", "use_for": "Program structure, governance functions"},

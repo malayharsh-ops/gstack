@@ -12,7 +12,7 @@ Hard rules, enforced in code rather than left to prompts:
 - No invented authors, reviewers, quotes, statistics, lab results or URLs. In the plugin engine, unknowns stay as `[VERIFY]`, `[AUTHOR]`, `[REVIEWER]`, `[EXPERT INPUT]` and block publication. In the app (section 18) no model writes a placeholder: what is missing is left out, listed for a person, and approval stays locked until a person supplies it.
 - No promises of rankings, AI answer inclusion, or AI-detector evasion.
 - At most 3 infographics per blog or article.
-- Lovable is read only, and only by the one-time import. Nothing is written to it.
+- Nothing reads or writes Lovable. The one-time import is off by default (build switch `CE_LOVABLE_IMPORT=1`) and is not in the published app.
 
 ## 2. Architecture
 
@@ -214,7 +214,7 @@ The pass mark of 82 is a starting guess until editors say otherwise. `bun run ca
 | Citation tracker | Claude probe only; ChatGPT, Gemini and Perplexity adapters not written |
 | Search watcher source URLs | Unverified until the first watcher run |
 
-104 engine tests and 248 app tests pass; TypeScript compiles clean.
+104 engine tests and 252 app tests pass; TypeScript compiles clean.
 
 ## 11. Phases
 
@@ -303,7 +303,7 @@ Editor acceptance rate: 0 editor verdicts so far, so the pass mark is uncalibrat
 | Gemini images and image review | Claude draws on-brand SVG infographics, rendered to PNG; Claude reviews the rendered image | Built |
 | Research cron (feeds) | Job queue in the app; Claude Code fetches feeds and writes briefs (`skills/app-worker`) | Built; runs when you ask Claude Code or on a schedule you approve |
 | Nothing: facts came from the model's memory | Research for one piece: the run waits, Claude Code finds primary sources and stores only passages that match the page word for word (section 19) | Built; proven on live pages; needs a Claude Code session to do the fetching |
-| All Lovable data | One-click import through the Lovable connector, read only, every row with its original id, big rows read in slices | Built; you press the button once |
+| All Lovable data | One-click import through the Lovable connector, read only, every row with its original id, big rows read in slices | Built, off by default since 15 Dec 2026: the published app has no import page and no Lovable connector |
 | A browser tab on lovable.app | Installs as a desktop app (own window, Dock or taskbar icon, review-count badge) from the Claude desktop app on Mac, Windows or Linux; opens on Android and iPhone in the Claude mobile app with a phone layout | Built; phone sizes checked on Android and iPhone screen sizes with no sideways scrolling on any page |
 | Visual image files in Lovable storage | Briefs, prompts, alt text and captions import; images are redrawn with one click each | The storage files cannot be reached from the app |
 
@@ -464,7 +464,7 @@ Work went ahead with each of these open. None is hidden by the score.
 | 7 | **Newsletter sections with no input.** The format fixes fifteen sections. The month's research covers the news sections only. | The webinar, podcast, leaderboard, community and ad sections carry a standing line, which a reader sees as filler. | The month's own items pasted into the source box. |
 | 8 | **Keyword suggestions on the Generate page still offer broad head terms.** | The engine sets off-subject ones aside at run time, and shows them. | Change the suggestion rule in the copied page (a build-time patch). |
 | 9 | **Half of the spend is still rework** (repairs, revisions, repeat reviews). | Cost per piece is roughly half the baseline, not a quarter. | Better first drafts need better evidence (blocker 1); the rest is the price of two reviewers per pass. |
-| 10 | **Still with the owner.** The one-click data import, the private repository and its GitHub App install, and company sign-off before any sale outside EC-Council. | The app runs on seed data until the import is pressed. | One click each. |
+| 10 | **Still with the owner.** The private repository and its GitHub App install, and company sign-off before any sale outside EC-Council. | The app runs on its starting data; no import is needed. | One click each. |
 
 ### 18.8 What the numbers cannot say
 
@@ -603,7 +603,7 @@ It ran on 2026-12-14: 220 items read from the feeds, 28 briefs stored, three of 
 
 | Check | Result |
 |---|---|
-| App tests | 248 pass, up from 226. New: the scan button (6), the import into an app that already has its starting data (7), the authority list (6), and the patches for three more screens. |
+| App tests | 252 pass (248 before the import switch, 226 before rev 8). New: the scan button (6), the import into an app that already has its starting data (7), the authority list (6), and the patches for three more screens. |
 | Engine tests | 104 pass, up from 101. New: a feed that answers, a feed that fails being named with its reason, and the client name the feed reader sends. |
 | The rebuilt app in the real viewer, with the live rows loaded into a stand-in database | No errors. The library counts read 8, 162, 25, 6 and 85. The scan click filed one queued request and showed the new message. Search returned results. The authority list showed 15 built-in sources and one button, Add source. A chat message brought up the one-time permission prompt, and after Allow the reply came back through the runtime. That reply was canned: no model ran in the check. |
 | Published files | The ten live files match the local build byte for byte, and the live database still holds 304 documents. |
@@ -611,7 +611,7 @@ It ran on 2026-12-14: 220 items read from the feeds, 28 briefs stored, three of 
 ### 20.5 Not proven yet
 
 - **One real piece through the published app.** Still the first item of section 19.7. It needs the owner's signed-in click and plan usage.
-- **The import against the real earlier database.** It is tested against a stand-in that answers the same kinds of read. The first real import is the owner's click.
+- **The import against the real earlier database.** It is tested against a stand-in only, and it is now switched off: the published app cannot reach the earlier app at all.
 - **The wake-up from the scan button.** Unit tests and the viewer check cover both answers. A live session being woken by that button has not been seen yet.
 - **The two university feeds and the article archive** (20.2). Each needs a working address from the owner, or removal.
 - **A second person.** Only the owner has opened the app. Sharing is the owner's step (20.7).
@@ -622,7 +622,7 @@ It ran on 2026-12-14: 220 items read from the feeds, 28 briefs stored, three of 
 2. The first AI action asks once to use Claude on the signed-in plan. Choose **Allow use of Claude**. There is no key to add.
 3. Brief a piece on the Generate page, press **Run all agents** on its page, and keep the app open while it runs.
 4. If a long piece stops for sources, choose **Find sources first**. Where no Claude Code session can be woken, say `process app jobs` in Claude Code. The run can always go on without them: "Write without sources" before a request is filed, "Write without waiting" after.
-5. Past pieces, feedback notes and proposed rules from the earlier app are optional. The Import page brings them in and leaves what is already here alone.
+5. Nothing has to be imported. The import page is off by default; a build made with `CE_LOVABLE_IMPORT=1` brings it back.
 
 ### 20.7 Sharing with a team
 
@@ -634,12 +634,12 @@ The app is one page with one database. Sharing it is the owner's step, from the 
 | Who can save? | The database keeps its default rules: a signed-in person the app is shared with can read, a person who can contribute can write, and a viewer or commenter cannot. |
 | Do people see each other's work? | Yes. Pieces, personas, rules and the library are one shared set. |
 | Who finds sources and runs the scan? | A Claude Code session with this plugin (`skills/app-worker`). Today that is the owner's session and the twice-weekly scheduled scan. A teammate's request for sources is filed in the shared database and waits for it; the app offers "Write without waiting" meanwhile. |
-| What does a person without the Lovable connector miss? | Only the optional import, which the owner runs once. |
+| Does anyone need the Lovable connector? | No. The published app does not declare it or call it. |
 
 ### 20.8 Next, in order
 
 1. One real piece through the published app, with "Find sources first", from the question to the finished draft.
 2. A working address for each of the three failing feeds, or their removal.
-3. The optional import, if the past pieces and the proposed rules are wanted here.
+3. Nothing from the earlier app is needed. The import stays in the code behind a build switch.
 4. Share with the first teammate once a piece reads well.
 5. Measure again with researched sources. This is what moves the 83.
