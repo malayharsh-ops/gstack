@@ -1,4 +1,5 @@
-// Claude app only: brings everything from the Lovable app's database into this app, once.
+// Claude app only: brings what only the Lovable app's database holds into this app. Optional: a new app
+// already opens with its personas, approved rules and knowledge library.
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -26,7 +27,9 @@ function ImportPage() {
       setReport(r);
       await qc.invalidateQueries();
       const total = Object.values(r.tables).reduce((n, t) => n + t.imported, 0);
-      r.errors.length ? toast.warning(`Imported ${total} rows with ${r.errors.length} problems. See the list below.`) : toast.success(`Imported ${total} rows from Lovable.`);
+      const here = Object.values(r.tables).reduce((n, t) => n + t.here, 0);
+      const kept = here ? ` ${here} were already here and stay as they are.` : "";
+      r.errors.length ? toast.warning(`Imported ${total} rows with ${r.errors.length} problems. See the list below.`) : toast.success(`Imported ${total} rows from Lovable.${kept}`);
     } catch (e) {
       toast.error((e as Error).message);
     } finally { setBusy(false); }
@@ -37,7 +40,7 @@ function ImportPage() {
       <PageHeader
         eyebrow="Migration"
         title="Import from Lovable"
-        description="Copies every content piece, review pass, scorecard, visual, feedback note, learned rule, persona, calendar entry, chat message, agent setting and knowledge chunk from the Lovable app into this one. It only reads from Lovable. Running it again updates rows in place; nothing is duplicated."
+        description="Optional. This app already opens with your personas, approved rules and knowledge library. The import adds what only the Lovable app holds: past pieces with their review passes, scorecards and visuals, feedback notes, proposed rules, calendar entries, chat messages and agent settings. It only reads from Lovable. Rows already here stay as they are, and nothing is duplicated."
         actions={<Button onClick={run} disabled={busy}>{busy ? "Importing..." : "Import everything"}</Button>}
       />
       <Page>
@@ -51,7 +54,7 @@ function ImportPage() {
               <div key={t} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium capitalize">{t.replace(/_/g, " ")}</span>
-                  <span className="text-muted-foreground">{r ? `${r.imported} of ${r.source}${r.failed ? `, ${r.failed} failed` : ""}` : p ? `${p.done} of ${p.total}` : "waiting"}</span>
+                  <span className="text-muted-foreground">{r ? `${r.imported} of ${r.source}${r.here ? `, ${r.here} already here` : ""}${r.leftOut ? `, ${r.leftOut} left out` : ""}${r.failed ? `, ${r.failed} failed` : ""}` : p ? `${p.done} of ${p.total}` : "waiting"}</span>
                 </div>
                 <Progress value={pct} className="mt-3 h-1.5" />
               </div>
@@ -60,6 +63,9 @@ function ImportPage() {
         </div>
         {report && report.visualsNeedingRender > 0 && (
           <p className="mt-6 text-sm text-muted-foreground">{report.visualsNeedingRender} visuals came across with their briefs, prompts, alt text and captions. Their image files stayed in Lovable storage, which this app cannot reach, so open each piece and press regenerate to draw them again with Claude.</p>
+        )}
+        {report && Object.values(report.tables).some((t) => t.leftOut > 0) && (
+          <p className="mt-6 text-sm text-muted-foreground">Rows marked left out are sources from or about another training or certification provider. The engine never cites them, so they are not brought across.</p>
         )}
         {report?.errors.length ? (
           <div className="mt-6 rounded-lg border border-destructive/40 p-4 text-sm">
