@@ -18,5 +18,5 @@ export async function runResearch() {
     const { error } = await d.from("research_jobs").insert({ kind: "scan", status: "queued", feeds: RESEARCH_FEEDS, archive_feeds: ARCHIVE_FEEDS, max_items: MAX_ITEMS_PER_RUN, batch_size: BATCH_SIZE, summary_prompt: SUMMARY_PROMPT });
     if (error) throw new Error(error.message);
   }
-  return { scanned: 0, research: 0, archive: 0, queued: true as const, note: "Research scan queued. Claude Code fetches the feeds and adds the briefs to the knowledge library; refresh this page when it finishes." };
+  return { scanned: 0, research: 0, archive: 0, queued: true as const, note: "Research scan requested. Claude Code fetches the feeds and adds the briefs to the knowledge library." };
 }
