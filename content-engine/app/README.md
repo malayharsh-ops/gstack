@@ -16,9 +16,10 @@ Live app (private to its owner until shared): see `ARTIFACT.json`.
 | Gemini image generation | Claude draws each infographic as on-brand SVG, rendered to PNG in the page; Claude reviews the rendered image. |
 | pgvector embeddings | Keyword ranking (BM25) over the same knowledge chunks (`src/claude/kb-local.ts`). |
 | Supabase storage | Artifact file storage. |
-| Twice-weekly research cron | "Run research scan" files a job; Claude Code fetches the feeds and fills the library (`skills/app-worker`, `scripts/app-research.ts`). |
+| Twice-weekly research cron | "Run research scan" files a job and, in the same click, asks Claude Code to start; Claude Code fetches the feeds and fills the library (`skills/app-worker`, `scripts/app-research.ts`). The button says whether Claude was asked or the job waits for the next scheduled scan. |
+| Authority library refresh (Gemini with Google Search) | Removed: the page has no web access, so a refresh would be written from memory. The 15 sources shipped with the app show beside the rows a team adds, one entry per site (`src/claude/authority.ts`). Fresh sources come from the scan and from research for one piece. |
 | Nothing: Lovable wrote facts from memory | Research for one piece. A long piece with a thin library stops before any model call and asks; "Find sources first" files a request, Claude Code finds primary sources and keeps only passages that appear word for word on the page it opened (`scripts/app-piece-research.ts`), and the run carries on when they arrive (`src/claude/v2/piece-research.ts`). |
-| Lovable data | One click on **Import from Lovable** copies every table through your Lovable connector, read-only. |
+| Lovable data | The starting data (personas, approved rules, knowledge library, research briefs) is loaded once by Claude Code from the knowledge sync (`measure/seed-export.measure.ts`, `skills/app-worker`). **Import from Lovable** is optional: it adds past pieces, passes, visuals, feedback, proposed rules, calendar and chats through your Lovable connector, read-only. Rows already here are left alone, a second import adds nothing, and sources from or about another training or certification provider are left out (`src/claude/lovable-import.ts`). |
 
 ## Where it runs
 
@@ -29,7 +30,7 @@ Live app (private to its owner until shared): see `ARTIFACT.json`.
 | Any browser | The link on claude.ai, signed in. |
 
 Every device uses the same database, so a piece started on the laptop is in the Library on the phone.
-Run the one-time **Import from Lovable** from a computer.
+The optional **Import from Lovable** is best run from a computer.
 
 ## Build
 

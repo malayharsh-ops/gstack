@@ -10,6 +10,6 @@
     "downloads",
     "mcp: Lovable query_database (import only)",
     "desktop (install as Mac, Windows or Linux app)",
-    "comments (one click on an article page asks Claude Code to fetch sources; asks consent the first time)"
+    "comments (one click on an article page or on Run research scan asks Claude Code to do the work; asks consent the first time)"
   ]
 }

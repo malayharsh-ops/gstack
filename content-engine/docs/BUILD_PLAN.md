@@ -214,7 +214,7 @@ The pass mark of 82 is a starting guess until editors say otherwise. `bun run ca
 | Citation tracker | Claude probe only; ChatGPT, Gemini and Perplexity adapters not written |
 | Search watcher source URLs | Unverified until the first watcher run |
 
-101 engine tests and 226 app tests pass; TypeScript compiles clean.
+104 engine tests and 248 app tests pass; TypeScript compiles clean.
 
 ## 11. Phases
 
@@ -566,3 +566,51 @@ The same run showed a limit that is not a fault. One page was read and gave noth
 2. Re-run the measurement for the three cited formats with researched sources, then the blind reading. This is what moves the 83, and line E in particular.
 3. After a few real requests, read the refused hosts they report and decide whether to allow more (blocker 1).
 4. Items 2 to 5 of section 18.9, unchanged.
+
+## 20. Ready on first open (2026-12-15)
+
+The app was complete but opened empty, and three screens still described the stack it replaced. This section is what changed so that a person can open the link and start.
+
+### 20.1 Starting data in the live app
+
+| Loaded | Count | Where it comes from |
+|---|---|---|
+| Personas | 11 | The knowledge sync |
+| Approved learned rules | 6 | `learnings/approved.md` |
+| Library: style and banner guides | 8 | Shipped with the app |
+| Library: reference documents | 162 | Shipped with the app |
+| Library: products and certifications | 25 | Shipped with the app |
+| Library: rule passages | 6 | The approved rules |
+| Library: research briefs | 85 | 57 from the knowledge sync, 28 from the first scheduled scan |
+
+With the record of the scan that makes 304 documents, against a limit of 25,000. Every row has a fixed id, so loading the same export again changes nothing: a second export was compared row by row with what is live and matched. `app/measure/seed-export.measure.ts` writes the export and `skills/app-worker` says how to load it. The export is made from internal material and stays out of the repository.
+
+### 20.2 The first scheduled research scan
+
+It ran on 2026-12-14: 220 items read from the feeds, 28 briefs stored, three of nine feeds failed. Two are university feeds whose addresses no longer serve a feed: one answers not found and one serves a web page. The third is the organization's own article feed, whose site turns an automated reader away, so the article archive is still empty. None was worked around, and no replacement address was guessed.
+
+### 20.3 What was fixed before hand-over
+
+| Was | Now |
+|---|---|
+| "Run research scan" answered "Scanned 0 items" at once, because the scan is done later by Claude Code. | The click files the request, asks Claude Code to start in the same click where a session can be woken, and says which of the two happened. |
+| The import from the earlier app would have added a second copy of each persona, approved rule and library passage the starting data already holds. | Rows are matched by what they say as well as by id. A row already here is left alone, whatever pointed at the incoming copy points at the one here, and a second import adds nothing. Sources from or about another training or certification provider are left out. |
+| The authority library showed an empty list and a Refresh button. The page has no web access, so a refresh would have stored summaries written from a model's memory. | The button is gone. The list shows the 15 sources shipped with the app beside any a team adds, one entry per site, and a run can no longer count the same site twice. |
+| The user guide named the old provider keys. | It describes this app: runs on the signed-in Claude plan, the pause for sources, resuming a stopped run, and the one-time permission prompt. |
+| Search results showed a keyword score as a percentage, such as 732%. | Each result reads strong, fair or weak match against the best one. |
+
+### 20.4 Proven
+
+| Check | Result |
+|---|---|
+| App tests | 248 pass, up from 226. New: the scan button (6), the import into an app that already has its starting data (7), the authority list (6), and the patches for three more screens. |
+| Engine tests | 104 pass. |
+| The rebuilt app in the real viewer, with the live rows loaded into a stand-in database | No errors. The library counts read 8, 162, 25, 6 and 85. The scan click filed one queued request and showed the new message. Search returned results. The authority list showed 15 built-in sources and one button, Add source. A chat message brought up the one-time permission prompt, and after Allow the reply came back through the runtime. That reply was canned: no model ran in the check. |
+| Published files | The ten live files match the local build byte for byte. |
+
+### 20.5 Not proven yet
+
+- **One real piece through the published app.** Still the first item of section 19.7. It needs the owner's signed-in click and plan usage.
+- **The import against the real earlier database.** It is tested against a stand-in that answers the same kinds of read. The first real import is the owner's click.
+- **The wake-up from the scan button.** Unit tests and the viewer check cover both answers. A live session being woken by that button has not been seen yet.
+- **The two university feeds and the article archive** (20.2). Each needs a working address from the owner, or removal.
