@@ -1,8 +1,14 @@
 // Every change the Claude app makes to the Lovable source, applied at build time.
 // The Lovable files stay byte-for-byte as copied (and out of this public repo); each patch must match
 // exactly once, so a changed Lovable file fails the build instead of silently skipping a patch.
-export interface Patch { file: string; find: string; replace: string; why: string }
-export const PATCHES: Patch[] = [
+//
+// The one-time import from the earlier app is off by default: its page, its menu entry and the connector it
+// needs are part of the app only when the build is run with CE_LOVABLE_IMPORT=1 (see vite.claude.config.ts).
+export const IMPORT_FLAG = "CE_LOVABLE_IMPORT";
+export const importEnabled = (): boolean =>
+  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.[IMPORT_FLAG] === "1";
+export interface Patch { file: string; find: string; replace: string; why: string; importOnly?: true }
+const ALL: Patch[] = [
   { file: "src/lib/kb.server.ts", why: "No embeddings: the knowledge library is ranked with local BM25.",
     find: "import { embed } from \"./providers.server\";",
     replace: "import { invalidateKb } from \"@/claude/kb-local\";" },
@@ -93,10 +99,10 @@ export const PATCHES: Patch[] = [
   { file: "src/routes/__root.tsx", why: "Stylesheet bundled by Vite.",
     find: "import appCss from \"../styles.css?url\";",
     replace: "const appCss = \"\"; // stylesheet is imported by src/main.tsx" },
-  { file: "src/routes/__root.tsx", why: "Icon for the import page.",
+  { file: "src/routes/__root.tsx", why: "Icon for the import page.", importOnly: true,
     find: "Bot, GraduationCap, LifeBuoy, Palette, Sun, Moon,",
     replace: "Bot, GraduationCap, LifeBuoy, Palette, Sun, Moon, DatabaseZap," },
-  { file: "src/routes/__root.tsx", why: "Sidebar entry for the one-time Lovable import.",
+  { file: "src/routes/__root.tsx", why: "Sidebar entry for the one-time Lovable import.", importOnly: true,
     find: "  { to: \"/guide\", label: \"User guide\", icon: LifeBuoy },",
     replace: "  { to: \"/guide\", label: \"User guide\", icon: LifeBuoy },\n  { to: \"/import\", label: \"Import from Lovable\", icon: DatabaseZap }," },
   { file: "src/data/content-types.ts", why: "Competitor firewall: no other training or certification provider is named, cited or used as a benchmark.",
@@ -194,8 +200,11 @@ export const PATCHES: Patch[] = [
     replace: "the app adds the byline from the real author." },
 ];
 
-export function applyPatches(file: string, code: string): string {
-  const mine = PATCHES.filter((p) => file.endsWith(p.file));
+export const patchesFor = (withImport: boolean): Patch[] => ALL.filter((p) => !p.importOnly || withImport);
+export const PATCHES: Patch[] = patchesFor(importEnabled());
+
+export function applyPatches(file: string, code: string, list: Patch[] = PATCHES): string {
+  const mine = list.filter((p) => file.endsWith(p.file));
   for (const p of mine) {
     const n = code.split(p.find).length - 1;
     if (n !== 1) throw new Error(`Claude app patch for ${p.file} matched ${n} times (expected 1): ${p.why}`);

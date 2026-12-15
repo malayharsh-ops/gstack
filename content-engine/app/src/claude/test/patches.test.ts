@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { PATCHES, applyPatches, patchedFiles } from "../patches";
+import { PATCHES, applyPatches, patchedFiles, patchesFor } from "../patches";
 import { mentionsCompetitor } from "../research-core";
 
 const root = join(__dirname, "..", "..", "..");
@@ -17,7 +17,32 @@ describe("Claude app patches over the verbatim Lovable source", () => {
       expect(offending, f).toEqual([]);
     }
   });
-  test("every patch says why", () => { for (const p of PATCHES) expect(p.why.length).toBeGreaterThan(10); });
+  test("every patch says why", () => { for (const p of patchesFor(true)) expect(p.why.length).toBeGreaterThan(10); });
+});
+
+describe("the import from the earlier app is off unless the build asks for it", () => {
+  const shell = "src/routes/__root.tsx";
+  const source = readFileSync(join(root, shell), "utf8");
+  test("this run is a default one", () => { expect(process.env["CE_LOVABLE_IMPORT"]).not.toBe("1"); expect(PATCHES).toEqual(patchesFor(false)); });
+  test("by default the page menu has no import entry and no patch belongs to it", () => {
+    expect(patchesFor(false).some((p) => p.importOnly)).toBe(false);
+    const page = applyPatches(shell, source, patchesFor(false));
+    expect(page).not.toContain("/import");
+    expect(page).not.toContain("DatabaseZap");
+    expect(page).toContain("to: \"/guide\"");
+  });
+  test("asked for, its two patches still match exactly once and add the entry after the guide", () => {
+    expect(patchesFor(true).length).toBe(patchesFor(false).length + 2);
+    const page = applyPatches(shell, source, patchesFor(true));
+    expect(page).toContain("{ to: \"/import\", label: \"Import from Lovable\", icon: DatabaseZap }");
+    expect(page.indexOf("to: \"/import\"")).toBeGreaterThan(page.indexOf("to: \"/guide\""));
+  });
+  test("every other patched file is the same with and without it", () => {
+    for (const f of patchedFiles().filter((x) => x !== shell)) {
+      const src = readFileSync(join(root, f), "utf8");
+      expect(applyPatches(f, src, patchesFor(true)), f).toBe(applyPatches(f, src, patchesFor(false)));
+    }
+  });
 });
 
 describe("competitor matcher follows config/competitors.json", () => {

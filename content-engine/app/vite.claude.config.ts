@@ -6,7 +6,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import path from "node:path";
-import { applyPatches, patchedFiles } from "./src/claude/patches";
+import { applyPatches, importEnabled, patchedFiles } from "./src/claude/patches";
 
 const src = path.resolve(__dirname, "src");
 const claude = path.resolve(src, "claude");
@@ -19,6 +19,11 @@ const SWAP: Record<string, string> = {
   [path.join(src, "lib/research.server")]: path.join(claude, "server/research.server.ts"),
   [path.join(src, "lib/lovable-error-reporting")]: path.join(claude, "server/error-reporting.ts"),
 };
+
+// Route files that are not pages of this app. Server-only routes (MCP endpoint, public job API, OAuth
+// metadata) have no place in a browser app. The import from the earlier app is a page only when the build
+// asks for it with CE_LOVABLE_IMPORT=1; left out, nothing in the app can reach that connector.
+const NOT_PAGES = ["mcp\\.ts", "api", "\\[\\.well-known\\]", "README\\.md", ...(importEnabled() ? [] : ["import\\.tsx"])];
 
 function swapServerModules(): Plugin {
   return {
@@ -54,8 +59,7 @@ export default defineConfig({
       target: "react",
       routesDirectory: "./src/routes",
       generatedRouteTree: "./src/routeTree.gen.ts",
-      // Server-only routes (MCP endpoint, public job API, OAuth metadata) have no place in a browser app.
-      routeFileIgnorePattern: "^(mcp\\.ts|api|\\[\\.well-known\\]|README\\.md)$",
+      routeFileIgnorePattern: `^(${NOT_PAGES.join("|")})$`,
       // One module per route file, so the build-time patches see whole files.
       autoCodeSplitting: false,
     }),
