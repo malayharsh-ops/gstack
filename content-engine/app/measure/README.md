@@ -43,6 +43,14 @@ INSPECT=blog/v2,resource/v2 npx vitest run --config vitest.measure.config.ts mea
 
 The blind reader is given the publisher's format template for the two formats that have one (the social pack and the newsletter), because both engines were given it. `TEMPLATE=0 bun measure/judge.ts` reads without it and writes `judge-v1-v2-no-template.json`.
 
+## Starting data for a live app
+
+`seed.ts` fills the in-memory database for the runs above. `seed-export.measure.ts` writes the same rows to disk, one JSON file per row with a fixed id, so Claude Code can load them into a new app's database (`skills/app-worker/SKILL.md`, "Starting data"). It makes no model call, and a second export lands on the same rows.
+
+```bash
+SEED_OUT=/path/outside/the/repo npx vitest run --config vitest.measure.config.ts measure/seed-export.measure.ts
+```
+
 ## The score out of 100
 
 `efficacy.ts` adds seven lines. The weights were fixed before the results were read, and `feedback-audit.json` holds the one hand-audited line.
