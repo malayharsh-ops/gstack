@@ -1,0 +1,692 @@
+{
+ "built": "2026-12-10T19:04:32.322Z",
+ "total_chunks": 297,
+ "segments": {
+  "framework": {
+   "sources": 2,
+   "chunks": 83,
+   "chars": 93196
+  },
+  "product": {
+   "sources": 22,
+   "chunks": 24,
+   "chars": 14140
+  },
+  "process": {
+   "sources": 5,
+   "chunks": 14,
+   "chars": 14435
+  },
+  "brand": {
+   "sources": 2,
+   "chunks": 2,
+   "chars": 4771
+  },
+  "policy": {
+   "sources": 1,
+   "chunks": 10,
+   "chars": 11706
+  },
+  "style": {
+   "sources": 2,
+   "chunks": 47,
+   "chars": 51112
+  },
+  "persona": {
+   "sources": 11,
+   "chunks": 11,
+   "chars": 6998
+  },
+  "research": {
+   "sources": 57,
+   "chunks": 57,
+   "chars": 49898
+  },
+  "authority": {
+   "sources": 15,
+   "chunks": 15,
+   "chars": 1616
+  },
+  "learned": {
+   "sources": 1,
+   "chunks": 2,
+   "chars": 1750
+  },
+  "keyword": {
+   "sources": 16,
+   "chunks": 32,
+   "chars": 72001
+  }
+ },
+ "sources": [
+  {
+   "id": "adg-controls",
+   "segment": "framework",
+   "title": "ADG enterprise and agentic AI controls overview",
+   "chunks": 12,
+   "chars": 15090,
+   "hash": "a7e8c3b40c4b9926"
+  },
+  {
+   "id": "adg-framework",
+   "segment": "framework",
+   "title": "ADG AI Framework (Adopt, Defend, Govern): full working draft",
+   "chunks": 71,
+   "chars": 78106,
+   "hash": "2275ee4acd59d2e5"
+  },
+  {
+   "id": "ai-portfolio",
+   "segment": "product",
+   "title": "EC-Council AI Security and Management portfolio (AI|E, C|AIPM, C|OASP, C|RAGE, C|EH AI)",
+   "chunks": 3,
+   "chars": 2733,
+   "hash": "ca3e4776a778f16a"
+  },
+  {
+   "id": "authored-guidelines",
+   "segment": "process",
+   "title": "Writing Guidelines for Authors (Authored Blogs)",
+   "chunks": 5,
+   "chars": 4775,
+   "hash": "c0d9d5997f781784"
+  },
+  {
+   "id": "blog-process",
+   "segment": "process",
+   "title": "Blog Types and Process",
+   "chunks": 1,
+   "chars": 980,
+   "hash": "0943aa6e197827ea"
+  },
+  {
+   "id": "brand-manual",
+   "segment": "brand",
+   "title": "EC-Council Trademark and Brand Guidelines v2.3 (summary)",
+   "chunks": 1,
+   "chars": 1224,
+   "hash": "35f5a450539f1bf5"
+  },
+  {
+   "id": "cyber-brief",
+   "segment": "process",
+   "title": "Cyber Brief Documentation",
+   "chunks": 3,
+   "chars": 3366,
+   "hash": "11788286399eba04"
+  },
+  {
+   "id": "editorial-checklist",
+   "segment": "process",
+   "title": "Checklist for Editorial Tasks",
+   "chunks": 3,
+   "chars": 3387,
+   "hash": "a051daa291b51f8f"
+  },
+  {
+   "id": "plagiarism",
+   "segment": "policy",
+   "title": "Plagiarism and Source Attribution Guide",
+   "chunks": 10,
+   "chars": 11706,
+   "hash": "0a179a66422130c5"
+  },
+  {
+   "id": "style-guide",
+   "segment": "style",
+   "title": "EC-Council Style Guide v1.5",
+   "chunks": 23,
+   "chars": 24738,
+   "hash": "1b606e2dde8982ea"
+  },
+  {
+   "id": "tone-of-voice",
+   "segment": "style",
+   "title": "EC-Council Tone of Voice",
+   "chunks": 24,
+   "chars": 26374,
+   "hash": "30324b3e852bb383"
+  },
+  {
+   "id": "webinar-checklist",
+   "segment": "process",
+   "title": "Webinar Posts Writing Checklist",
+   "chunks": 2,
+   "chars": 1927,
+   "hash": "6b68a4d975860875"
+  },
+  {
+   "id": "product:Essentials",
+   "segment": "product",
+   "title": "Essentials Series (E|NDE, E|HE, E|DFE, E|CT, E|SCE)",
+   "chunks": 1,
+   "chars": 376,
+   "hash": "a698fac11feb9527"
+  },
+  {
+   "id": "product:CCT",
+   "segment": "product",
+   "title": "Certified Cybersecurity Technician (C|CT)",
+   "chunks": 1,
+   "chars": 358,
+   "hash": "475f631f3e8e6db5"
+  },
+  {
+   "id": "product:CEH",
+   "segment": "product",
+   "title": "Certified Ethical Hacker (C|EH)",
+   "chunks": 1,
+   "chars": 519,
+   "hash": "728b9aa211fee60a"
+  },
+  {
+   "id": "product:CPENT",
+   "segment": "product",
+   "title": "Certified Penetration Testing Professional (C|PENT)",
+   "chunks": 1,
+   "chars": 478,
+   "hash": "8d45f4ee7c3f7357"
+  },
+  {
+   "id": "product:WAHS",
+   "segment": "product",
+   "title": "Web Application Hacking and Security (W|AHS)",
+   "chunks": 1,
+   "chars": 319,
+   "hash": "b5dfb4936e62ff93"
+  },
+  {
+   "id": "product:CND",
+   "segment": "product",
+   "title": "Certified Network Defender (C|ND)",
+   "chunks": 1,
+   "chars": 373,
+   "hash": "b8821a468dfd514e"
+  },
+  {
+   "id": "product:CSA",
+   "segment": "product",
+   "title": "Certified SOC Analyst (C|SA)",
+   "chunks": 1,
+   "chars": 343,
+   "hash": "2cb2abc9484fe7bd"
+  },
+  {
+   "id": "product:CTIA",
+   "segment": "product",
+   "title": "Certified Threat Intelligence Analyst (C|TIA)",
+   "chunks": 1,
+   "chars": 390,
+   "hash": "e1b9030c21426268"
+  },
+  {
+   "id": "product:ECIH",
+   "segment": "product",
+   "title": "EC-Council Certified Incident Handler (E|CIH)",
+   "chunks": 1,
+   "chars": 379,
+   "hash": "9cbf23b83309aed2"
+  },
+  {
+   "id": "product:CHFI",
+   "segment": "product",
+   "title": "Computer Hacking Forensic Investigator (C|HFI)",
+   "chunks": 1,
+   "chars": 425,
+   "hash": "ef90c405e1cb9c4c"
+  },
+  {
+   "id": "product:CCSE",
+   "segment": "product",
+   "title": "Certified Cloud Security Engineer (C|CSE)",
+   "chunks": 1,
+   "chars": 368,
+   "hash": "e246fd3925b1d377"
+  },
+  {
+   "id": "product:ECDE",
+   "segment": "product",
+   "title": "Certified DevSecOps Engineer (E|CDE)",
+   "chunks": 1,
+   "chars": 365,
+   "hash": "a04699cb37c423aa"
+  },
+  {
+   "id": "product:BCC",
+   "segment": "product",
+   "title": "Blockchain Certifications (B|DE, B|FE, B|BE)",
+   "chunks": 1,
+   "chars": 316,
+   "hash": "df37f7f323e5a981"
+  },
+  {
+   "id": "product:AI Programs",
+   "segment": "product",
+   "title": "AI Security and Management portfolio (AI|E, C|AIPM, C|OASP, C|RAGE, C|EH AI)",
+   "chunks": 1,
+   "chars": 609,
+   "hash": "aa8ac0cfaa92ecf6"
+  },
+  {
+   "id": "product:AIE",
+   "segment": "product",
+   "title": "Artificial Intelligence Essentials (AI|E)",
+   "chunks": 1,
+   "chars": 627,
+   "hash": "8ce068ac538748c5"
+  },
+  {
+   "id": "product:CAIPM",
+   "segment": "product",
+   "title": "Certified AI Program Manager (C|AIPM)",
+   "chunks": 1,
+   "chars": 1030,
+   "hash": "2caabd4cc30025fc"
+  },
+  {
+   "id": "product:COASP",
+   "segment": "product",
+   "title": "Certified Offensive AI Security Professional (C|OASP)",
+   "chunks": 1,
+   "chars": 1130,
+   "hash": "7491219c0556d428"
+  },
+  {
+   "id": "product:CRAGE",
+   "segment": "product",
+   "title": "Certified Responsible AI Governance & Ethics (C|RAGE)",
+   "chunks": 1,
+   "chars": 1052,
+   "hash": "ed378d500ef990f9"
+  },
+  {
+   "id": "product:CEH-AI",
+   "segment": "product",
+   "title": "C|EH AI (Certified Ethical Hacker with AI)",
+   "chunks": 1,
+   "chars": 696,
+   "hash": "8308c734ebbddafb"
+  },
+  {
+   "id": "product:ADG",
+   "segment": "product",
+   "title": "ADG AI Framework (Adopt, Defend, Govern)",
+   "chunks": 1,
+   "chars": 788,
+   "hash": "3700bf586e72d449"
+  },
+  {
+   "id": "product:CCISO",
+   "segment": "product",
+   "title": "Certified Chief Information Security Officer (C|CISO)",
+   "chunks": 1,
+   "chars": 466,
+   "hash": "58cef987f1a7d204"
+  },
+  {
+   "id": "persona:Academic Partner Alan",
+   "segment": "persona",
+   "title": "Academic Partner Alan",
+   "chunks": 1,
+   "chars": 640,
+   "hash": "6ccf182464d992d3"
+  },
+  {
+   "id": "persona:Career Switcher Casey",
+   "segment": "persona",
+   "title": "Career Switcher Casey",
+   "chunks": 1,
+   "chars": 757,
+   "hash": "fec5551d96f8d7fa"
+  },
+  {
+   "id": "persona:L&D Manager Lauren",
+   "segment": "persona",
+   "title": "L&D Manager Lauren",
+   "chunks": 1,
+   "chars": 664,
+   "hash": "d35d1fd6560d28dd"
+  },
+  {
+   "id": "persona:Government Buyer Grace",
+   "segment": "persona",
+   "title": "Government Buyer Grace",
+   "chunks": 1,
+   "chars": 627,
+   "hash": "e50a3d58ca821084"
+  },
+  {
+   "id": "persona:CISO Charles",
+   "segment": "persona",
+   "title": "CISO Charles",
+   "chunks": 1,
+   "chars": 633,
+   "hash": "3cf8da8decc8f264"
+  },
+  {
+   "id": "persona:Upskilling Uma",
+   "segment": "persona",
+   "title": "Upskilling Uma",
+   "chunks": 1,
+   "chars": 626,
+   "hash": "54031fb0347dcb21"
+  },
+  {
+   "id": "persona:SOC Analyst Sofia",
+   "segment": "persona",
+   "title": "SOC Analyst Sofia",
+   "chunks": 1,
+   "chars": 673,
+   "hash": "950c36beb44379e1"
+  },
+  {
+   "id": "persona:Cloud & DevSecOps Dev",
+   "segment": "persona",
+   "title": "Cloud & DevSecOps Dev",
+   "chunks": 1,
+   "chars": 592,
+   "hash": "e31a369ab226eb15"
+  },
+  {
+   "id": "persona:Pen Tester Priya",
+   "segment": "persona",
+   "title": "Pen Tester Priya",
+   "chunks": 1,
+   "chars": 615,
+   "hash": "e6daa70d20430486"
+  },
+  {
+   "id": "persona:Curious Chris",
+   "segment": "persona",
+   "title": "Curious Chris",
+   "chunks": 1,
+   "chars": 526,
+   "hash": "28c8851b7584e202"
+  },
+  {
+   "id": "persona:Student Sam",
+   "segment": "persona",
+   "title": "Student Sam",
+   "chunks": 1,
+   "chars": 645,
+   "hash": "5440c7e603b168e4"
+  },
+  {
+   "id": "brand-visual",
+   "segment": "brand",
+   "title": "Banner and infographic brand rules",
+   "chunks": 1,
+   "chars": 3547,
+   "hash": "09edb0c317f28364"
+  },
+  {
+   "id": "https://attack.mitre.org/",
+   "segment": "authority",
+   "title": "MITRE ATT&CK",
+   "chunks": 1,
+   "chars": 91,
+   "hash": "36d2133e8a3fdde3"
+  },
+  {
+   "id": "https://www.nist.gov/cyberframework",
+   "segment": "authority",
+   "title": "NIST Cybersecurity Framework 2.0",
+   "chunks": 1,
+   "chars": 126,
+   "hash": "2c2968c2617d158e"
+  },
+  {
+   "id": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "segment": "authority",
+   "title": "CISA Known Exploited Vulnerabilities",
+   "chunks": 1,
+   "chars": 153,
+   "hash": "3e765f9e910e1430"
+  },
+  {
+   "id": "https://www.enisa.europa.eu/",
+   "segment": "authority",
+   "title": "ENISA",
+   "chunks": 1,
+   "chars": 87,
+   "hash": "4c524df14ff6c828"
+  },
+  {
+   "id": "https://www.first.org/",
+   "segment": "authority",
+   "title": "FIRST",
+   "chunks": 1,
+   "chars": 86,
+   "hash": "c811062b6111ef27"
+  },
+  {
+   "id": "https://www.ncsc.gov.uk/",
+   "segment": "authority",
+   "title": "UK NCSC",
+   "chunks": 1,
+   "chars": 81,
+   "hash": "1d86fd020e09fcd4"
+  },
+  {
+   "id": "https://artificialintelligenceact.eu/",
+   "segment": "authority",
+   "title": "EU AI Act",
+   "chunks": 1,
+   "chars": 100,
+   "hash": "b477131c9ca7e0a5"
+  },
+  {
+   "id": "https://www.iso.org/standard/81230.html",
+   "segment": "authority",
+   "title": "ISO/IEC 42001",
+   "chunks": 1,
+   "chars": 105,
+   "hash": "a269418fee91d133"
+  },
+  {
+   "id": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "segment": "authority",
+   "title": "NIST AI Risk Management Framework",
+   "chunks": 1,
+   "chars": 136,
+   "hash": "0cba8cd3c94b0c8c"
+  },
+  {
+   "id": "https://oecd.ai/",
+   "segment": "authority",
+   "title": "OECD AI Policy Observatory",
+   "chunks": 1,
+   "chars": 98,
+   "hash": "54a41d18cbd752db"
+  },
+  {
+   "id": "https://www.cisa.gov/ai",
+   "segment": "authority",
+   "title": "CISA AI resources",
+   "chunks": 1,
+   "chars": 97,
+   "hash": "c14d0c91669daca4"
+  },
+  {
+   "id": "https://atlas.mitre.org/",
+   "segment": "authority",
+   "title": "MITRE ATLAS",
+   "chunks": 1,
+   "chars": 105,
+   "hash": "3805354ffe5d6646"
+  },
+  {
+   "id": "https://genai.owasp.org/",
+   "segment": "authority",
+   "title": "OWASP Top 10 for LLM Applications",
+   "chunks": 1,
+   "chars": 114,
+   "hash": "2807b03f6f7de6a8"
+  },
+  {
+   "id": "https://arxiv.org/list/cs.CR/recent",
+   "segment": "authority",
+   "title": "arXiv cs.CR and cs.AI",
+   "chunks": 1,
+   "chars": 124,
+   "hash": "206bf8e37d80bbf0"
+  },
+  {
+   "id": "https://hai.stanford.edu/ai-index",
+   "segment": "authority",
+   "title": "Stanford HAI AI Index",
+   "chunks": 1,
+   "chars": 113,
+   "hash": "1eff16bed6ebe62b"
+  },
+  {
+   "id": "learnings/approved.md",
+   "segment": "learned",
+   "title": "Approved learnings",
+   "chunks": 2,
+   "chars": 1750,
+   "hash": "fbb808729c903715"
+  },
+  {
+   "id": "keywords:EC-Council (brand)",
+   "segment": "keyword",
+   "title": "EC-Council (brand) keywords by US search volume",
+   "chunks": 2,
+   "chars": 5175,
+   "hash": "87e96a8b44e5d78c"
+  },
+  {
+   "id": "keywords:CEH",
+   "segment": "keyword",
+   "title": "CEH keywords by US search volume",
+   "chunks": 2,
+   "chars": 4666,
+   "hash": "cd7f7b58b8c8b5bf"
+  },
+  {
+   "id": "keywords:AI Programs",
+   "segment": "keyword",
+   "title": "AI Programs keywords by US search volume",
+   "chunks": 2,
+   "chars": 4350,
+   "hash": "fb388144fdc1309f"
+  },
+  {
+   "id": "keywords:CCT",
+   "segment": "keyword",
+   "title": "CCT keywords by US search volume",
+   "chunks": 2,
+   "chars": 5191,
+   "hash": "1de354dc358c0987"
+  },
+  {
+   "id": "keywords:CPENT",
+   "segment": "keyword",
+   "title": "CPENT keywords by US search volume",
+   "chunks": 2,
+   "chars": 4764,
+   "hash": "624e0f34b1a2027b"
+  },
+  {
+   "id": "keywords:Essentials",
+   "segment": "keyword",
+   "title": "Essentials keywords by US search volume",
+   "chunks": 2,
+   "chars": 5178,
+   "hash": "cba19142ab7a5546"
+  },
+  {
+   "id": "keywords:CCISO",
+   "segment": "keyword",
+   "title": "CCISO keywords by US search volume",
+   "chunks": 2,
+   "chars": 5551,
+   "hash": "389534a7c68afe23"
+  },
+  {
+   "id": "keywords:CCSE",
+   "segment": "keyword",
+   "title": "CCSE keywords by US search volume",
+   "chunks": 2,
+   "chars": 4828,
+   "hash": "d04c3c695e64aeac"
+  },
+  {
+   "id": "keywords:CND",
+   "segment": "keyword",
+   "title": "CND keywords by US search volume",
+   "chunks": 2,
+   "chars": 3350,
+   "hash": "a72c14657d042427"
+  },
+  {
+   "id": "keywords:CTIA",
+   "segment": "keyword",
+   "title": "CTIA keywords by US search volume",
+   "chunks": 2,
+   "chars": 4246,
+   "hash": "28be39692ed5e24a"
+  },
+  {
+   "id": "keywords:CHFI",
+   "segment": "keyword",
+   "title": "CHFI keywords by US search volume",
+   "chunks": 2,
+   "chars": 3980,
+   "hash": "8fb7a8973e1d8184"
+  },
+  {
+   "id": "keywords:CSA",
+   "segment": "keyword",
+   "title": "CSA keywords by US search volume",
+   "chunks": 2,
+   "chars": 4459,
+   "hash": "220cac5f5f27cb95"
+  },
+  {
+   "id": "keywords:ECIH",
+   "segment": "keyword",
+   "title": "ECIH keywords by US search volume",
+   "chunks": 2,
+   "chars": 3676,
+   "hash": "244077da87c08c48"
+  },
+  {
+   "id": "keywords:WAHS",
+   "segment": "keyword",
+   "title": "WAHS keywords by US search volume",
+   "chunks": 2,
+   "chars": 3874,
+   "hash": "85737bc1e883672d"
+  },
+  {
+   "id": "keywords:ECDE",
+   "segment": "keyword",
+   "title": "ECDE keywords by US search volume",
+   "chunks": 2,
+   "chars": 3744,
+   "hash": "8241d8c8326c9cd4"
+  },
+  {
+   "id": "keywords:BCC",
+   "segment": "keyword",
+   "title": "BCC keywords by US search volume",
+   "chunks": 2,
+   "chars": 4969,
+   "hash": "ab90042800ef26c2"
+  }
+ ],
+ "live_items": {
+  "research": 57,
+  "news": 0,
+  "search": 0,
+  "llm": 0,
+  "paper": 0,
+  "own": 0
+ },
+ "competitor_filter": {
+  "dropped": 2,
+  "scrubbed": 2,
+  "keywords_dropped": 6
+ }
+}

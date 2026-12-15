@@ -1,0 +1,37 @@
+{
+  "name": "thought-leadership-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude-native agentic content engine: research, keyword intel, thought-leadership writing, SEO/AEO/GEO/AIO scoring, infographics, companion repos, white papers.",
+  "scripts": {
+    "create": "bun scripts/run.ts create",
+    "resume": "bun scripts/run.ts resume",
+    "audit": "bun scripts/run.ts audit",
+    "watch": "bun scripts/run.ts watch",
+    "track": "bun scripts/run.ts track",
+    "lint": "bun scripts/lint.ts",
+    "render": "bun scripts/infographic.ts",
+    "export": "bun scripts/export.ts",
+    "test": "bun test",
+    "kb:build": "bun scripts/knowledge.ts build",
+    "kb:search": "bun scripts/knowledge.ts search",
+    "kb:pack": "bun scripts/knowledge.ts pack",
+    "kb:refresh": "bun scripts/refresh.ts",
+    "kb:intake": "bun scripts/refresh.ts intake",
+    "kb:status": "bun scripts/refresh.ts status",
+    "competitors": "bun scripts/competitors.ts",
+    "lovable": "bun scripts/lovable.ts",
+    "bundle": "bun scripts/bundle.ts",
+    "verdict": "bun scripts/calibrate.ts verdict",
+    "calibrate": "bun scripts/calibrate.ts report"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "marked": "^15.0.0",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

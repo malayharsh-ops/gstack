@@ -1,0 +1,7 @@
+{
+  "name": "thought-leadership-engine",
+  "version": "1.0.0",
+  "description": "Claude-native agentic content engine: keyword and SERP research, cited research dossiers, thought-leadership writing, deterministic SEO/AEO/GEO/AIO scoring with hard caps, up to 3 branded infographics per piece, Claude-usable companion repos, white paper export, a twice-monthly search watcher and citation tracking.",
+  "author": { "name": "EC-Council Content Marketing" },
+  "keywords": ["content", "seo", "aeo", "geo", "aio", "thought-leadership", "infographics", "agents"]
+}

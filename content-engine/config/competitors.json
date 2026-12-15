@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "_note": "Other cybersecurity training and certification providers. Nothing in this file may be named, cited, linked or used as a source in any output. There is no sign-off override. Edit this list, then run `bun test` and `bun run kb:build`.",
+  "organizations": [
+    {
+      "name": "CompTIA",
+      "aliases": [
+        "Computing Technology Industry Association",
+        "CyberSeek"
+      ],
+      "domains": [
+        "comptia.org",
+        "cyberseek.org"
+      ]
+    },
+    {
+      "name": "ISC2",
+      "aliases": [
+        "(ISC)2",
+        "(ISC)²",
+        "ISC²",
+        "International Information System Security Certification Consortium"
+      ],
+      "domains": [
+        "isc2.org"
+      ]
+    },
+    {
+      "name": "ISACA",
+      "aliases": [
+        "Information Systems Audit and Control Association"
+      ],
+      "domains": [
+        "isaca.org"
+      ]
+    },
+    {
+      "name": "SANS Institute",
+      "aliases": [
+        "SANS",
+        "SANS Technology Institute",
+        "Internet Storm Center"
+      ],
+      "domains": [
+        "sans.org",
+        "sans.edu"
+      ]
+    },
+    {
+      "name": "GIAC",
+      "aliases": [
+        "Global Information Assurance Certification"
+      ],
+      "domains": [
+        "giac.org"
+      ]
+    },
+    {
+      "name": "OffSec",
+      "aliases": [
+        "Offensive Security"
+      ],
+      "domains": [
+        "offsec.com",
+        "offensive-security.com"
+      ]
+    },
+    {
+      "name": "Hack The Box",
+      "aliases": [
+        "HackTheBox",
+        "HTB Academy"
+      ],
+      "domains": [
+        "hackthebox.com"
+      ]
+    },
+    {
+      "name": "TryHackMe",
+      "aliases": [],
+      "domains": [
+        "tryhackme.com"
+      ]
+    },
+    {
+      "name": "INE",
+      "aliases": [
+        "eLearnSecurity",
+        "INE Security"
+      ],
+      "domains": [
+        "ine.com",
+        "elearnsecurity.com"
+      ]
+    },
+    {
+      "name": "Cybrary",
+      "aliases": [],
+      "domains": [
+        "cybrary.it"
+      ]
+    },
+    {
+      "name": "Infosec Institute",
+      "aliases": [
+        "InfoSec Institute",
+        "Infosec IQ"
+      ],
+      "domains": [
+        "infosecinstitute.com"
+      ]
+    },
+    {
+      "name": "Mile2",
+      "aliases": [],
+      "domains": [
+        "mile2.com"
+      ]
+    },
+    {
+      "name": "Simplilearn",
+      "aliases": [],
+      "domains": [
+        "simplilearn.com"
+      ]
+    },
+    {
+      "name": "Pluralsight",
+      "aliases": [],
+      "domains": [
+        "pluralsight.com"
+      ]
+    },
+    {
+      "name": "Udemy",
+      "aliases": [],
+      "domains": [
+        "udemy.com"
+      ]
+    },
+    {
+      "name": "Coursera",
+      "aliases": [],
+      "domains": [
+        "coursera.org"
+      ]
+    },
+    {
+      "name": "edX",
+      "aliases": [],
+      "domains": [
+        "edx.org"
+      ]
+    },
+    {
+      "name": "Udacity",
+      "aliases": [],
+      "domains": [
+        "udacity.com"
+      ]
+    },
+    {
+      "name": "Skillsoft",
+      "aliases": [
+        "Global Knowledge"
+      ],
+      "domains": [
+        "skillsoft.com",
+        "globalknowledge.com"
+      ]
+    },
+    {
+      "name": "TCM Security",
+      "aliases": [
+        "TCM Academy"
+      ],
+      "domains": [
+        "tcm-sec.com"
+      ]
+    },
+    {
+      "name": "Security Blue Team",
+      "aliases": [],
+      "domains": [
+        "securityblue.team"
+      ]
+    },
+    {
+      "name": "Zero-Point Security",
+      "aliases": [],
+      "domains": [
+        "zeropointsecurity.co.uk"
+      ]
+    },
+    {
+      "name": "Altered Security",
+      "aliases": [],
+      "domains": [
+        "alteredsecurity.com"
+      ]
+    },
+    {
+      "name": "PECB",
+      "aliases": [],
+      "domains": [
+        "pecb.com"
+      ]
+    },
+    {
+      "name": "Cloud Security Alliance",
+      "aliases": [],
+      "domains": [
+        "cloudsecurityalliance.org"
+      ]
+    },
+    {
+      "name": "KnowBe4",
+      "aliases": [],
+      "domains": [
+        "knowbe4.com"
+      ]
+    },
+    {
+      "name": "Immersive Labs",
+      "aliases": [],
+      "domains": [
+        "immersivelabs.com"
+      ]
+    },
+    {
+      "name": "Cyberbit",
+      "aliases": [],
+      "domains": [
+        "cyberbit.com"
+      ]
+    },
+    {
+      "name": "RangeForce",
+      "aliases": [],
+      "domains": [
+        "rangeforce.com"
+      ]
+    },
+    {
+      "name": "ThriveDX",
+      "aliases": [],
+      "domains": [
+        "thrivedx.com"
+      ]
+    },
+    {
+      "name": "Fullstack Academy",
+      "aliases": [],
+      "domains": [
+        "fullstackacademy.com"
+      ]
+    },
+    {
+      "name": "Flatiron School",
+      "aliases": [],
+      "domains": [
+        "flatironschool.com"
+      ]
+    },
+    {
+      "name": "PMI",
+      "aliases": [
+        "Project Management Institute"
+      ],
+      "domains": [
+        "pmi.org"
+      ]
+    }
+  ],
+  "certifications": [
+    "CompTIA A+",
+    "Network+",
+    "Security+",
+    "SecurityX",
+    "CySA+",
+    "PenTest+",
+    "CASP+",
+    "CISSP",
+    "CCSP",
+    "SSCP",
+    "CSSLP",
+    "ISSAP",
+    "ISSEP",
+    "ISSMP",
+    "Certified in Cybersecurity",
+    "CISM",
+    "CRISC",
+    "CGEIT",
+    "CDPSE",
+    "Certified Information Systems Auditor",
+    "CISA certification",
+    "CISA exam",
+    "CISA certified",
+    "OSCP",
+    "OSCP+",
+    "OSEP",
+    "OSWE",
+    "OSED",
+    "OSDA",
+    "OSWA",
+    "OSCE3",
+    "GSEC",
+    "GCIH",
+    "GPEN",
+    "GCIA",
+    "GWAPT",
+    "GCFA",
+    "GREM",
+    "GXPN",
+    "GICSP",
+    "GSLC",
+    "GCED",
+    "eJPT",
+    "eCPPT",
+    "eWPT",
+    "PNPT",
+    "CRTO",
+    "CRTP",
+    "CPTS",
+    "CBBH",
+    "CDSA",
+    "BTL1",
+    "CCSK",
+    "PMP"
+  ],
+  "_ambiguous": "Bare CISA means the US Cybersecurity and Infrastructure Security Agency, an allowed source, so only the CISA certification phrasings above are blocked. Bare CSA is EC-Council's Certified SOC Analyst and is never blocked; the Cloud Security Alliance is blocked by full name only. Terms in case_sensitive match only in that exact case (SANS, not sans-serif); everything else matches in any case, so lowercase search keywords are caught too.",
+  "allow": [
+    "CISA",
+    "cisa.gov",
+    "CSA",
+    "C|SA"
+  ],
+  "case_sensitive": [
+    "SANS",
+    "INE",
+    "PMI",
+    "Offensive Security",
+    "Immersive Labs",
+    "Global Knowledge"
+  ]
+}
