@@ -15,12 +15,18 @@ import { checkCode, codeBlocks } from "./code";
 import { voiceReport, type VoiceReport } from "./voice";
 import { checkFormat } from "./format";
 import type { Profile } from "./profile";
+import { checkCitations, checkFaq, checkFiller, checkJargon, checkSourceFigures } from "./consistency";
+import { isProductPage, productPage } from "../product-pages";
 
 export type Gate = "brand" | "search" | "editorial" | "contract" | "evidence" | "code" | "voice";
+/** The program page a piece's call to action links to, from the website's sitemap; empty when the program has none. */
+export const ctaPage = (product: string) => productPage(product);
 export interface Finding { gate: Gate; rule: string; severity: "blocker" | "warning"; kind: "fix" | "human"; message: string; excerpt?: string }
 export interface GateInput {
   body: string; contentType: string; subtype?: string; keywords: string[]; product: string; extraProducts: string[]; readingLevel: unknown; title?: string;
   profile: Profile; contract: Contract | null; evidence: Evidence; facts: string; signedOff: string[]; entities?: string[];
+  /** The text a rewritten piece was made from. Its figures are the only ones the piece may state. */
+  source?: string;
   /** Keys of the findings a named person set aside for this piece. */
   waived?: string[];
 }
@@ -29,7 +35,7 @@ export interface GateReport { findings: Finding[]; voice: VoiceReport; risk: "Lo
 // Checks of style and structure can be wrong about one particular text, so a named person may set one
 // aside for that piece, with a reason. The competitor rule, placeholders, sourcing, the byline and code
 // checks are never in this list.
-const WAIVABLE = new Set(["topical-opening", "tldr", "keyword-stuffing", "banned-word", "ai-slop", "credential", "length", "section-missing", "topic-drift", "faq", "intent", "certification", "format"]);
+const WAIVABLE = new Set(["topical-opening", "tldr", "keyword-stuffing", "banned-word", "ai-slop", "credential", "length", "section-missing", "topic-drift", "faq", "intent", "certification", "format", "jargon", "faq-repeat"]);
 // Rules written for a search article: a direct answer under the H1, an FAQ, a reference list. A newsletter
 // or a pack of social posts has none of these, and a draft told to add them grows parts its format forbids.
 const ARTICLE_ONLY = new Set(["faq", "answer-first", "references"]);
@@ -69,6 +75,7 @@ export function runGates(i: GateInput): GateReport {
   // reader's question is about the product itself (a framework explainer, "What is C|EH?"), the opening has to name it.
   const subject = `${i.title ?? ""} ${i.body.match(/^#\s+(.+)$/m)?.[1] ?? ""}`.toLowerCase();
   const aboutProduct = !i.profile.product || names.some((n) => n.length > 2 && subject.includes(n.toLowerCase()));
+  const page = ctaPage(i.product);
   const keep = (l: LintIssue) => {
     if (!long && ARTICLE_ONLY.has(l.rule)) return false;
     if (l.rule === "topical-opening" && aboutProduct) return false;
@@ -94,13 +101,19 @@ export function runGates(i: GateInput): GateReport {
     ...fromLint("editorial", lintEditorial(i.body, { longForm: long && ["blog", "resource", "adg"].includes(i.contentType), level: readingLevel(i.readingLevel), products: names, entities: i.entities ?? i.contract?.entities ?? [] })),
     ...(i.contract && long ? checkDraft(i.body, i.contract, i.profile, { productNames: names }).map((c) => ({ gate: "contract" as const, kind: "fix" as const, ...c })) : []),
     ...checkFormat(i.body, i.contentType, i.subtype ?? "").issues.map((f) => ({ gate: "contract" as const, kind: "fix" as const, ...f })),
-    ...checkEvidence(i.body, i.evidence, i.facts).map((e) => ({ gate: "evidence" as const, rule: e.rule, severity: e.severity, kind: e.rule === "own-link" ? "human" as const : "fix" as const, message: e.message, excerpt: e.excerpt })),
+    ...checkEvidence(i.body, i.evidence, i.facts).filter((e) => !(e.rule === "own-link" && isProductPage(e.excerpt))).map((e) => ({ gate: "evidence" as const, rule: e.rule, severity: e.severity, kind: e.rule === "own-link" ? "human" as const : "fix" as const, message: e.message, excerpt: e.excerpt })),
     ...uncited,
     ...checkCode(i.body, i.profile, i.signedOff).map((c) => ({ gate: "code" as const, rule: c.rule, severity: c.severity, kind: c.kind, message: c.message, excerpt: c.excerpt })),
     ...promises(i.body).map((excerpt) => ({ gate: "brand" as const, rule: "promise", severity: "blocker" as const, kind: "fix" as const, message: "Promises an outcome no program can guarantee (a job, a salary or a pass). Say what the program teaches and what the reader can do with it.", excerpt })),
     ...(i.body.replace(/```[\s\S]*?```/g, " ").split(/\n+/).filter((line) => EDITOR_NOTE.test(line)).slice(0, 2).map((line) => ({ gate: "editorial" as const, rule: "editor-note", severity: "blocker" as const, kind: "fix" as const, message: "A note to the editor is in the body. Delete it; nothing addressed to the team belongs in the piece.", excerpt: line.trim().slice(0, 160) }))),
-    // The product data holds no page addresses, and the engine does not guess one.
-    ...(i.profile.product && i.body && !/\]\(https?:\/\/[^)\s]*eccouncil\.org/i.test(i.body) ? [{ gate: "search" as const, rule: "cta-link", severity: "warning" as const, kind: "human" as const, message: "The call to action has no link, because the product data holds no page address. Add the program page link before publishing." }] : []),
+    // The call to action links to the program's page as the website's sitemap lists it. A program with no
+    // page in the sitemap is left for a person; the engine does not guess an address.
+    ...(i.profile.product && i.body && !/\]\(https?:\/\/[^)\s]*eccouncil\.org/i.test(i.body) ? [page
+      ? { gate: "search" as const, rule: "cta-link", severity: "blocker" as const, kind: "fix" as const, message: `The call to action has no link. Link its program name to ${page} (markdown link, once, in the closing call to action).` }
+      : { gate: "search" as const, rule: "cta-link", severity: "warning" as const, kind: "human" as const, message: "The call to action has no link, and the sitemap lists no page for this program. Add the program page link before publishing." }] : []),
+    ...(long ? [...checkCitations(i.body), ...checkFaq(i.body), ...checkJargon(i.body, { specialist: i.profile.depth === "practitioner", known: names })] : []).map((c) => ({ gate: (c.rule === "orphan-citation" || c.rule === "uncited-reference" ? "evidence" : "editorial") as Gate, kind: "fix" as const, ...c })),
+    ...checkFiller(i.body).map((c) => ({ gate: "editorial" as const, kind: "fix" as const, ...c })),
+    ...(!long && i.source ? checkSourceFigures(i.body, `${i.source} ${i.facts}`).map((c) => ({ gate: "evidence" as const, kind: "fix" as const, ...c })) : []),
   ];
   // A long piece written from fewer than two sources on its subject is honest but thin. The engine will not
   // fill the gap from memory, so the gap is named for the person instead of being scored against the draft.
@@ -143,7 +156,7 @@ export function measured(i: GateInput, r: GateReport): string[] {
     long && meta ? `Search listing (kept with the outline, not in the body): meta title ${meta.meta_title.length} characters, meta description ${meta.meta_description.length} characters; both within limits.` : "",
     long ? "Byline, reviewer and date: added by the app from real people, after review." : "",
     r.humanGates.some((f) => f.rule === "thin-sourcing") ? "Sources: the library holds fewer than two on this subject, and the writer may not cite from memory. The person has been told. Judge whether every statement made is supported; do not ask for statistics or references the evidence does not hold." : "",
-    r.humanGates.some((f) => f.rule === "cta-link") ? "Call to action link: the product data holds no page address, so the link is added by a person." : "",
+    r.humanGates.some((f) => f.rule === "cta-link") ? "Call to action link: the sitemap lists no page for this program, so the link is added by a person." : "",
     ...format,
     format.length ? "These format limits are the team's template and the app counts them. Judge the writing inside them: never ask for an addition that would break one, ask for a replacement instead." : "",
   ].filter(Boolean);

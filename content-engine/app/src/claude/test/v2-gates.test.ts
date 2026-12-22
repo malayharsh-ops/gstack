@@ -485,7 +485,7 @@ describe("search listing and measured facts", () => {
     expect(m).toContain("Under the accepted range");
     expect(m).toContain("Code blocks: 0; this reader and format allow 0");
     expect(m).toContain("meta title 51 characters");
-    expect(m).toContain("link is added by a person");
+    expect(m).not.toContain("link is added by a person");
   });
   test("a draft a little past the brief is accepted, and reviewers are told not to mark it down", () => {
     const words = (n: number) => `# T\n\n${"word ".repeat(n)}\n`;
@@ -496,13 +496,18 @@ describe("search listing and measured facts", () => {
     const over = measured({ ...input, profile: p, contract: null, body: words(2100) }, runGates({ ...input, profile: p, contract: null, body: words(2100) })).join("\n");
     expect(over).toMatch(/Over by 15\d words: ask for cuts/);
   });
-  test("a call to action without a page address is one human note, and the byline is reported once", () => {
+  test("a call to action without a link is repaired with the page from the sitemap, and the byline is reported once", () => {
     const r = runGates({ ...input, body: draft });
-    expect(r.humanGates.filter((f) => f.rule === "cta-link")).toHaveLength(1);
+    const cta = r.fixBlockers.filter((f) => f.rule === "cta-link");
+    expect(cta).toHaveLength(1);
+    expect(cta[0]!.message).toContain("https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/");
     expect(r.humanGates.filter((f) => f.rule === "experience")).toHaveLength(1);
-    expect(r.fixBlockers.some((f) => f.rule === "cta-link")).toBe(false);
-    const linked = runGates({ ...input, facts: "https://www.eccouncil.org/train-certify/ceh/", body: `${draft}\nExplore the [C|EH program](https://www.eccouncil.org/train-certify/ceh/).\n` });
-    expect(linked.humanGates.some((f) => f.rule === "cta-link")).toBe(false);
+    const linked = runGates({ ...input, body: `${draft}\nExplore the [C|EH program](https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/).\n` });
+    expect(linked.findings.some((f) => f.rule === "cta-link" || f.rule === "own-link")).toBe(false);
+    // A program the sitemap lists no page for is left to a person; no address is guessed.
+    const none = runGates({ ...input, product: "ADG", body: draft });
+    expect(none.humanGates.filter((f) => f.rule === "cta-link")).toHaveLength(1);
+    expect(none.fixBlockers.some((f) => f.rule === "cta-link")).toBe(false);
   });
 });
 
