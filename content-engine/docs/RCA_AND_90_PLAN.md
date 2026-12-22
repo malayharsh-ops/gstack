@@ -1,191 +1,180 @@
-# Content Engine: root cause analysis and the plan to reach 90
+# Content Engine: capability assessment, root causes and the plan to reach 90
 
-Date: 22 Dec 2026. Scope: the Claude app in `app/` and its research worker. Companion to `BUILD_PLAN.md`.
+Date: 22 Dec 2026. Scope: the agents, frameworks and processes of the Claude app in `app/` and its research worker. This replaces the earlier version of this file, which scored past pieces. Nothing here grades a produced asset; measurements of past runs are used only as evidence about the machinery that made them.
 
 ## 1. Summary
 
-- The engine scores **83 of 100** on its own efficacy measure, and **78** with its self-marking line taken out.
-- An independent blind reading puts the five finished drafts at **71 of 100** on average. No asset reaches 90 today. The range is 65 to 75.
-- Seven root causes explain almost all of the gap. The largest is sourcing: the engine cites only what it holds, and it holds little on the subject of any one piece.
-- The remedy for sourcing is already built (research for each piece) but has never been measured or run on a real piece. That is the first thing to do.
-- Nine work items, in four phases, take the overall score to a projected 92 and each asset to a projected 90 or above. The projections are estimates until re-measured.
-- One line (share of spend that is first-time work) should not be forced to 90. Section 6 explains why and what it would cost.
+| Layer | Parts scored | Mean today | At 90 or above | Lowest |
+|---|---|---|---|---|
+| Agents | 14 | 66 | 0 | Evidence and research agent, 45 |
+| Frameworks | 10 | 74 | 1 | Scoring rubric and pass mark, 55 |
+| Processes | 9 | 68 | 1 | Calibration and editor feedback, 30 |
+| **All 33 parts** | | **69** | **2** | |
 
-## 2. How the scores are known
+- Six root causes explain the gaps. The two largest: the agents have little evidence to work from, and nothing ties the reviewers' judgement to a human editor.
+- Ten work items in four phases take every part to a projected 90 or above, with three stated exceptions (section 7).
+- Projections are estimates until re-measured.
 
-| Kind | Meaning |
+## 2. How each part is scored
+
+Each part gets a score out of 100 from four questions, 25 points each.
+
+| Question | What earns the points |
 |---|---|
-| Measured | Counted from logged runs or test suites. Source: `BUILD_PLAN.md` sections 18 to 20. |
-| Blind reading | A model editor scored each draft on the team's twelve checklist lines, twice, order swapped. One run per asset; two readings of one draft differed by up to 7.5 points. |
-| Assessed | My judgement from the evidence listed, where nothing was measured. Treat as plus or minus 10. |
+| Design | Does it do the right job, with a clear input and output? |
+| Enforcement | Is its output held to a standard by code, or only by instructions? |
+| Evidence | Has its effect been measured, and does the measurement look good? |
+| Proof in use | Has it run for real, in the live app, with real inputs? |
 
-No human editor has scored anything yet. Until the 12 editor verdicts exist, every quality figure here is a model's opinion.
+Evidence used: the measured runs and blind reading in `BUILD_PLAN.md` sections 18 to 20, the audit of the team's 35 review points (16 fully held by code, 12 mostly, 6 by instruction only, 1 not addressed), the test suites (252 app tests, 104 engine tests), and the three scheduled scans. The scores are my assessment from that evidence, not a measurement. Treat each as plus or minus 10. No human editor has rated any part yet.
 
-## 3. Scores as they stand
+## 3. Agents
 
-### 3.1 Each asset type
+| # | Agent | What it does | Score | Evidence | Main gap |
+|---|---|---|---|---|---|
+| A1 | Strategist | Turns the brief into a plan contract: reader question, headline, sections and what each must prove, FAQ, program placement | 82 | Plan validated and repaired in code; intent line 8.3 of 10, structure 7.4, keywords 7.4; 5% of spend | Plans sections without knowing whether evidence exists for them |
+| A2 | Evidence and research agent | Builds the list of claims, each tied to a source | 45 | Sourcing line 3.5 of 10; library offered 0, 0 and 1 item for three long pieces | Almost nothing to work from; the remedy is built but unproven |
+| A3 | Writer (Content Engine) | Drafts from the contract and the evidence list; never cites from memory or writes a placeholder | 72 | Clarity 7.7, voice 7.4, finished text 6.8; first drafts scored 58 to 74 before repair; drafting plus revision is 43% of spend | First drafts need repair; six known faults recur |
+| A4 | Automatic checks (the former brand, search and attribution reviewer seats) | Brand, competitor, search, contract, evidence, code and format checks in code, with one repair call | 82 | 64 tests on the gates; faults left for a person fell to near zero | Six fault types have no check yet |
+| A5 | Editorial Checklist reviewer | Scores the draft on the team's checklist | 60 | Gives 80 to 83 to drafts an independent reader put at 65 to 75 | Over-scores; same model family as the writer; not calibrated |
+| A6 | Red Team reviewer | Attacks the draft for errors and weak claims | 62 | 20% of spend; missed a heading that did not match its text and an FAQ that contradicted the body | Cannot verify a citation; findings not tracked against editor verdicts |
+| A7 | Plain-language Editor | Fits the text to the reader's level | 72 | Reader line 8.0; "jargon left unexplained" held by instruction only | Jargon is a warning, not a check |
+| A8 | Persona Engine | Supplies the reader profile for each piece | 65 | 11 personas live; "better personas" and "mixed persona in one piece" held by instruction only | Personas are static; no check that one piece holds one reader |
+| A9 | Visual Director | Plans and draws up to three infographics per piece | 65 | Limit enforced in code; drawn in the app | Never rated by a reader or editor; no accuracy check of figures in a picture against the evidence |
+| A10 | Distributor and Repurposer | Writes social packs, carousel copy and newsletter versions from a source piece | 75 | Counted limits enforced; 2 calls per pack | Nothing checks each line of a pack against its source |
+| A11 | Feedback Loop | Turns editor feedback into proposed rules; approved rules feed the next run | 55 | 6 approved rules live | 0 editor verdicts recorded, so the loop has not turned in the new app |
+| A12 | Knowledge Base agent | Finds library passages on the subject of a piece | 55 | Keyword search works; off-subject items now left out | The library it searches is a news archive, not a reference shelf |
+| A13 | Research scan worker | Reads the feeds twice a week and stores briefs | 68 | 3 scans, 88 briefs, no repeats; 6 of 9 feeds work | 3 feeds have failed three times running; collects what is recent, not what is needed |
+| A14 | Piece research worker | Finds primary sources for one title and keeps only passages found word for word on the page | 65 | Proven end to end in a test run with three publishers; 3 allowed sites refuse or need a script | Never run from the live app on a real piece; needs a Claude Code session to be awake |
 
-| Asset type | Engine's own final score | Blind reading (independent) | Gap to 90 | Weakest point found |
+Not scored: the Analytics agent. It has no measurement of any kind, so any number would be a guess.
+
+## 4. Frameworks
+
+| # | Framework | What it governs | Score | Evidence | Main gap |
+|---|---|---|---|---|---|
+| F1 | Reader profile | Word range, technical depth, code allowance and FAQ count, fixed before writing | 80 | Code caps enforced as blockers; reading grade measured | "Too technical" and "pitched above the persona" still partly judged |
+| F2 | Plan contract | The plan as data that code can hold a draft to | 85 | Validated and repaired before drafting; missing planned section is a blocker | No link between a planned section and the evidence for it |
+| F3 | Evidence framework | Only four places a source may come from; every claim tied to a source that states it | 70 | Figure with no source, link outside the evidence and wrong publisher are all blockers | Sound rules, empty shelf: enforcement works but there is little to enforce on |
+| F4 | Scoring rubric and pass mark | What "passed" means | 55 | Pass mark of 80 set by judgement; reviewers run 6 to 15 points above an independent reader | Not calibrated to any editor |
+| F5 | Competitor firewall | Never name, cite or link another training or certification provider | 90 | Filters sources in, scrubs drafts out, no override, tested | A fixed list that needs periodic review |
+| F6 | Brand and style framework | Style guide, tone of voice, banner rules applied to every piece | 80 | Brand checks in code; voice line 7.4 | Voice is judged, not counted; "lower the AI-content score" held by instruction only |
+| F7 | Search and AI-answer framework | Answer-first structure, FAQ form, schema, keyword fit | 68 | Structure checks in code; keyword and heading alignment mostly held | No tracking of whether AI assistants cite the output; suggestions still offer broad head terms |
+| F8 | Format rules | Counted limits and section orders per format | 78 | Counted in code; 15 newsletter sections fixed | Newsletter template statement incomplete; empty sections filled with a standing line |
+| F9 | Learning framework | Feedback to proposed rule to approved rule to prompt | 60 | Rule ids travel with each call | No verdict data; no measure of whether a rule improved anything |
+| F10 | Efficacy measure | The seven-line score out of 100 and the blind reading | 75 | Weights fixed before results; recomputed by script | One run per case; the reader is a model; one line is the engine marking itself |
+
+## 5. Processes
+
+| # | Process | Score | Evidence | Main gap |
 |---|---|---|---|---|
-| Blog (SEO, student reader) | 81 | 74.6 | 15.4 | No reference list at all; program facts with no source |
-| Resource-hub guide | 81 | 73.3 | 16.7 | Sourcing 3 of 10; program woven in less well than the old draft |
-| ADG framework explainer | 83 | 69.6 | 20.4 | Thin sourcing; items a person must confirm; newer framework document not supplied |
-| Cyber Brief newsletter | 80 | 65.0 | 25.0 | Sections with no input carry a standing line; advisories filed under breaches |
-| Post-launch social pack | 81 | 74.2 | 15.8 | Depends on the quality of the source blog; nothing checks the pack against it line by line |
-| **Mean** | 81 | **71.3** | 18.7 | |
+| P1 | Run loop: plan, evidence, draft, checks, review, revise | 85 | 40 tests on the runner; 5 of 5 measured runs finished | Not yet run on a real piece in the live app |
+| P2 | Run state: stop, resume, pause on a usage limit | 80 | Every stage saved; a cut-off run carries on when the app opens | Needs the app open; nothing runs in the background |
+| P3 | Revision loop: at most three passes, line edits when close | 68 | Half of spend is repairs, revisions and repeat reviews | Second reviewer reads every pass whether needed or not |
+| P4 | Hand-over of people's work: byline, sign-off, page link | 70 | Listed for a person; approval locked until supplied | 2 to 4 items on every long piece because the inputs are missing from the data |
+| P5 | Knowledge refresh: twice-weekly scan | 68 | Ran on schedule three times | 3 of 9 feeds failing; does not clear waiting research requests |
+| P6 | Research on request for one piece | 62 | Works end to end in test | Waits for a Claude Code session; unproven live |
+| P7 | Calibration and editor feedback | 30 | The script and the form exist | 0 of the 12 verdicts needed |
+| P8 | Build, test and release | 92 | 252 and 104 tests; clean rebuild from the package matches the live files byte for byte | None material |
+| P9 | Team use: sharing, phone, second person | 55 | Private and working for the owner | No teammate, no phone test, no real piece |
 
-The engine marks its own work 6 to 15 points higher than the blind reader does. That difference is itself a gap (root cause 3).
+## 6. Root causes
 
-### 3.2 Each quality line of the blind reading (0 to 10, new drafts)
-
-| Line | Score | As percent | At or above 90? |
+| # | Root cause | Why it exists | Parts it holds down |
 |---|---|---|---|
-| Search intent held | 8.3 | 83 | No |
-| Right reader | 8.0 | 80 | No |
-| Opening | 8.0 | 80 | No |
-| Clarity | 7.7 | 77 | No |
-| Useful | 7.5 | 75 | No |
-| Keywords | 7.4 | 74 | No |
-| Structure | 7.4 | 74 | No |
-| Voice | 7.4 | 74 | No |
-| Accuracy | 7.1 | 71 | No |
-| Complete, finished text | 6.8 | 68 | No |
-| Program woven in | 6.5 | 65 | No |
-| **Sourcing** | **3.5** | **35** | No |
+| RC1 | **The agents have little evidence to work from.** | The library is filled by a news scan, which collects what is recent, not what a title needs. The app page cannot browse. | A2, A3, A12, A13, F3, P5 |
+| RC2 | **The remedy for RC1 is built but unproven.** | Research for each piece was finished after the last measurement. No real piece has been run. | A14, P6, P1, P9 |
+| RC3 | **Nothing ties the reviewers to a human editor.** | The pass mark was set by judgement, the reviewers share a model family with the writer, and no verdicts exist. | A5, A6, A11, F4, F9, F10, P7 |
+| RC4 | **Several standards are instructions, not checks.** | Seven review points are held by instruction only or not at all, and six fault types found in the last reading have no check. | A3, A4, A7, A8, A9, A10, F1, F6, F8 |
+| RC5 | **Inputs the engine will not invent are missing from the data.** | No page addresses in product data, no named authors or reviewers, the newer framework document and the month's newsletter items never supplied. | A8, F8, P4 |
+| RC6 | **The process spends on rework and waits on an open window.** | Weak evidence in means repair later; two reviewers read every pass; a run lives in the app, research waits for a session. | A3, A6, P2, P3, P6 |
 
-### 3.3 Each line of the efficacy score
+## 7. The plan
 
-| Line | Score | As percent | Kind |
-|---|---|---|---|
-| A. Finishes the run | 15 of 15 | 100 | Measured |
-| B. Clears the pass mark on its own | 20 of 20 | 100 | Measured, but the engine marks itself |
-| C. Blind reading | 10.7 of 15 | 71 | Blind reading |
-| D. Team review points held | 16 of 20 | 80 | Hand audit of 35 points |
-| E. Facts and sources | 6.7 of 10 | 67 | Measured and judged |
-| F. Spend that is first-time work | 5 of 10 | 50 | Measured |
-| G. Faults left for a person | 9.2 of 10 | 92 | Measured |
-| **Total** | **83** | 83 | |
+### 7.1 Work items
 
-### 3.4 Each capability against the goals
+Effort is shown for a human team and for Claude Code working with you.
 
-| # | Capability | Score | Kind | Basis |
-|---|---|---|---|---|
-| 1 | Independent of the earlier stack | 100 | Measured | No page, connector or build step touches it; clean build from the package |
-| 2 | Same application in Claude | 90 | Assessed | All pages load without errors; 252 tests; no real piece run in the live app yet |
-| 3 | Knowledge, feedback and data migrated | 85 | Assessed | 366 documents live; 34 of 35 review points addressed in code; one framework document missing; past pieces not carried over by choice |
-| 4 | AI on the Claude login, no keys | 85 | Assessed | Built and seen working in the viewer check; the live permission prompt and a real reply not yet seen |
-| 5 | Private first, team later | 60 | Assessed | Private today; sharing rules understood; no second person has used it |
-| 6 | Current knowledge | 65 | Measured | 6 of 9 feeds work (67%); 88 briefs in 3 scans; subject coverage for a given piece was 0, 0 and 1 item |
-| 7 | Competitor firewall | 90 | Assessed | Filters in, scrubs out, no override, tests; one fixed list that needs upkeep |
-| 8 | Scale, cost, accuracy | 75 | Measured | Cost down 58%, time down 52%; half the spend is still rework; a run needs the app open |
-| 9 | AI search readiness | 55 | Assessed | Structure checks on each piece; no citation tracking; no measurement of AI answer inclusion |
-| 10 | Infographics, at most three | 85 | Assessed | Limit enforced; drawn in the app; no reader or editor rating of the pictures |
-| 11 | Usable on a phone | 70 | Assessed | Should open in the Claude mobile app; never tested on a device by me |
-| 12 | Ready to sell as a service | 35 | Assessed | No live piece, no editor calibration, no sign-off, single owner |
-| | **Mean** | **75** | | |
-
-## 4. Root causes
-
-Each gap above traces to one or more of these seven.
-
-| # | Root cause | Why it exists | Evidence | What it holds down |
-|---|---|---|---|---|
-| RC1 | **The engine has little to cite on the subject of a piece.** | The library is filled by a news scan, which collects what is recent, not what a given title needs. The app page cannot browse. | Library offered 0, 0 and 1 item for three long pieces. Sourcing 3.5 of 10. The blog has no reference list. | Sourcing, accuracy, usefulness, line E, line C, every long asset |
-| RC2 | **The fix for RC1 is built but unproven.** | Research for each piece was finished after the measurement. Nobody has run a real piece or re-measured. | `BUILD_PLAN.md` 19.7 items 1 and 2 are still open. | Everything RC1 holds down; capabilities 2, 4 and 6 |
-| RC3 | **The pass mark is not calibrated to an editor.** | The mark of 80 was set by judgement. The reviewers are the same model family as the writer. No editor verdicts exist to correct them. | Engine gives 80 to 83; blind reader gives 65 to 75. 0 of 12 verdicts recorded. | A piece "passes" at 71. Line B is overstated. Capability 12 |
-| RC4 | **Inputs only a person or the business can give are missing.** | Product data holds no page addresses. Authors and reviewers are not named. The newer framework document and the month's newsletter items were never supplied. | 2 to 4 open items on every long piece. Program line 6.5 of 10. Newsletter 65. | Program, completeness, newsletter, ADG explainer, line D |
-| RC5 | **Six known draft faults have no check.** | They surfaced in the final blind reading, after the last build. | Orphan citation suffix; heading that does not match its text; FAQ answer that contradicts the body; a point answered twice; advisories filed under breaches; standing filler lines. | Structure, completeness, accuracy, clarity |
-| RC6 | **First drafts need repair.** | Weak evidence in means weak draft out, so the repair and revision steps do work the draft should have done. Two reviewers read every pass. | 50% of spend is repairs, revisions and repeat reviews. Revision alone is 23% of cost. | Line F, cost per piece, capability 8 |
-| RC7 | **Nothing has been used for real.** | The owner's first click, a teammate's first use, a phone, and AI answer tracking are all still ahead. A run lives in the open app. Three feeds have failed three scans running. | Open items in `BUILD_PLAN.md` 20.5 and 20.8. | Capabilities 5, 6, 9, 11, 12 |
-
-## 5. The plan
-
-### 5.1 Work items
-
-Effort is shown as a human team and as Claude Code working with you.
-
-| # | Work item | Root cause | What done looks like | Human team | With Claude Code | Who |
+| # | Work item | Root cause | Done when | Human team | With Claude Code | Who |
 |---|---|---|---|---|---|---|
-| W1 | Run one real piece through the live app with "Find sources first", then re-measure the three cited formats and the blind reading | RC1, RC2 | New figures for lines C and E; sourcing line re-scored | 3 days | 3 hours, spends plan usage | You click; Claude Code measures |
-| W2 | Make research the default for long pieces, with a minimum of primary sources per planned section, and a block when a section has none | RC1 | No long piece drafts with an empty evidence list unless the person chooses to | 1 week | 1 hour | Claude Code |
-| W3 | Seed a standing reference shelf: for each of the 21 products and the main frameworks, verified passages from primary sources | RC1 | Every product and framework has at least 3 checked passages in the library | 1 week | 3 hours | Claude Code; you approve the source list |
-| W4 | Add page addresses to the product data; name authors and reviewers; supply the newer framework document | RC4 | Open items for a person fall from 2 to 4 per piece to 0 or 1 | 2 days | 30 minutes after the inputs arrive | You supply; Claude Code loads |
-| W5 | Newsletter intake form: one box per section for the month's own items; an empty section is left out, not filled; advisories and breaches told apart in code | RC4, RC5 | No standing lines; format template complete, including ad blocks and the banner section | 1 week | 1 hour | Claude Code |
-| W6 | Six new automatic checks: citation pairs, heading against text, FAQ against body, repeated answers, program placement, social pack against its source | RC5 | Each fault has a test and is repaired before a reviewer is paid | 1 week | 2 hours | Claude Code |
-| W7 | Record 12 or more editor verdicts in the app, then run the calibration and raise the pass mark to what an editor would publish | RC3 | Engine score and editor verdict agree within 5 points; pass mark set from data | 2 weeks elapsed | 30 minutes after the verdicts | Editors; Claude Code calibrates |
-| W8 | Cut rework: skip the second reviewer when the automatic checks and first reviewer are clean; reuse the cached evidence on revision | RC6 | First-time share of spend rises from 50% to about 70% | 1 week | 2 hours | Claude Code |
-| W9 | Use it for real: fix or drop the three failing feeds; share with one teammate; open it on a phone; start a monthly check of whether AI assistants cite the published pieces; let the scheduled scan also clear waiting research requests | RC7 | Each of the five has a recorded result | 2 weeks | 4 hours plus your decisions | You decide; Claude Code does |
+| W1 | Run one real piece through the live app with "Find sources first", then re-measure | RC2 | Evidence agent, piece research worker and run loop each have a live result | 3 days | 3 hours, spends plan usage | You click; Claude Code measures |
+| W2 | Evidence-aware planning: the Strategist sees what evidence exists, research is the default for long pieces, and a section with no source is flagged before drafting | RC1 | No long piece drafts on an empty evidence list unless the person chooses to | 1 week | 2 hours | Claude Code |
+| W3 | Reference shelf: verified passages from primary sources for each of the 21 products and the main frameworks; fix or drop the three failing feeds | RC1 | Every product and framework has at least 3 checked passages; 9 of 9 or 6 of 6 feeds working | 1 week | 3 hours | Claude Code; you approve the sources |
+| W4 | Twelve new automatic checks: the six known faults, plus jargon, one reader per piece, figures in pictures against evidence, social pack against its source, citation pairs, program placement | RC4 | Each has a test and repairs before a reviewer is paid | 2 weeks | 3 hours | Claude Code |
+| W5 | Reviewer calibration: record 12 or more editor verdicts, set the pass mark from them, and give the reviewers the editors' scored examples as anchors | RC3 | Reviewer and editor agree within 5 points | 2 weeks elapsed | 1 hour after the verdicts | Editors; Claude Code |
+| W6 | Independent second reader: the Red Team is given the opened source pages so it can verify citations, and its findings are logged against editor verdicts | RC3 | Red Team catches a planted wrong citation in tests | 1 week | 2 hours | Claude Code |
+| W7 | Close the learning loop: each approved rule records the fault rate before and after it; rules that do not help are retired | RC3 | Every live rule shows its effect | 1 week | 2 hours | Claude Code |
+| W8 | Supply the missing inputs: page addresses, authors and reviewers, newer framework document; newsletter intake with one box per section, empty sections left out; persona refresh from the persona builder | RC5 | Items left for a person fall to 0 or 1 per piece | 1 week | 1 hour after the inputs | You supply; Claude Code loads |
+| W9 | Cut rework and waiting: skip the second reviewer on a clean pass, reuse evidence on revision, let the scheduled scan clear waiting research requests | RC6 | First-time share of spend near 70%; no request waits past the next scan | 1 week | 2 hours | Claude Code; you approve the schedule change |
+| W10 | Real use: share with one teammate, open on a phone, start a monthly check of whether AI assistants cite published pieces, have editors rate the infographics | RC2, RC3 | Each has a recorded result | 2 weeks | 3 hours plus your decisions | You decide; Claude Code does |
 
-### 5.2 Order
+### 7.2 Order
 
-| Phase | Items | Why first | Gate to the next phase |
+| Phase | Items | Why here | Gate |
 |---|---|---|---|
-| 1. Prove the sourcing fix | W1 | It tells us how much of the gap the built remedy closes. Every later estimate depends on it. | Sourcing line re-measured |
-| 2. Close what the engine can close alone | W2, W3, W6, W5 | No waiting on anyone | All tests pass; blind reading re-run |
-| 3. Close what needs people | W4, W7 | Needs your inputs and the editors' time | 12 verdicts recorded; pass mark recalibrated |
-| 4. Efficiency and real use | W8, W9 | Cheaper once drafts are better; real use needs a product worth sharing | Final re-measure of the full score |
+| 1. Prove what is built | W1 | Every later estimate depends on how much the built research closes | Live result recorded |
+| 2. What the engine can fix alone | W2, W3, W4, W6 | No waiting on anyone | All tests pass; re-measure |
+| 3. What needs people | W5, W7, W8 | Needs editors and your inputs | 12 verdicts; pass mark recalibrated |
+| 4. Efficiency and real use | W9, W10 | Cheaper and safer once quality is up | Final re-measure of all 33 parts |
 
-### 5.3 Projected effect, by asset
+### 7.3 Projected score for each part
 
-These are estimates from which checklist lines each item moves. They are not measurements.
-
-| Asset type | Today | After phase 1 and 2 | After phase 3 | Main movers |
-|---|---|---|---|---|
-| Blog | 74.6 | 86 | 91 | W1, W2, W3 (sourcing), W4 (program link), W6 |
-| Resource-hub guide | 73.3 | 85 | 91 | W1, W2, W3, W6, W4 |
-| ADG framework explainer | 69.6 | 83 | 90 | W3, W4 (framework document), W1, W6 |
-| Cyber Brief newsletter | 65.0 | 82 | 90 | W5 above all, then W6, W4 |
-| Post-launch social pack | 74.2 | 86 | 90 | W6 (check against source), better source blogs |
-
-### 5.4 Projected effect, by efficacy line
-
-| Line | Today | Target | How |
+| Part | Today | Target | Items |
 |---|---|---|---|
-| A. Finishes the run | 15 | 15 | Hold |
-| B. Clears the pass mark | 20 | 20, against a stricter mark | W7 makes this line honest |
-| C. Blind reading | 10.7 | 13.5 | W1, W2, W3, W5, W6 |
-| D. Team review points held | 16 | 18.5 | W4, W5, W6 |
-| E. Facts and sources | 6.7 | 9.2 | W1, W2, W3 |
-| F. First-time share of spend | 5 | 7 | W8 |
-| G. Faults left for a person | 9.2 | 9.6 | W4 |
-| **Total** | **83** | **92.8** | |
+| A1 Strategist | 82 | 92 | W2 |
+| A2 Evidence and research agent | 45 | 90 | W1, W2, W3 |
+| A3 Writer | 72 | 90 | W2, W3, W4 |
+| A4 Automatic checks | 82 | 94 | W4 |
+| A5 Editorial Checklist reviewer | 60 | 90 | W5 |
+| A6 Red Team reviewer | 62 | 90 | W6, W5 |
+| A7 Plain-language Editor | 72 | 90 | W4 |
+| A8 Persona Engine | 65 | 90 | W8, W4 |
+| A9 Visual Director | 65 | 88 | W4, W10 |
+| A10 Distributor and Repurposer | 75 | 92 | W4 |
+| A11 Feedback Loop | 55 | 90 | W5, W7 |
+| A12 Knowledge Base agent | 55 | 90 | W3 |
+| A13 Research scan worker | 68 | 90 | W3, W9 |
+| A14 Piece research worker | 65 | 90 | W1, W9 |
+| F1 Reader profile | 80 | 92 | W4 |
+| F2 Plan contract | 85 | 94 | W2 |
+| F3 Evidence framework | 70 | 92 | W2, W3 |
+| F4 Scoring rubric and pass mark | 55 | 90 | W5 |
+| F5 Competitor firewall | 90 | 92 | Quarterly list review |
+| F6 Brand and style framework | 80 | 90 | W4, W5 |
+| F7 Search and AI-answer framework | 68 | 85 | W10, W4 |
+| F8 Format rules | 78 | 92 | W8, W4 |
+| F9 Learning framework | 60 | 90 | W7, W5 |
+| F10 Efficacy measure | 75 | 90 | W5, three runs per case |
+| P1 Run loop | 85 | 95 | W1 |
+| P2 Run state | 80 | 90 | W9 |
+| P3 Revision loop | 68 | 85 | W9 |
+| P4 Hand-over of people's work | 70 | 92 | W8 |
+| P5 Knowledge refresh | 68 | 90 | W3, W9 |
+| P6 Research on request | 62 | 90 | W1, W9 |
+| P7 Calibration and editor feedback | 30 | 90 | W5, W7 |
+| P8 Build, test and release | 92 | 94 | Hold |
+| P9 Team use | 55 | 90 | W10 |
+| **Mean of all 33** | **69** | **91** | |
 
-### 5.5 Projected effect, by capability
+### 7.4 Three parts I would not force to 90
 
-| Capability | Today | Target | Items |
-|---|---|---|---|
-| Same application in Claude | 90 | 95 | W1 |
-| Knowledge, feedback and data | 85 | 93 | W3, W4 |
-| AI on the Claude login | 85 | 95 | W1 |
-| Private first, team later | 60 | 90 | W9 |
-| Current knowledge | 65 | 90 | W2, W3, W9 |
-| Competitor firewall | 90 | 92 | Quarterly review of the list |
-| Scale, cost, accuracy | 75 | 90 | W8, W6, a background worker if unattended batches are wanted |
-| AI search readiness | 55 | 80, then 90 once three months of citation data exist | W9 |
-| Infographics | 85 | 90 | Add the pictures to the editor verdict form in W7 |
-| Usable on a phone | 70 | 90 | W9 |
-| Ready to sell as a service | 35 | 70 | W1, W7, W9; sign-off, multi-tenant setup and support are business decisions outside this plan |
+- **F7, search and AI-answer framework (target 85).** Whether an AI assistant cites a piece cannot be engineered or promised. The score reaches 90 only after about three months of tracking data.
+- **P3, revision loop (target 85).** Getting higher means dropping the second reviewer almost always, which trades away the fault-catching that protects the other scores.
+- **A9, Visual Director (target 88).** Picture quality is a matter of taste until editors have rated enough of them to set a standard.
 
-## 6. Where 90 should not be forced
-
-- **Line F, first-time share of spend.** Reaching 90% would mean almost no repair or second review. The two reviewers are what catch faults before an editor sees them. I recommend a target of 70%, and the overall score still clears 90 without it.
-- **AI search readiness.** Inclusion in AI answers cannot be promised or engineered directly. The score can reach 90 only as a measure of what we control and track, not of outcomes.
-- **Ready to sell.** The product can reach 90 on quality. Selling it needs company sign-off, separate data per customer and a support model. Those are decisions, not engineering gaps.
-
-## 7. Risks to this plan
+## 8. Risks
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| Research for each piece closes less of the sourcing gap than projected | Assets stall in the low 80s | Phase 1 measures this before anything else is built; W3 is the fallback |
-| The blind reader is the same model family as the writer and cannot verify a citation | Scores flatter or mislead | W7: editor verdicts replace it as the yardstick |
-| Editors do not record verdicts | The pass mark stays uncalibrated | Keep the form to one minute per piece; 12 is the minimum |
-| Some primary-source sites refuse automated readers | Research returns less | The person pastes the link and passage; no workaround is attempted |
-| One run per asset is a small sample | A few points of noise either way | Re-measure each asset three times at the final gate |
+| The built research closes less of the evidence gap than expected | A2, A3 and F3 stall in the low 80s | Phase 1 measures it first; W3 is the fallback |
+| Editors do not record verdicts | Six parts tied to RC3 cannot reach 90 | A one-minute form; 12 is the minimum |
+| Some primary-source sites refuse automated readers | Less evidence found | The person pastes the link and passage; no workaround is attempted |
+| These scores are an assessment, not a measurement | Any part could be 10 points off | Phase 4 re-scores all 33 parts with data from phases 1 to 3 |
 
-## 8. What I need from you
+## 9. What I need from you
 
-1. A go-ahead to spend plan usage on the phase 1 measurement.
-2. Page addresses for the 21 products, the names of authors and reviewers, and the newer framework document.
-3. Editors who will record 12 verdicts.
-4. A decision on the three failing feeds: new addresses, or remove them.
+1. A go-ahead to spend plan usage on phase 1.
+2. Page addresses for the 21 products, author and reviewer names, and the newer framework document.
+3. Editors who will record 12 verdicts and rate the infographics.
+4. A decision on the three failing feeds, and approval to let the scheduled scan clear waiting research requests.
 5. The name of the first teammate to share with.
