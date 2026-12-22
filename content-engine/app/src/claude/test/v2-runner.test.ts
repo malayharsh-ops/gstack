@@ -750,5 +750,6 @@ describe("one strong draft, one review", () => {
     expect((await item(id)).body).toContain(linked);
     const sent = ((globalThis as any).__sent as { step: string; text: string }[]);
     expect(sent.find((x) => x.step === "writer")!.text).toContain("CALL TO ACTION LINK");
+    expect(sent.find((x) => x.step === "strategist")!.text).toContain("BENCHMARK STANDARD");
   });
 });

@@ -176,6 +176,15 @@ function common(item: Item, persona: Persona, profile: Profile, level: ReadingLe
 // them, so it plans around what the source states and not around its title.
 const sourceList = (sources: Source[]) => sources.length ? `SOURCES THE LIBRARY HOLDS FOR THIS TOPIC (plan only facts these can support):\n${sources.map((s) => `- ${s.id} [${s.kind}] ${s.publisher} (${s.year || "n.d."}): ${s.title}${s.kind === "primary" ? `. It states: ${s.text.replace(/\s+/g, " ").slice(0, 420)}` : ""}`).join("\n")}${sources.some((s) => s.kind === "primary") ? "\nA [primary] entry was researched for this piece, and its passages are copied word for word from the page." : ""}\nUse a source only where it answers the reader's question. A section is never planned around a source: if a source does not serve this piece, leave it out. An [authority] entry may be named where the reader needs to know the body or framework exists; it is not material for a paragraph of its own.${sources.filter((s) => s.kind !== "authority").length < 2 ? "\nThe library holds little on this subject, so plan a piece that explains and advises without statistics, and list under evidence_needed the two or three primary sources that would lift it most." : ""}` : "SOURCES: the library holds none for this topic. Plan a piece that explains and advises without statistics, and list under evidence_needed the two or three primary sources that would lift it most.";
 
+/** What the site's most read articles have in common, held as a standard for every long piece that is planned. */
+export const BENCHMARK = `BENCHMARK STANDARD (what the most read articles on the site share; plan the piece to meet each one):
+1. The answer comes in the first two sentences, before any context.
+2. Headings are the reader's own questions or numbered steps.
+3. Where sources disagree (four phases or five or seven), the piece says so and reconciles it.
+4. At least one primary source per main section: the standard, the agency or the law itself.
+5. A table or numbered list within the first screen when the reader wants a list or a comparison.
+6. A date on anything that changes: versions, enforcement dates, revisions.`;
+
 export async function planPrompt(a: { item: Item; persona: Persona; profile: Profile; level: ReadingLevel; sources: Source[]; issues?: string[] }): Promise<Prompt> {
   const t = await team("strategist", a.item);
   const kw = planKeywords(a.item);
@@ -189,6 +198,7 @@ export async function planPrompt(a: { item: Item; persona: Persona; profile: Pro
       ...common(a.item, a.persona, a.profile, a.level),
       lib.length ? `KEYWORD LIBRARY FOR THIS PRODUCT (on this subject, by US searches): ${lib.join("; ")}` : "",
       a.item["source_material"] ? `SOURCE MATERIAL (excerpt):\n${String(a.item["source_material"]).slice(0, 12000)}` : "",
+      a.profile.lane === "long" ? BENCHMARK : "",
       sourceList(a.sources),
       a.issues?.length ? `YOUR PREVIOUS CONTRACT WAS REJECTED BY THE APP. Fix exactly these and return the full contract again:\n${a.issues.map((i) => `- ${i}`).join("\n")}` : "",
       contractInstruction(a.profile, { ...(short ? { productShort: short } : {}), primary: kw.primary, secondary: kw.secondary, questions: kw.questions }),
