@@ -17,6 +17,7 @@ import { canWaive, findingKey, type Finding } from "./gates";
 import { applyByline, canResume, gatesFor, isRunningHere, isStale, prefs, readRun, restoreFinding, savePrefs, signedOff, signOffCode, startRun, stopRun, STAGE_LABEL, waiveFinding, waivers, type Cursor, type RunState, type StartOpts } from "./runner";
 import { WORKER_PHRASE, describeResult, jobState, pieceChunks, pieceJobs, requestPieceResearch, unusedSources } from "./piece-research";
 import { askClaude, canAskClaude } from "./ask-claude";
+import { EditorVerdict } from "./EditorVerdict";
 
 /** The restructured run loop drives the article page. */
 export const ENGINE_V2 = true;
@@ -294,6 +295,7 @@ export function RunPanel({ itemId, item, persona, engine, onChange }: { itemId: 
       )}
 
       {tokens && tokens.calls > 0 && <p className="text-[11px] text-muted-foreground">This run: {tokens.calls} model calls{tokens.input ? `, about ${tokens.input.toLocaleString("en-US")} tokens in and ${tokens.output.toLocaleString("en-US")} out (estimated from text length, on your Claude plan)` : ""}.</p>}
+      {!engine.active && <EditorVerdict itemId={itemId} item={item} busy={engine.active} />}
     </section>
   );
 }
