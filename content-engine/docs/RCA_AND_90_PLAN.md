@@ -191,3 +191,30 @@ Effort is shown for a human team and for Claude Code working with you.
 | RC6 speed and cost | One strong draft and one review. Research once, reuse always. Line edits, not rewrites. Runs finish without the window | Approved; to build |
 
 Build order chosen: evidence and speed first, in parallel.
+
+## 11. Built on 22 Dec 2026
+
+State of each approved change. "Built" means in the app, covered by tests (271 pass) and live in the private app. None of it has yet been run on a real piece, so the scores in sections 3 to 5 are unchanged until that happens.
+
+| Change | State | Where |
+|---|---|---|
+| Call to action links to the program page from the sitemap | Built | `app/src/claude/product-pages.ts`, `v2/gates.ts` |
+| Citations and reference list must agree | Built | `v2/consistency.ts` |
+| FAQ may not repeat a section or state a figure the body does not | Built | `v2/consistency.ts` |
+| Abbreviations counted for a non-specialist reader | Built | `v2/consistency.ts` |
+| A section holding only a standing line is removed | Built | `v2/consistency.ts` |
+| A rewritten piece states only figures its source holds | Built | `v2/consistency.ts` |
+| A section must be about its heading | Not built: the check by shared words misjudged good sections, so it was withdrawn | |
+| Second reviewer reads only when the first finds a fault | Built, with a setting to always use both | `v2/runner.ts` |
+| Fixes as located edits before a rewrite | Built | `v2/runner.ts`, `v2/edits.ts` |
+| Planner holds the six-rule benchmark standard | Built | `v2/prompts.ts` |
+| Editor verdict in one tap, with reasons | Built | `v2/EditorVerdict.tsx`, `v2/feedback.ts` |
+| Tag a selected passage | Built | same |
+| Learn from edits a person saves | Built | same |
+| Reviewers compared with editors, pass mark suggestion after 12 verdicts | Built; needs the verdicts | `v2/feedback.ts` |
+| Weekly run clears waiting research requests | Built (scheduled task) | `skills/app-worker` |
+| Product page list read from the sitemap | Built; the website refuses the automated reader (HTTP 403), so it runs from a saved copy until the web team allows it | `scripts/site-pages.ts` |
+| Reference shelf of checked passages per program | Not built: each program costs plan usage and should start with the programs in use | |
+| Related own articles offered for internal links | Not built: needs the sitemap or content feed the website refuses | |
+| Weekly benchmark refresh and learning digest | Not built | |
+| Runs that finish with the window closed | Not possible in the app as hosted: a run lives in the open page | |
