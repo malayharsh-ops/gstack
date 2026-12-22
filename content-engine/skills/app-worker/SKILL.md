@@ -40,6 +40,8 @@ items read, briefs added, feeds that failed) and nothing more.
 
 ## Research scan
 
+Before the feeds, run `bun scripts/site-pages.ts` from `content-engine`. It reads the website's sitemap page and rewrites `config/product-pages.json`. If it prints `"updated": false`, the stored list stays: say so, with the reason, in the summary. Never commit during a scheduled run; report added and removed pages instead.
+
 A scan job is a `research_jobs` document with `kind: "scan"` or with no `kind`. A job with `kind: "piece"` is never a scan job: do not mark it running, done or failed from this section. When a scan is asked for, by the person or by a schedule, and no scan job is queued, create one first with `db_write` `set`: `{kind: "scan", status: "queued", created_at: <now, ISO>}`. Queued piece jobs do not count as one, and they stay queued for "Research for one piece".
 
 1. Mark the scan job `running` with `db_write` (`update`, with the version you just read).

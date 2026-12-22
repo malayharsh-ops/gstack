@@ -178,3 +178,16 @@ Effort is shown for a human team and for Claude Code working with you.
 3. Editors who will record 12 verdicts and rate the infographics.
 4. A decision on the three failing feeds, and approval to let the scheduled scan clear waiting research requests.
 5. The name of the first teammate to share with.
+
+## 10. Decisions recorded on 22 Dec 2026
+
+| Root cause | Decision | State |
+|---|---|---|
+| RC1 evidence | Benchmark on the site's own best pages (analytics), top ranking pages per keyword, standards bodies, vendor research and academic or labor data. Other training providers stay excluded | Analytics connected; first benchmark set made; product list read from the sitemap (`docs/PRODUCT_PAGES.md`) |
+| RC2 cadence | The twice-weekly run also clears waiting research for single pieces, refreshes the reference shelf and the benchmarks, and writes a weekly learning note | Scheduled run now clears waiting requests and reads the sitemap; shelf, benchmark refresh and note to build |
+| RC3 editor tie | One tap verdict, highlight and tag, learning from edits without a form, and a weekly rule approval screen. Editor names are placeholders | To build |
+| RC4 checks in code | Count it, do not ask it. Check every claim to its source. One reader, one plan. Fail early, repair once | Approved; to build |
+| RC5 inputs | Product pages from the sitemap. Editor and reviewer names as placeholders | Done from a saved copy; the live sitemap answers HTTP 403 to automated readers |
+| RC6 speed and cost | One strong draft and one review. Research once, reuse always. Line edits, not rewrites. Runs finish without the window | Approved; to build |
+
+Build order chosen: evidence and speed first, in parallel.
