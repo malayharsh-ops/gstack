@@ -1,6 +1,6 @@
 // The run loop, end to end, with a scripted stand-in for Claude: the order of steps, what is skipped,
 // what a person is asked for, and what happens when a run is cut off, limited or opened twice.
-import { beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test, afterEach } from "vitest";
 import { installFakeRuntime } from "./fake-runtime";
 
 type Reply = string | (() => string);
@@ -43,7 +43,7 @@ ${para("New analysts now review what a tool suggests.")} The Certified Ethical H
 2. Read logs from your own machine.
 3. Practice explaining one finding in plain words.
 
-Explore the Certified Ethical Hacker program when you are ready for a structured path.
+Explore the [Certified Ethical Hacker program](https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/) when you are ready for a structured path.
 
 ## Frequently Asked Questions
 
@@ -119,6 +119,8 @@ async function newItem(over: Record<string, unknown> = {}) {
 const item = async (id: string) => (await db.from("content_items").select("*").eq("id", id).single()).data;
 const passes = async (id: string) => (await db.from("content_passes").select("*").eq("item_id", id).order("pass_no")).data as any[];
 
+afterEach(() => { runner.prefs.secondReader = "when-needed"; });
+
 beforeAll(async () => {
   db = await import("../supabase-shim");
   runner = await import("../v2/runner");
@@ -137,6 +139,7 @@ beforeAll(async () => {
 describe("a planned piece, start to finish", () => {
   test("plans, grounds, drafts, checks, reviews once and builds the distribution pack", async () => {
     reset();
+    runner.prefs.secondReader = "always";
     const id = await newItem();
     const r = await runner.startRun(id);
     expect(r.state?.error ?? null).toBeNull();
@@ -174,6 +177,7 @@ describe("a planned piece, start to finish", () => {
 
   test("a later review pass pays the two reviewers only, and the run meter counts real model calls", async () => {
     reset();
+    runner.prefs.secondReader = "always";
     const id = await newItem();
     const first = await runner.startRun(id);
     expect(first.state?.outcome).toBe("pass");
@@ -404,6 +408,7 @@ describe("runs that are cut off", () => {
 
   test("a brief rate limit is waited out once; a second one pauses", async () => {
     reset();
+    runner.prefs.secondReader = "always";
     script.fail["redteam"] = { code: "rate_limited", times: 1 };
     const id = await newItem();
     expect((await runner.startRun(id)).state?.status).toBe("done");
@@ -700,8 +705,50 @@ describe("research for one piece", () => {
     runner.prefs.pauseOutline = true; runner.prefs.research = "skip";
     await runner.savePrefs();
     runner.prefs.pauseOutline = false; runner.prefs.research = "ask";
-    expect(await runner.loadPrefs()).toEqual({ pauseOutline: true, research: "skip" });
+    expect(await runner.loadPrefs()).toEqual({ pauseOutline: true, research: "skip", secondReader: "when-needed" });
     runner.prefs.pauseOutline = false;
     await runner.savePrefs();
+  });
+});
+
+describe("one strong draft, one review", () => {
+  test("a clean first reading is not read a second time", async () => {
+    reset();
+    const id = await newItem();
+    const r = await runner.startRun(id);
+    expect(r.state?.outcome).toBe("pass");
+    expect(calls).not.toContain("redteam");
+    expect(r.state?.steps["redteam"]).toBe("skipped");
+    expect((await item(id)).outputs["redteam"]).toContain("Not needed on this pass");
+    expect((await passes(id))[0].scorecards["redteam"]).toBeUndefined();
+  });
+  test("a blocker from the first reviewer brings in the second", async () => {
+    reset();
+    let n = 0;
+    script.reply["checklist"] = () => (n++ === 0 ? card(CHECK, 9, ["The opening claims every analyst role is safe, which the piece does not support."]) : card(CHECK, 9));
+    script.reply["polish"] = '```json\n{"edits":[{"find":"Judgment stays with people.","replace":"Judgment stays with you."}]}\n```';
+    const id = await newItem();
+    const r = await runner.startRun(id);
+    expect(calls.filter((c) => c === "redteam")).toHaveLength(1);
+    expect(calls.indexOf("redteam")).toBeGreaterThan(calls.indexOf("checklist"));
+    // The fix after review is a located edit, not a rewrite.
+    expect(calls).toContain("polish");
+    expect(calls).not.toContain("revise");
+    expect(r.state?.outcome).toBe("pass");
+  });
+  test("a fault that sits in a sentence is edited in place before review, with the program page allowed as a link", async () => {
+    reset();
+    const linked = "Explore the [Certified Ethical Hacker program](https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/) when you are ready for a structured path.";
+    const bare = "Explore the Certified Ethical Hacker program when you are ready for a structured path.";
+    script.reply["writer"] = () => body().replace(linked, bare);
+    script.reply["polish"] = "```json\n" + JSON.stringify({ edits: [{ find: bare, replace: linked }] }) + "\n```";
+    const id = await newItem();
+    const r = await runner.startRun(id);
+    expect(r.state?.outcome).toBe("pass");
+    expect(calls.filter((c) => c === "polish")).toHaveLength(1);
+    expect(calls).not.toContain("revise");
+    expect((await item(id)).body).toContain(linked);
+    const sent = ((globalThis as any).__sent as { step: string; text: string }[]);
+    expect(sent.find((x) => x.step === "writer")!.text).toContain("CALL TO ACTION LINK");
   });
 });

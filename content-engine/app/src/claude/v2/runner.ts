@@ -17,7 +17,8 @@ import { standingSources, type Authority } from "../authority";
 import { deriveProfile, type Profile } from "./profile";
 import { contractBrief, parseContract, repairContract, validateContract, briefOf, type Contract, type Issue } from "./contract";
 import { buildPack, evidenceReport, onSubject, parseLedger, publisherOf, subjectOf, suppliedSources, yearIn, type Evidence, type Source } from "./evidence";
-import { canWaive, deterministicCards, findingKey, fixList, listingReport, measured, productNames, runGates, type Finding, type GateInput, type GateReport } from "./gates";
+import { isProductPage } from "../product-pages";
+import { canWaive, ctaPage, deterministicCards, findingKey, fixList, listingReport, measured, productNames, runGates, type Finding, type GateInput, type GateReport } from "./gates";
 import { holdToContract, rubricFor } from "./rubric";
 import { applyEdits, parseEdits } from "./edits";
 import { checkFormat } from "./format";
@@ -42,15 +43,17 @@ export const STAGE_LABEL: Record<Cursor, string> = { plan: "Planning", research:
 /** Timings are data so tests can shorten them. */
 export const timing = { heartbeatMs: 20_000, staleMs: 80_000, rateWaitMs: 60_000, resumeWindowMs: 24 * 3600_000 };
 /** "ask": a long piece with a thin library stops and asks whether to find sources first. "skip": it is written without them. */
-export const prefs: { pauseOutline: boolean; research: "ask" | "skip" } = { pauseOutline: false, research: "ask" };
+/** secondReader "when-needed": the Red Team reads a long piece only when the first reviewer found a blocker or
+ *  scored it under the pass mark. "always": both reviewers read every pass. */
+export const prefs: { pauseOutline: boolean; research: "ask" | "skip"; secondReader: "when-needed" | "always" } = { pauseOutline: false, research: "ask", secondReader: "when-needed" };
 const PREFS_ID = "run";
 /** The two run preferences are kept in the app database, so they survive a reload. */
 export async function loadPrefs() {
   const { data } = await from("app_prefs").select("*").eq("id", PREFS_ID).maybeSingle();
-  if (data) { prefs.pauseOutline = !!data.pause_outline; prefs.research = data.research === "skip" ? "skip" : "ask"; }
+  if (data) { prefs.pauseOutline = !!data.pause_outline; prefs.research = data.research === "skip" ? "skip" : "ask"; prefs.secondReader = data.second_reader === "always" ? "always" : "when-needed"; }
   return prefs;
 }
-export async function savePrefs() { await from("app_prefs").upsert({ id: PREFS_ID, pause_outline: prefs.pauseOutline, research: prefs.research }); }
+export async function savePrefs() { await from("app_prefs").upsert({ id: PREFS_ID, pause_outline: prefs.pauseOutline, research: prefs.research, second_reader: prefs.secondReader }); }
 
 const OWNER = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const controllers = new Map<string, AbortController>();
@@ -99,7 +102,7 @@ export function gateInput(item: Item, level: unknown): GateInput {
   // Only keywords that match the title are checked for. With none assigned, the outline's own choice stands in.
   const keywords = [kw.primary || contract?.primary_keyword || "", ...kw.secondary, ...kw.questions].filter(Boolean);
   const profile = deriveProfile({ type: item["content_type"], subtype: item["subtype"], level: lv, brief: item["brief"] ?? "", title: item["title"] ?? "", primaryKeyword: kw.primary, product: item["product"] ?? "" });
-  return { body: item["body"] ?? "", contentType: item["content_type"], subtype: item["subtype"] ?? "", keywords, title: item["title"] ?? "", product: item["product"] ?? "", extraProducts: item["extra_products"] ?? [], readingLevel: lv, profile, contract, evidence: parse<Evidence>(outputs["v2:evidence"], EMPTY), facts: factsOf(item), signedOff: signedOff(outputs), waived: waivers(outputs).map((w) => w.key) };
+  return { body: item["body"] ?? "", contentType: item["content_type"], subtype: item["subtype"] ?? "", keywords, title: item["title"] ?? "", product: item["product"] ?? "", extraProducts: item["extra_products"] ?? [], readingLevel: lv, profile, contract, evidence: parse<Evidence>(outputs["v2:evidence"], EMPTY), facts: factsOf(item), source: String(item["source_material"] ?? ""), signedOff: signedOff(outputs), waived: waivers(outputs).map((w) => w.key) };
 }
 export const gatesFor = (item: Item, level: unknown): GateReport => runGates(gateInput(item, level));
 const gates = (c: Ctx) => gatesFor(c.item, c.level);
@@ -300,7 +303,7 @@ async function draft(run: Live) {
   if (!run.state.done.includes("writer")) {
     mark(run, "writer", "running");
     await run.save();
-    const body = clean(await ask(run, "writer", await draftPrompt({ item: c.item, persona: c.persona, profile: c.profile, level: c.level, contract: c.contract, evidence: c.evidence, angle: (c.outputs["strategist"] ?? "").split("## Content contract")[0] ?? "" }), "complex", "medium", c.passNo));
+    const body = clean(await ask(run, "writer", await draftPrompt({ item: c.item, persona: c.persona, profile: c.profile, level: c.level, contract: c.contract, evidence: c.evidence, angle: `${(c.outputs["strategist"] ?? "").split("## Content contract")[0] ?? ""}${ctaPage(c.item.product ?? "") && c.profile.product ? `\n\nCALL TO ACTION LINK: link the program name in the closing call to action to ${ctaPage(c.item.product ?? "")} (a markdown link, used once). Use no other eccouncil.org address.` : ""}` }), "complex", "medium", c.passNo));
     if (wordCount(body) < 30) throw new Error("The draft came back empty. Resume to retry it.");
     await setBody(c, body);
     await merge(c.item.id, { writer: `Draft written: ${wordCount(body).toLocaleString("en-US")} words.` });
@@ -316,6 +319,18 @@ async function draft(run: Live) {
 async function saveChecks(c: Ctx, report: GateReport) {
   const cards = deterministicCards(report, listingReport(gateInput(c.item, c.level)));
   await merge(c.item.id, { guardian: cards["guardian"]!.report, seo: cards["seo"]!.report, plagiarism: cards["plagiarism"]!.report, "provider:guardian": "automatic", "provider:seo": "automatic", "provider:plagiarism": "automatic" });
+}
+
+// Faults a located edit cannot fix: they need a section added, removed, reordered or rewritten whole.
+const STRUCTURAL = new Set(["section-missing", "section-order", "length", "shape", "topic-drift", "faq", "faq-repeat", "filler", "references", "format", "answer-first", "tldr"]);
+const editable = (fs: Finding[]) => fs.length > 0 && !fs.some((f) => f.gate === "contract" || STRUCTURAL.has(f.rule));
+const mayLink = (c: Ctx) => (url: string) => isProductPage(url) || c.evidence.sources.some((s) => s.url.replace(/\/$/, "") === url.replace(/\/$/, ""));
+/** Fixes as located edits. Returns the edited text, or "" when no edit could be placed. */
+async function editInPlace(run: Live, c: Ctx, fixes: string[]): Promise<string> {
+  const result = applyEdits(String(c.item.body), parseEdits(await ask(run, "polish", polishPrompt({ item: c.item, persona: c.persona, profile: c.profile, level: c.level, fixes, limits: checkFormat(String(c.item.body ?? ""), c.item.content_type, c.item.subtype ?? "").counts }), "complex", "low", c.passNo)), mayLink(c));
+  if (!result.applied) return "";
+  run.state.note = `Edited ${result.applied} passage${result.applied > 1 ? "s" : ""} in place${result.missed.length ? `; ${result.missed.length} could not be located` : ""}.`;
+  return result.body;
 }
 
 async function precheck(run: Live) {
@@ -337,8 +352,13 @@ async function precheck(run: Live) {
     run.state.note = `Automatic checks found ${repairable.length} thing${repairable.length > 1 ? "s" : ""} to fix. Repairing before review.`;
     mark(run, "writer", "running");
     await run.save();
-    const body = clean(await ask(run, "fix", await revisePrompt({ item: c.item, persona: c.persona, profile: c.profile, level: c.level, contract: c.contract, evidence: c.evidence, fixes: fixList(report, 6), userNotes: [], disagreed: [] }), "complex", "low", c.passNo));
-    if (wordCount(body) >= 30) await setBody(c, body);
+    // Faults that sit in a sentence are edited where they are; only a fault in the piece's structure costs a rewrite.
+    const edited = editable(repairable) ? await editInPlace(run, c, fixList(report, 6)) : "";
+    if (edited) await setBody(c, edited);
+    else {
+      const body = clean(await ask(run, "fix", await revisePrompt({ item: c.item, persona: c.persona, profile: c.profile, level: c.level, contract: c.contract, evidence: c.evidence, fixes: fixList(report, 6), userNotes: [], disagreed: [] }), "complex", "low", c.passNo));
+      if (wordCount(body) >= 30) await setBody(c, body);
+    }
     mark(run, "writer", "done");
     return;
   }
@@ -362,15 +382,17 @@ async function review(run: Live) {
   const { data: settings } = await from("rubric_settings").select("*").eq("asset_class", c.ac).maybeSingle();
   const rubric = rubricFor(c.ac, settings, c.profile);
   const report = gates(c);
-  const seats = (c.profile.lane === "long" ? ["checklist", "redteam"] : ["checklist"]) as ("checklist" | "redteam")[];
-  if (c.profile.lane !== "long") mark(run, "redteam", "skipped");
+  const long = c.profile.lane === "long";
+  const escalate = long && prefs.secondReader === "when-needed";
+  let seats = (long && !escalate ? ["checklist", "redteam"] : ["checklist"]) as ("checklist" | "redteam")[];
+  if (!long) mark(run, "redteam", "skipped");
   const { data: prev } = c.item.pass_no > 0 ? await from("content_passes").select("scorecards").eq("item_id", c.item.id).eq("pass_no", c.item.pass_no).maybeSingle() : { data: null };
   const automatic = fixList(report, 8);
   const counted = measured(gateInput(c.item, c.level), report);
   const wanted: Record<string, string[]> = {};
-  await Promise.all(seats.filter((s) => !run.state.done.includes(s)).map(async (seat) => {
+  const read = (which: ("checklist" | "redteam")[]) => Promise.all(which.filter((s) => !run.state.done.includes(s)).map(async (seat) => {
     mark(run, seat, "running");
-    const prompt = await reviewPrompt(seat, { item: c.item, persona: c.persona, profile: c.profile, level: c.level, contract: c.contract, evidence: c.evidence, rubric, automatic, measured: counted, previous: (prev?.scorecards as Record<string, Scorecard | null> | undefined)?.[seat] ?? null, single: seats.length === 1 });
+    const prompt = await reviewPrompt(seat, { item: c.item, persona: c.persona, profile: c.profile, level: c.level, contract: c.contract, evidence: c.evidence, rubric, automatic, measured: counted, previous: (prev?.scorecards as Record<string, Scorecard | null> | undefined)?.[seat] ?? null, single: !long || escalate });
     let reply = await ask(run, seat, prompt, seat === "redteam" ? "complex" : "default", "medium", c.passNo);
     let parsed = parseScorecard(reply);
     // A reply without the scorecard is asked for once more; after that the pass is scored without this seat.
@@ -382,6 +404,15 @@ async function review(run: Live) {
     mark(run, seat, parsed.card ? "done" : "error");
     run.state.done = [...run.state.done, seat];
   }));
+  await read(seats);
+  if (escalate) {
+    // The second reader is paid for only when the first found something: a blocker, a mark under the pass
+    // mark, or no scorecard at all. A clean first reading goes straight on.
+    const first = (((await load(run.state.item_id)).item.scorecards ?? {}) as Record<string, Scorecard | null>)["checklist"] ?? null;
+    const need = !first || first.blockers.some((b) => !HUMAN.test(b)) || aggregate({ checklist: first }, rubric).total < rubric.threshold || report.fixBlockers.length > 0;
+    if (need) { seats = ["checklist", "redteam"]; await read(["redteam"]); }
+    else { mark(run, "redteam", "skipped"); await merge(c.item.id, { redteam: "_Not needed on this pass: the first reviewer found nothing blocking and scored the draft at or above the pass mark. Set the second reader to always in the run settings to have every pass read twice._" }); }
+  }
   await run.save();
   // What only a person can add is kept beside the piece. It never enters the score or the fix list.
   const asks = [...new Set(Object.values(wanted).flat())].slice(0, 8);
@@ -445,11 +476,11 @@ async function revise(run: Live) {
   await run.save();
   const fixes = [...fixList(report, 8), ...fromReviewers];
   let edited = "";
-  if (run.state.polish && run.state.mode !== "revise" && !notes.length && fixes.length) {
-    const result = applyEdits(String(c.item.body), parseEdits(await ask(run, "polish", polishPrompt({ item: c.item, persona: c.persona, profile: c.profile, level: c.level, fixes, limits: checkFormat(String(c.item.body ?? ""), c.item.content_type, c.item.subtype ?? "").counts }), "complex", "low", c.passNo)));
-    // Edits that could not be located are not guessed at: with none applied, the piece gets a normal revision.
-    if (result.applied) { edited = result.body; run.state.note = `Edited ${result.applied} passage${result.applied > 1 ? "s" : ""} in place${result.missed.length ? `; ${result.missed.length} could not be located` : ""}.`; }
-  }
+  // After the first draft a fix is a located edit, so text nobody asked to change cannot change. A rewrite is
+  // kept for a fault in the piece's structure and for a person's own notes, which can ask for anything.
+  // Edits that could not be located are not guessed at: with none applied, the piece gets a normal revision.
+  const structural = report.fixBlockers.some((f) => f.gate === "contract" || STRUCTURAL.has(f.rule));
+  if (run.state.mode !== "revise" && !notes.length && fixes.length && (run.state.polish || !structural)) edited = await editInPlace(run, c, fixes);
   run.state.polish = false;
   if (edited) await setBody(c, edited);
   else {
