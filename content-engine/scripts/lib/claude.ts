@@ -9,10 +9,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { z } from "zod";
+import { z } from "zod";
 import { ROOT } from "./config";
 import { loadCompetitors } from "../competitors";
-import { runCli, useCli } from "./claude-cli";
+import { runCli, useCli as cliWanted } from "./claude-cli";
+import { callOpenRouter, parseStructured, useOpenRouter } from "./openrouter";
+
+// One backend per process: OpenRouter when asked for, else the Claude Code login, else the Claude API.
+const useCli = () => !useOpenRouter() && cliWanted();
 
 const competitorDomains = () => [...new Set(loadCompetitors().domains.map((d) => d.d))];
 
@@ -122,6 +126,7 @@ function guard(agent: string, msg: Anthropic.Beta.BetaMessage) {
 
 /** Free-text call. Streams when max_tokens is large; loops on pause_turn for web search. */
 export async function callText(o: CallOpts<undefined>): Promise<string> {
+  if (useOpenRouter()) return (await callOpenRouter(orCall(o))).text;
   if (useCli()) return viaCli(o).result ?? "";
   const { m, system, content, tools } = buildRequest(o);
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
@@ -141,6 +146,15 @@ export async function callText(o: CallOpts<undefined>): Promise<string> {
 
 /** Structured call validated against a zod schema. */
 export async function callJson<T extends z.ZodType>(o: CallOpts<T> & { schema: T }): Promise<z.infer<T>> {
+  if (useOpenRouter()) {
+    // Not every model honours a response schema, so the answer is checked here and asked for once more if it does not fit.
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const out = await callOpenRouter({ ...orCall(o), schema: o.schema, stageLabel: `${o.stageLabel ?? o.agent}${attempt > 1 ? " (retry)" : ""}` });
+      const parsed = parseStructured(out.text, o.schema);
+      if (parsed !== null) return parsed;
+    }
+    throw new Error(`${o.agent}: structured output did not parse`);
+  }
   if (useCli()) {
     const out = viaCli(o);
     const r = o.schema.safeParse(out.structured_output ?? (() => { try { return JSON.parse(out.result ?? ""); } catch { return null; } })());
@@ -156,6 +170,16 @@ export async function callJson<T extends z.ZodType>(o: CallOpts<T> & { schema: T
   guard(o.agent, msg);
   if (msg.parsed_output == null) throw new Error(`${o.agent}: structured output did not parse`);
   return msg.parsed_output as z.infer<T>;
+}
+
+/** Same request for OpenRouter: the shared context as the system message, documents and task as the user message. */
+function orCall(o: CallOpts<z.ZodType | undefined>) {
+  const schemaNote = o.schema ? `\n\nReturn only one JSON object that fits this schema, with no prose around it:\n${JSON.stringify(z.toJSONSchema(o.schema))}` : "";
+  return {
+    agent: o.agent, system: o.shared, prompt: [...(o.docs ?? []), `${agentPrompt(o.agent)}\n\n## Task\n${o.task}${schemaNote}`].join("\n\n"),
+    ...(o.webSearch ? { web: { max_results: Math.min(10, o.webSearch.max_uses), ...(o.webSearch.allowed_domains ? {} : { exclude_domains: competitorDomains() }) } } : {}),
+    usageLog: o.usageLog, stageLabel: o.stageLabel,
+  };
 }
 
 /** Same request, run by `claude -p` on the person's Claude login (see claude-cli.ts). */
@@ -179,8 +203,8 @@ export async function jsonFromText<T extends z.ZodType>(text: string, schema: T,
 
 /** Runs several structured reviewer calls through the Message Batches API at 50% cost. */
 export async function batchJson<T extends z.ZodType>(calls: (CallOpts<T> & { schema: T; id: string })[]): Promise<Record<string, z.infer<T> | Error>> {
-  if (useCli()) {
-    // No batch discount on a Claude plan; run the reviewers one after another instead.
+  if (useCli() || useOpenRouter()) {
+    // No batch discount on a Claude plan or through OpenRouter; run the reviewers one after another instead.
     const out: Record<string, z.infer<T> | Error> = {};
     for (const c of calls) { try { out[c.id] = await callJson(c); } catch (e) { out[c.id] = e as Error; } }
     return out;
