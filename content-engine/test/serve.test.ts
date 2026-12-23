@@ -84,6 +84,7 @@ describe("a piece, stage by stage", () => {
       s = await a.json();
     }
     expect(s.finished).toBe(true);
+    expect(["publish_ready", "needs_human", "needs_revision"]).toContain(s.status);
     // One stage for each call, in the engine's order.
     expect(order.slice(0, 5)).toEqual(["knowledge", "keywords", "brief", "research", "draft-p1"]);
     expect(order).toContain("review-p1");

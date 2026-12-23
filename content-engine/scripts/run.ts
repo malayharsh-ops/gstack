@@ -68,6 +68,8 @@ interface Manifest {
   error?: string;
   /** The stage that finished most recently, and whether every stage has run. Read by the service in scripts/serve.ts. */
   last_stage?: string; finished?: boolean;
+  /** The verdict the package stage reached, kept so a run resumed after it does not read as still running. */
+  outcome?: Manifest["status"];
 }
 const save = (m: Manifest) => writeFileSync(join(m.dir, "manifest.json"), JSON.stringify(m, null, 2));
 const rd = (m: Manifest, f: string) => readFileSync(join(m.dir, f), "utf8");
@@ -330,6 +332,7 @@ async function pipeline(m: Manifest) {
     const lastDecision = JSON.parse(rd(m, `07-decision-p${lastPass}.json`));
     const humanOnly = finalLint.blockers.every((b) => b.id === "placeholders");
     m.status = finalLint.blockers.length === 0 && lastDecision.pass ? "publish_ready" : (lastDecision.total >= r.threshold || lastDecision.action === "needs_human") && humanOnly ? "needs_human" : "needs_revision";
+    m.outcome = m.status;
     save(m);
     return `final lint ${finalLint.metrics.passed}/${finalLint.metrics.total} checks, ${finalLint.blockers.length} blockers`;
   });
@@ -355,6 +358,7 @@ async function pipeline(m: Manifest) {
 
   const usage = existsSync(usageLog) ? readFileSync(usageLog, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
   const cost = usage.reduce((a, u) => a + u.est_usd, 0);
+  if (m.outcome) m.status = m.outcome;
   m.finished = true; save(m);
   log(`status: ${m.status}. Estimated Claude cost $${cost.toFixed(2)} across ${usage.length} calls. Output: ${join(m.dir, "final")}`);
 }
