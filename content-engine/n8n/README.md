@@ -49,7 +49,7 @@ Open `config/models.openrouter.json`. Four tiers name a model once; each role po
 
 To change a model: edit the file, restart the engine container, call `GET /models/check`. The map also sets `provider.data_collection` to `deny`, which asks OpenRouter to route only to providers that do not keep or train on your prompts.
 
-**The model ids in the shipped map were not checked against OpenRouter's live list.** The build environment could not reach OpenRouter. Run the check before the first real piece and correct any id it names.
+The model ids in the shipped map were checked against OpenRouter's live list on 23 Dec 2026 and all exist. Models are retired over time, so run the check again after any change; the weekly upkeep does it for you.
 
 ## Set it up
 
@@ -114,11 +114,11 @@ Proven on 23 Dec 2026 with n8n 1.123.111 installed locally, the engine service, 
 - A model service that is down stops the run with a clear notice.
 - Status, article and verdict work through the editor desk.
 - The weekly upkeep runs and names models missing from the list.
+- Every model id in the shipped role map exists on OpenRouter's live list (read through the engine service's own check).
 
 Not proven:
 
-- **No call has reached the real OpenRouter.** No key was available and the build environment may not reach it. The request shape follows OpenRouter's published chat completions format; treat the first real piece as the test.
-- The model ids in the role map (see above).
+- **No model call has reached the real OpenRouter.** No key was available. Only its public model list was read. The request shape follows OpenRouter's published chat completions format; treat the first real piece as the test.
 - The Docker files were written but not built here.
 - Web research through OpenRouter uses its web plugin, which cannot block domains the way the direct backend does. The firewall still scrubs competitor mentions from research before any later stage reads it, and the role is told which domains are off limits.
 - Whitepaper PDF output needs a browser in the engine image; the image does not include one.

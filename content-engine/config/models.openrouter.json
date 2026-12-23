@@ -1,5 +1,5 @@
 {
-  "_note": "Which model each role uses when the engine runs on OpenRouter (CE_BACKEND=openrouter). Model ids are OpenRouter slugs and have NOT been checked against the live list from the build environment: call GET /models/check on the engine service (the weekly upkeep workflow does it too) before first use and after any change. A tier names a model once so several roles can share it; a role may also name its own `model`. `fallbacks` are tried in order when the first model is unavailable. Nothing here is a secret.",
+  "_note": "Which model each role uses when the engine runs on OpenRouter (CE_BACKEND=openrouter). Model ids are OpenRouter slugs, checked against the live list on 2026-12-23. Check again after any change: GET /models/check on the engine service (the weekly upkeep workflow does it too). A tier names a model once so several roles can share it; a role may also name its own `model`. `fallbacks` are tried in order when the first model is unavailable. Nothing here is a secret.",
   "base_url": "https://openrouter.ai/api/v1",
   "app": {
     "title": "Content Engine",
@@ -11,26 +11,30 @@
   },
   "tiers": {
     "reasoning": {
-      "model": "anthropic/claude-opus-5.5",
+      "model": "anthropic/claude-opus-5.6",
       "fallbacks": [
-        "anthropic/claude-sonnet-5.5"
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.6"
       ]
     },
     "writing": {
-      "model": "anthropic/claude-opus-5.5",
+      "model": "anthropic/claude-opus-5.6",
       "fallbacks": [
-        "anthropic/claude-sonnet-5.5"
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.6"
       ]
     },
     "review": {
-      "model": "anthropic/claude-opus-5.5",
+      "model": "anthropic/claude-opus-5.6",
       "fallbacks": [
-        "anthropic/claude-sonnet-5.5"
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.6"
       ]
     },
     "clerical": {
-      "model": "anthropic/claude-sonnet-5.5",
+      "model": "anthropic/claude-sonnet-5.6",
       "fallbacks": [
+        "anthropic/claude-sonnet-5.5",
         "anthropic/claude-haiku-5.5"
       ]
     }
