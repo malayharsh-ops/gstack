@@ -1,0 +1,636 @@
+{
+  "source": "saved copy of https://www.eccouncil.org/sitemap/",
+  "fetched": "2026-12-22",
+  "pages": [
+    {
+      "title": "Train &#038; Certify",
+      "url": "https://www.eccouncil.org/train-certify/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "About the CEH Exam",
+      "url": "https://www.eccouncil.org/train-certify/about-the-ceh-exam/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Secure Computer User CSCU",
+      "url": "https://www.eccouncil.org/train-certify/certified-secure-computer-user-cscu/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified SOC Analyst CSA",
+      "url": "https://www.eccouncil.org/train-certify/certified-soc-analyst-csa/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Threat Intelligence Analyst CTIA",
+      "url": "https://www.eccouncil.org/train-certify/certified-threat-intelligence-analyst-ctia/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "EC-Council Certified Incident Handler ECIH",
+      "url": "https://www.eccouncil.org/train-certify/ec-council-certified-incident-handler-ecih/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "EC-Council Certified Security Specialist - ECSS",
+      "url": "https://www.eccouncil.org/train-certify/certified-security-specialist-ecss/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Ethical Hacking",
+      "url": "https://www.eccouncil.org/train-certify/ethical-hacking/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Pen Testing",
+      "url": "https://www.eccouncil.org/train-certify/pen-testing/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Network Security",
+      "url": "https://www.eccouncil.org/train-certify/network-security/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Executive Management",
+      "url": "https://www.eccouncil.org/train-certify/executive-management/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Essential Series",
+      "url": "https://www.eccouncil.org/train-certify/essentials/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Cyber Technician",
+      "url": "https://www.eccouncil.org/train-certify/cyber-technician/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Computer Forensic",
+      "url": "https://www.eccouncil.org/train-certify/computer-forensics/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Application security",
+      "url": "https://www.eccouncil.org/train-certify/application-security/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Encryption",
+      "url": "https://www.eccouncil.org/train-certify/encryption/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Blockchain",
+      "url": "https://www.eccouncil.org/train-certify/blockchain/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Fundamentals",
+      "url": "https://www.eccouncil.org/train-certify/fundamentals/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Cloud Security",
+      "url": "https://www.eccouncil.org/train-certify/cloud-security/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Incident Handling",
+      "url": "https://www.eccouncil.org/train-certify/incident-handling/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "Business Continuity and Disaster Recovery",
+      "url": "https://www.eccouncil.org/train-certify/business-continuity-and-disaster-recovery/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "CND Assessment",
+      "url": "https://www.eccouncil.org/train-certify/cnd-assessment/",
+      "section": "train-certify",
+      "kind": "assessment"
+    },
+    {
+      "title": "Network Security Certification-Certified Network Security Course",
+      "url": "https://www.eccouncil.org/train-certify/certified-network-security-course/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Ethical Hacker CEH Compete",
+      "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh-compete/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Application Security Engineer CASE .NET",
+      "url": "https://www.eccouncil.org/train-certify/certified-application-security-engineer-case-net/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Application Security Engineer CASE.JAVA",
+      "url": "https://www.eccouncil.org/train-certify/certified-application-security-engineer-case-java/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Web Application Hacking and Security (WAHS)",
+      "url": "https://www.eccouncil.org/train-certify/certified-web-application-security-tester-wahs/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Licensed Penetration Tester Master (LPT)",
+      "url": "https://www.eccouncil.org/train-certify/licensed-penetration-tester-lpt-master/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "EC-Council Certified Encryption Specialist (ECES)",
+      "url": "https://www.eccouncil.org/train-certify/ec-council-certified-encryption-specialist-eces/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "CEH Assessment",
+      "url": "https://www.eccouncil.org/train-certify/ceh-assessment/",
+      "section": "train-certify",
+      "kind": "assessment"
+    },
+    {
+      "title": "CHFI Assessment",
+      "url": "https://www.eccouncil.org/train-certify/chfi-assessment/",
+      "section": "train-certify",
+      "kind": "assessment"
+    },
+    {
+      "title": "ECIH Assessment",
+      "url": "https://www.eccouncil.org/train-certify/ecih-assessment/",
+      "section": "train-certify",
+      "kind": "assessment"
+    },
+    {
+      "title": "CEH Practical",
+      "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh-practical/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Ethical Hacker CEH Engage",
+      "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh-engage/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Dev Sec Ops",
+      "url": "https://www.eccouncil.org/train-certify/dev-sec-ops/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "CCISO Associate",
+      "url": "https://www.eccouncil.org/train-certify/associate-cciso/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "CCISO Assessment",
+      "url": "https://www.eccouncil.org/train-certify/cciso-assessment/",
+      "section": "train-certify",
+      "kind": "assessment"
+    },
+    {
+      "title": "Certified Cybersecurity Technician CCT",
+      "url": "https://www.eccouncil.org/train-certify/certified-cybersecurity-technician-certification/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Ethical Hacker CEH v13",
+      "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Hacking Forensic Investigator (CHFI)",
+      "url": "https://www.eccouncil.org/train-certify/computer-hacking-forensic-investigator-chfi/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Cloud Security Engineer CCSE",
+      "url": "https://www.eccouncil.org/train-certify/certified-cloud-security-engineer-course/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Network Defense Essentials (NDE)",
+      "url": "https://www.eccouncil.org/train-certify/network-defense-essentials-nde/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Ethical Hacker CEH v13 - North America",
+      "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh-v13-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "CEH Single Live Course",
+      "url": "https://www.eccouncil.org/train-certify/ceh-single-live-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CEH Single Video Course",
+      "url": "https://www.eccouncil.org/train-certify/ceh-single-video-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "STORM - Mobile Security AI Toolkit",
+      "url": "https://www.eccouncil.org/train-certify/storm-mobile-security-ai-toolkit/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Unlimited Video Courses",
+      "url": "https://www.eccouncil.org/train-certify/unlimited-video-courses/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CHFI Single Video Course",
+      "url": "https://www.eccouncil.org/train-certify/chfi-single-video-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CHFI Single Live Course",
+      "url": "https://www.eccouncil.org/train-certify/chfi-single-live-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "Certified Penetration Testing Professional (CPENT)",
+      "url": "https://www.eccouncil.org/train-certify/certified-penetration-testing-professional-cpent/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "CND Single Video Course",
+      "url": "https://www.eccouncil.org/train-certify/cnd-single-video-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CND Single Live Course",
+      "url": "https://www.eccouncil.org/train-certify/cnd-single-live-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CCISO Single Live Course",
+      "url": "https://www.eccouncil.org/train-certify/cciso-single-live-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CCISO Single Video Course",
+      "url": "https://www.eccouncil.org/train-certify/cciso-single-video-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "ECIH Single Live Course",
+      "url": "https://www.eccouncil.org/train-certify/ecih-single-live-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "ECIH Single Video Course",
+      "url": "https://www.eccouncil.org/train-certify/ecih-single-video-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CSA Single Video Course",
+      "url": "https://www.eccouncil.org/train-certify/csa-single-video-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "CSA Single Live Course",
+      "url": "https://www.eccouncil.org/train-certify/csa-single-live-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "ICS/SCADA Single Video Course",
+      "url": "https://www.eccouncil.org/train-certify/ics-scada-single-video-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "ICS/SCADA Single Live Course",
+      "url": "https://www.eccouncil.org/train-certify/ics-scada-single-live-course/",
+      "section": "train-certify",
+      "kind": "single-course"
+    },
+    {
+      "title": "Ethical Hacking Essentials (EHE)",
+      "url": "https://www.eccouncil.org/train-certify/ethical-hacking-essentials-ehe/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "IoT Security Essentials (ISE)",
+      "url": "https://www.eccouncil.org/train-certify/iot-security-essentials-ise/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Digital Forensics Essentials (DFE)",
+      "url": "https://www.eccouncil.org/train-certify/digital-forensics-essentials-dfe/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Cloud Security Essentials (CSE)",
+      "url": "https://www.eccouncil.org/train-certify/cloud-security-essentials-cse/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "IoT Security Essentials (ISE)",
+      "url": "https://www.eccouncil.org/train-certify/threat-intelligence-essentials-tie/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "SOC Essentials Course (SCE)",
+      "url": "https://www.eccouncil.org/train-certify/soc-essentials-course-sce/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "DevSecOps Essentials (DSE)",
+      "url": "https://www.eccouncil.org/train-certify/devsecops-essentials-dse/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "ICS/SCADA Cybersecurity",
+      "url": "https://www.eccouncil.org/train-certify/ics-scada-cybersecurity/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Blockchain Business Leader Certification BBLC",
+      "url": "https://www.eccouncil.org/train-certify/blockchain-business-leader-certification-bblc/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Blockchain Fintech Course BFC",
+      "url": "https://www.eccouncil.org/train-certify/blockchain-fintech-course-bfc/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Blockchain Developer Course (BDC)",
+      "url": "https://www.eccouncil.org/train-certify/blockchain-developer-courses/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified DevSecOps Engineer (ECDE)",
+      "url": "https://www.eccouncil.org/train-certify/certified-devsecops-engineer-ecde/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "SOC-analyst",
+      "url": "https://www.eccouncil.org/train-certify/soc-analyst/",
+      "section": "train-certify",
+      "kind": "hub"
+    },
+    {
+      "title": "CEH Master",
+      "url": "https://www.eccouncil.org/train-certify/ceh-master/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "cciso",
+      "url": "https://www.eccouncil.org/train-certify/certified-chief-information-security-officer-cciso/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified Cloud Security Engineer CCSE - North America",
+      "url": "https://www.eccouncil.org/train-certify/certified-cloud-security-engineer-ccse-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "CCISO - North America",
+      "url": "https://www.eccouncil.org/train-certify/certified-chief-information-security-officer-cciso-v4-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "Certified Hacking Forensic Investigator (CHFI) - North America",
+      "url": "https://www.eccouncil.org/train-certify/computer-hacking-forensic-investigator-chfi-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "Disaster Recovery Professionals (EDRP)",
+      "url": "https://www.eccouncil.org/train-certify/business-continuity-and-disaster-recovery-training/",
+      "section": "train-certify",
+      "kind": "program"
+    },
+    {
+      "title": "Certified SOC Analyst CSA - North America",
+      "url": "https://www.eccouncil.org/train-certify/certified-soc-analyst-csa-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "Certified Penetration Testing | CPENT Certification | EC-Council",
+      "url": "https://www.eccouncil.org/train-certify/certified-penetration-testing-professional-cpent-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "Certified Network Defender (CND) - North America",
+      "url": "https://www.eccouncil.org/train-certify/certified-network-defender-cnd-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "ICS/SCADA Cybersecurity - North America",
+      "url": "https://www.eccouncil.org/train-certify/ics-scada-cybersecurity-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "EC-Council Certified Incident Handler ECIH - North America",
+      "url": "https://www.eccouncil.org/train-certify/ec-council-certified-incident-handler-ecih-north-america/",
+      "section": "train-certify",
+      "kind": "regional"
+    },
+    {
+      "title": "Skillpacks",
+      "url": "https://www.eccouncil.org/skillpacks/",
+      "section": "skillpacks",
+      "kind": "hub"
+    },
+    {
+      "title": "Web Application Hacking Penetration Testing Training Course",
+      "url": "https://www.eccouncil.org/skillpacks/web-application-hacking-penetration-testing-training-course/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "Service Exploitation Training",
+      "url": "https://www.eccouncil.org/skillpacks/service-exploitation-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "Privilege Escalation Training",
+      "url": "https://www.eccouncil.org/skillpacks/privilege-escalation-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "Steganography Training",
+      "url": "https://www.eccouncil.org/skillpacks/steganography-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "Cryptograph Training",
+      "url": "https://www.eccouncil.org/skillpacks/cryptograph-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "Red Team Architect Training",
+      "url": "https://www.eccouncil.org/skillpacks/red-team-architect-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "Password Cracking Training",
+      "url": "https://www.eccouncil.org/skillpacks/password-cracking-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "Vulnerability Research Hackers Penetration Tester Training",
+      "url": "https://www.eccouncil.org/skillpacks/vulnerability-research-hackers-penetration-tester-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "SQL Injection Training",
+      "url": "https://www.eccouncil.org/skillpacks/sql-injection-training/",
+      "section": "skillpacks",
+      "kind": "program"
+    },
+    {
+      "title": "AI Certifications",
+      "url": "https://www.eccouncil.org/ai-courses/",
+      "section": "ai-courses",
+      "kind": "hub"
+    },
+    {
+      "title": "AI Program Manager",
+      "url": "https://www.eccouncil.org/ai-courses/certified-ai-program-manager-caipm/",
+      "section": "ai-courses",
+      "kind": "program"
+    },
+    {
+      "title": "CRAGE",
+      "url": "https://www.eccouncil.org/ai-courses/certified-responsible-ai-governance-ethics-crage/",
+      "section": "ai-courses",
+      "kind": "program"
+    },
+    {
+      "title": "Artificial Intelligence Essentials",
+      "url": "https://www.eccouncil.org/ai-courses/artificial-intelligence-essentials-aie/",
+      "section": "ai-courses",
+      "kind": "program"
+    },
+    {
+      "title": "CRAGE - Paid Marketing",
+      "url": "https://www.eccouncil.org/ai-courses/crage-paid-marketing/",
+      "section": "ai-courses",
+      "kind": "campaign"
+    },
+    {
+      "title": "CRAGE - Paid Marketing - For Campain",
+      "url": "https://www.eccouncil.org/ai-courses/crage-paid-marketing-for-campain/",
+      "section": "ai-courses",
+      "kind": "campaign"
+    },
+    {
+      "title": "LA COASP",
+      "url": "https://www.eccouncil.org/ai-courses/certified-offensive-ai-security-professional-coasp/",
+      "section": "ai-courses",
+      "kind": "program"
+    },
+    {
+      "title": "AI Program Manager",
+      "url": "https://www.eccouncil.org/ai-courses/certified-ai-program-manager-caipm-north-america/",
+      "section": "ai-courses",
+      "kind": "regional"
+    },
+    {
+      "title": "COASP NA",
+      "url": "https://www.eccouncil.org/ai-courses/certified-offensive-ai-security-professional-coasp-north-america/",
+      "section": "ai-courses",
+      "kind": "regional"
+    },
+    {
+      "title": "CRAGE NA",
+      "url": "https://www.eccouncil.org/ai-courses/certified-responsible-ai-governance-ethics-crage-north-america/",
+      "section": "ai-courses",
+      "kind": "regional"
+    },
+    {
+      "title": "Certified AI Governance Auditor",
+      "url": "https://www.eccouncil.org/ai-courses/certified-ai-governance-auditor-caiga/",
+      "section": "ai-courses",
+      "kind": "program"
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "id": "ceUpkeep00000003",
+  "name": "Content Engine 3: weekly upkeep",
+  "nodes": [
+    {
+      "id": "56c84b87-0458-4b1e-a5f7-ba9b3ecd682b",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 5,
+              "triggerAtMinute": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f443fff3-dccb-4c55-aadd-7eebff716773",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        480
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5ef3b07f-1cdb-4dac-a98a-14789575d25f",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e304c9ed-a90e-46f1-a352-c134ad2f873e",
+              "name": "service_url",
+              "type": "string",
+              "value": "http://engine:8787"
+            },
+            {
+              "id": "838cbe7b-8aa6-491b-a98d-a70c2f49ae25",
+              "name": "notify_url",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9e91e24b-dbb5-418d-a55f-d044b9390d68",
+      "name": "Refresh the feeds",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.service_url }}/feeds/refresh",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceServiceToken00",
+          "name": "Content Engine service token"
+        }
+      }
+    },
+    {
+      "id": "9157778d-b406-4d6b-af96-3ec2230f6171",
+      "name": "Check the role map",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings').first().json.service_url }}/models/check",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceServiceToken00",
+          "name": "Content Engine service token"
+        }
+      }
+    },
+    {
+      "id": "2fad5d45-8f08-4ee6-a4db-0c7301f76bcd",
+      "name": "A model is missing?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8273a087-875a-48c4-a912-9af7e5cd9fdf",
+              "leftValue": "={{ $json.body.ok !== true && $('Settings').first().json.notify_url !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4fe6bbeb-efb4-48f8-a2f4-6eea13190eb7",
+      "name": "Send the warning",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.notify_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'Content Engine role map: ' + ($json.body.unknown ? $json.body.unknown.map((u) => u.id + ' (' + u.roles.join(', ') + ')').join('; ') + ' not on the live model list.' : 'the model list could not be checked: ' + ($json.body.error ?? $json.statusCode)) }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Refresh the feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh the feeds": {
+      "main": [
+        [
+          {
+            "node": "Check the role map",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the role map": {
+      "main": [
+        [
+          {
+            "node": "A model is missing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "A model is missing?": {
+      "main": [
+        [
+          {
+            "node": "Send the warning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "ceErrors00000004"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

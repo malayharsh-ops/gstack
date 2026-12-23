@@ -1,0 +1,143 @@
+{
+  "_note": "Which model each role uses when the engine runs on OpenRouter (CE_BACKEND=openrouter). Model ids are OpenRouter slugs, checked against the live list on 2026-12-23. Check again after any change: GET /models/check on the engine service (the weekly upkeep workflow does it too). A tier names a model once so several roles can share it; a role may also name its own `model`. `fallbacks` are tried in order when the first model is unavailable. Nothing here is a secret.",
+  "base_url": "https://openrouter.ai/api/v1",
+  "app": {
+    "title": "Content Engine",
+    "referer": ""
+  },
+  "provider": {
+    "data_collection": "deny",
+    "allow_fallbacks": true
+  },
+  "web": {
+    "engine": "exa",
+    "max_results": 8
+  },
+  "tiers": {
+    "reasoning": {
+      "model": "anthropic/claude-opus-5.6",
+      "fallbacks": [
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.6"
+      ]
+    },
+    "writing": {
+      "model": "anthropic/claude-opus-5.6",
+      "fallbacks": [
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.6"
+      ]
+    },
+    "review": {
+      "model": "anthropic/claude-opus-5.6",
+      "fallbacks": [
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.6"
+      ]
+    },
+    "clerical": {
+      "model": "anthropic/claude-sonnet-5.6",
+      "fallbacks": [
+        "anthropic/claude-sonnet-5.5",
+        "anthropic/claude-haiku-5.5"
+      ]
+    }
+  },
+  "roles": {
+    "default": {
+      "tier": "reasoning",
+      "effort": "medium",
+      "max_tokens": 16000
+    },
+    "keyword-researcher": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 16000
+    },
+    "strategist": {
+      "tier": "reasoning",
+      "effort": "medium",
+      "max_tokens": 16000
+    },
+    "researcher": {
+      "tier": "reasoning",
+      "effort": "medium",
+      "max_tokens": 16000
+    },
+    "writer": {
+      "tier": "writing",
+      "effort": "high",
+      "max_tokens": 64000
+    },
+    "plain-language-editor": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 16000
+    },
+    "guardian": {
+      "tier": "review",
+      "effort": "medium",
+      "max_tokens": 16000
+    },
+    "search-reviewer": {
+      "tier": "review",
+      "effort": "medium",
+      "max_tokens": 16000
+    },
+    "auditor": {
+      "tier": "review",
+      "effort": "medium",
+      "max_tokens": 16000
+    },
+    "red-team": {
+      "tier": "review",
+      "effort": "medium",
+      "max_tokens": 16000
+    },
+    "humanizer": {
+      "tier": "writing",
+      "effort": "medium",
+      "max_tokens": 64000
+    },
+    "visual-director": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 16000
+    },
+    "repo-builder": {
+      "tier": "reasoning",
+      "effort": "medium",
+      "max_tokens": 64000
+    },
+    "distributor": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 16000
+    },
+    "feedback-loop": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 16000
+    },
+    "search-watcher": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 16000
+    },
+    "feed-scout": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 16000
+    },
+    "source-scout": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 8000
+    },
+    "passage-clerk": {
+      "tier": "clerical",
+      "effort": "low",
+      "max_tokens": 8000
+    }
+  }
+}

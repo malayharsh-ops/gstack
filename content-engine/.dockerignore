@@ -1,0 +1,10 @@
+node_modules
+app
+runs
+test
+docs
+watch
+tracking
+.git
+*.audit.json
+n8n/.env
