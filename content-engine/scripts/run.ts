@@ -7,6 +7,8 @@
 //        [--sme sme.md] [--product product.md] [--author author.json] \
 //        [--reviewer reviewer.json] [--url https://...] [--batch] [--today YYYY-MM-DD]
 //   bun scripts/run.ts resume runs/<id>
+//   Add --step to create or resume to run one stage and stop (exit code 3 while stages remain): an outside
+//   scheduler such as the n8n workflows in n8n/ then drives the run stage by stage. --id names the run folder.
 //   bun scripts/run.ts audit draft.md --format blog:seo --keyword "..."
 //   bun scripts/run.ts watch [--since YYYY-MM-DD]
 //   bun scripts/run.ts approve watch/<file>.json 1,3
@@ -64,6 +66,8 @@ interface Manifest {
   signoffs: { competitor_mentions?: boolean };
   status: "running" | "publish_ready" | "needs_human" | "needs_revision" | "error";
   error?: string;
+  /** The stage that finished most recently, and whether every stage has run. Read by the service in scripts/serve.ts. */
+  last_stage?: string; finished?: boolean;
 }
 const save = (m: Manifest) => writeFileSync(join(m.dir, "manifest.json"), JSON.stringify(m, null, 2));
 const rd = (m: Manifest, f: string) => readFileSync(join(m.dir, f), "utf8");
@@ -71,15 +75,22 @@ const wr = (m: Manifest, f: string, s: string) => { mkdirSync(join(m.dir, f, "..
 const has = (m: Manifest, f: string) => existsSync(join(m.dir, f));
 const log = (s: string) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${s}`);
 
+/** Thrown after one stage in --step mode: the run is healthy and has more stages to do. */
+class StepDone extends Error { constructor(public stage: string) { super(`stopped after ${stage}`); } }
+const STEP = process.argv.includes("--step");
+
 async function stage(m: Manifest, name: string, fn: () => Promise<string | void>) {
   if (m.stages[name]?.status === "done") { log(`skip ${name} (done)`); return; }
   log(`start ${name}`);
   try {
     const note = await fn();
     m.stages[name] = { status: "done", at: new Date().toISOString(), ...(note ? { note } : {}) };
+    m.last_stage = name;
     save(m);
     log(`done  ${name}${note ? `: ${note}` : ""}`);
+    if (STEP) throw new StepDone(name);
   } catch (e) {
+    if (e instanceof StepDone) throw e;
     const msg = e instanceof RefusalError ? `${e.message} Rephrase the topic toward defense and detection, or run this stage on a different model in config/models.json.` : (e as Error).message;
     m.stages[name] = { status: "error", at: new Date().toISOString(), note: msg };
     m.status = "error"; m.error = `${name}: ${msg}`;
@@ -135,7 +146,7 @@ async function pipeline(m: Manifest) {
     // anything unreachable is left to the keyword and research stages, which search the web live).
     const f = readFreshness();
     const age = f.refreshed ? (Date.parse(m.today) - Date.parse(f.refreshed)) / 864e5 : Infinity;
-    if (age > FRESH_DAYS && !args.includes("--no-refresh")) {
+    if (age > FRESH_DAYS && !args.includes("--no-refresh") && process.env["CE_NO_REFRESH"] !== "1") {
       try { const r = await refresh({ today: m.today }); log(`feeds refreshed: ${r.summary}`); }
       catch (e) { log(`feed refresh failed, continuing with ${f.refreshed ?? "no"} feeds: ${(e as Error).message}`); }
     }
@@ -344,6 +355,7 @@ async function pipeline(m: Manifest) {
 
   const usage = existsSync(usageLog) ? readFileSync(usageLog, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
   const cost = usage.reduce((a, u) => a + u.est_usd, 0);
+  m.finished = true; save(m);
   log(`status: ${m.status}. Estimated Claude cost $${cost.toFixed(2)} across ${usage.length} calls. Output: ${join(m.dir, "final")}`);
 }
 
@@ -361,8 +373,8 @@ async function main() {
     if (!topic) throw new Error("--topic is required");
     formatFor(format);
     const today = opt("today") ?? new Date().toISOString().slice(0, 10);
-    const id = `${today}-${slug(topic)}`;
-    const dir = join(ROOT, "runs", id);
+    const id = opt("id") ? slug(opt("id")!) : `${today}-${slug(topic)}`;
+    const dir = join(process.env["CE_RUNS_DIR"] || join(ROOT, "runs"), id);
     mkdirSync(dir, { recursive: true });
     const m: Manifest = {
       id, dir, created: new Date().toISOString(), today, topic, format,
@@ -451,4 +463,7 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(`ERROR: ${(e as Error).message}`); process.exit(1); });
+main().catch((e) => {
+  if (e instanceof StepDone) process.exit(3);
+  console.error(`ERROR: ${(e as Error).message}`); process.exit(1);
+});
