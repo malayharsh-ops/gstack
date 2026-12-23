@@ -14,7 +14,9 @@ It replaces the Lovable "Cert Builder Bot" pipeline and fixes the defects found 
 | Best for | Editorial runs with a human watching | Scale, schedules, CI |
 | Resume | Re-run the command; it reads `manifest.json` | `bun scripts/run.ts resume runs/<id>` |
 
-Both write the same run folder: `runs/<date>-<slug>/` with every stage's output, scorecards, decisions, `usage.jsonl` (tokens and estimated cost per call) and `final/`.
+A third way, for a company deployment: n8n runs the process and OpenRouter supplies a model for each role. The workflows, the role map and the setup steps are in [`n8n/README.md`](n8n/README.md).
+
+All of them write the same run folder: `runs/<date>-<slug>/` with every stage's output, scorecards, decisions, `usage.jsonl` (tokens and estimated cost per call) and `final/`.
 
 ## Install
 
