@@ -1,0 +1,408 @@
+{
+  "id": "ceDesk0000000002",
+  "name": "Content Engine 2: editor desk",
+  "nodes": [
+    {
+      "id": "8c17cf1f-a447-4bc7-ad4a-0505e6551d35",
+      "name": "Status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "content-engine/status",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceWebhookKey0000",
+          "name": "Content Engine webhook key"
+        }
+      },
+      "webhookId": "8aca631e-a05f-4b5f-acb8-f6b2424a0c47"
+    },
+    {
+      "id": "94c391ff-be4a-4e7d-a115-646745f58dee",
+      "name": "Settings for status",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f476f36d-dd64-4c65-aaf4-811c75af6a0a",
+              "name": "service_url",
+              "type": "string",
+              "value": "http://engine:8787"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "77d26d77-6777-4571-a46c-260ab41d15af",
+      "name": "Read the run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings for status').first().json.service_url + '/runs/' + encodeURIComponent($json.query.id ?? '') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceServiceToken00",
+          "name": "Content Engine service token"
+        }
+      }
+    },
+    {
+      "id": "6f54d387-4dfe-42ca-a0b5-c8a516cda74e",
+      "name": "Answer status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    },
+    {
+      "id": "7795c589-66c1-455e-a451-236f7ce3129b",
+      "name": "Article",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "content-engine/article",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceWebhookKey0000",
+          "name": "Content Engine webhook key"
+        }
+      },
+      "webhookId": "4a17459e-de45-4727-a06a-2efffdcac32e"
+    },
+    {
+      "id": "117f31e9-347d-4577-a7a7-c0772503e375",
+      "name": "Settings for article",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b35251b-a19f-4b80-ace7-fb48982911b2",
+              "name": "service_url",
+              "type": "string",
+              "value": "http://engine:8787"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "abcf0314-036d-45b0-ab2a-61e521dcb983",
+      "name": "Read the article",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Settings for article').first().json.service_url + '/runs/' + encodeURIComponent($json.query.id ?? '') + '/file?path=' + encodeURIComponent($json.query.path ?? 'final/article.md') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceServiceToken00",
+          "name": "Content Engine service token"
+        }
+      }
+    },
+    {
+      "id": "08830c01-1989-42a8-a3b9-5da1840b6ea7",
+      "name": "Answer article",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.data ?? $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    },
+    {
+      "id": "58fc28a6-0af4-4bce-a6ee-d2d5bf2284ce",
+      "name": "Verdict",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        500
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "content-engine/verdict",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceWebhookKey0000",
+          "name": "Content Engine webhook key"
+        }
+      },
+      "webhookId": "62f7dd15-28e7-4eed-ab4c-40a67fe70696"
+    },
+    {
+      "id": "4664b806-d32e-45ff-aecc-0653e842931d",
+      "name": "Settings for verdict",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        500
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d9fa014-a8de-4c41-adf5-15dbe0dc311b",
+              "name": "service_url",
+              "type": "string",
+              "value": "http://engine:8787"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "9e5ad656-db10-417c-a547-cde735b20a9c",
+      "name": "Record the verdict",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        500
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings for verdict').first().json.service_url + '/runs/' + encodeURIComponent($json.body.id ?? '') + '/verdict' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ accepted: $json.body.accepted, editor: $json.body.editor, notes: $json.body.notes }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ceServiceToken00",
+          "name": "Content Engine service token"
+        }
+      }
+    },
+    {
+      "id": "5c20d78e-1462-4cca-a84e-f569431aadaa",
+      "name": "Answer verdict",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        500
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Status": {
+      "main": [
+        [
+          {
+            "node": "Settings for status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings for status": {
+      "main": [
+        [
+          {
+            "node": "Read the run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the run": {
+      "main": [
+        [
+          {
+            "node": "Answer status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Article": {
+      "main": [
+        [
+          {
+            "node": "Settings for article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings for article": {
+      "main": [
+        [
+          {
+            "node": "Read the article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the article": {
+      "main": [
+        [
+          {
+            "node": "Answer article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verdict": {
+      "main": [
+        [
+          {
+            "node": "Settings for verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings for verdict": {
+      "main": [
+        [
+          {
+            "node": "Record the verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record the verdict": {
+      "main": [
+        [
+          {
+            "node": "Answer verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "ceErrors00000004"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

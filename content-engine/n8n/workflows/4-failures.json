@@ -1,0 +1,145 @@
+{
+  "id": "ceErrors00000004",
+  "name": "Content Engine 4: failures",
+  "nodes": [
+    {
+      "id": "a9f39080-fdda-451c-aa5a-4d773580a15e",
+      "name": "A workflow failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8e7e1c96-ab7a-4c87-ae57-1f6b3a723c67",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3e62b83c-bb28-437e-ab4b-ae3dea942b03",
+              "name": "notify_url",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "f760c8f9-e622-4d4e-ac3a-a128a2b38fea",
+      "name": "Tell someone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8b13c313-a13b-4b76-acd8-f9d961d11000",
+              "leftValue": "={{ $('Settings').first().json.notify_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "d7c2193c-8746-436c-ae64-45571594f4db",
+      "name": "Send the failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.notify_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'Content Engine workflow \"' + $json.workflow.name + '\" failed at \"' + ($json.execution.lastNodeExecuted ?? '') + '\": ' + ($json.execution.error?.message ?? 'no message') + ' ' + ($json.execution.url ?? '') }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "A workflow failed": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Tell someone?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell someone?": {
+      "main": [
+        [
+          {
+            "node": "Send the failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
