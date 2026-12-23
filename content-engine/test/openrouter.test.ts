@@ -46,6 +46,10 @@ describe("the request", () => {
     expect((b["messages"] as { content: string }[])[0]!.content).toContain("blocked.example");
     expect(b["models"]).toBeUndefined();
   });
+  test("the map chooses the search engine and caps how many results a role may pull in", () => {
+    const b = buildBody({ agent: "distributor", system: "S", prompt: "P", web: { max_results: 15 } }, { ...map, web: { engine: "exa", max_results: 8 } });
+    expect(b["plugins"]).toEqual([{ id: "web", engine: "exa", max_results: 8 }]);
+  });
   test("a structured call sends the schema", () => {
     const b = buildBody({ agent: "red-team", system: "S", prompt: "P", schema: z.object({ ok: z.boolean() }) }, map) as any;
     expect(b.response_format.json_schema).toMatchObject({ name: "red-team", strict: true });

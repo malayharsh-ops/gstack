@@ -9,6 +9,10 @@
     "data_collection": "deny",
     "allow_fallbacks": true
   },
+  "web": {
+    "engine": "exa",
+    "max_results": 8
+  },
   "tiers": {
     "reasoning": {
       "model": "anthropic/claude-opus-5.6",

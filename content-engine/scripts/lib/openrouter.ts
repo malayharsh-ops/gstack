@@ -11,6 +11,8 @@ export interface RoleModel { model: string; fallbacks: string[]; effort: string;
 interface RoleEntry { tier?: string; model?: string; fallbacks?: string[]; effort?: string; max_tokens?: number; temperature?: number }
 export interface RoleMap {
   base_url: string; app?: { title?: string; referer?: string }; provider?: Record<string, unknown>;
+  /** How web research is done. "exa" returns short snippets; "native" lets the model browse whole pages, which a real run measured at over a million input tokens for one research stage. */
+  web?: { engine?: "exa" | "native"; max_results?: number };
   tiers: Record<string, { model: string; fallbacks?: string[] }>; roles: Record<string, RoleEntry>;
 }
 
@@ -67,7 +69,7 @@ export function buildBody(c: OrCall, map: RoleMap = loadMap()): Record<string, u
   if (r.fallbacks.length) body["models"] = [r.model, ...r.fallbacks];
   if (r.temperature !== undefined) body["temperature"] = r.temperature;
   if (map.provider) body["provider"] = map.provider;
-  if (c.web) body["plugins"] = [{ id: "web", max_results: c.web.max_results }];
+  if (c.web) body["plugins"] = [{ id: "web", ...(map.web?.engine ? { engine: map.web.engine } : {}), max_results: Math.min(c.web.max_results, map.web?.max_results ?? c.web.max_results) }];
   if (c.schema) {
     const { $schema: _draft, ...schema } = z.toJSONSchema(c.schema) as Record<string, unknown>;
     body["response_format"] = { type: "json_schema", json_schema: { name: c.agent.replace(/[^a-zA-Z0-9_-]/g, "_"), strict: true, schema } };

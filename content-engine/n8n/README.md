@@ -118,7 +118,7 @@ Proven on 23 Dec 2026 with n8n 1.123.111 installed locally, the engine service, 
 
 Not proven:
 
-- **No model call has reached the real OpenRouter.** No key was available. Only its public model list was read. The request shape follows OpenRouter's published chat completions format; treat the first real piece as the test.
+- A finished piece on real models. One real run on 23 Dec 2026 went through n8n to the first review and its revision (score 68.6 against a pass mark of 82, held down mainly by missing expert input and author names) and was then stopped by its $8 limit, as designed. Research with whole-page browsing cost $4.76 of that, which is why the role map now uses snippet search (`web.engine: exa`). Snippet search sends the search queries to one more outside service.
 - The Docker files were written but not built here.
 - Web research through OpenRouter uses its web plugin, which cannot block domains the way the direct backend does. The firewall still scrubs competitor mentions from research before any later stage reads it, and the role is told which domains are off limits.
 - Whitepaper PDF output needs a browser in the engine image; the image does not include one.
