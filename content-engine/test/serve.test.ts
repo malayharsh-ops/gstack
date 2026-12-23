@@ -59,6 +59,13 @@ describe("what it answers", () => {
     expect(r.checks.length).toBeGreaterThan(10);
     expect(r.checks.some((c: any) => !c.pass)).toBe(true);
   });
+  test("a long topic still makes a run the service can find", async () => {
+    const r = await call("/runs", { method: "POST", body: JSON.stringify({ topic: "How to detect Kerberoasting in Active Directory before the attacker cracks a ticket", today: "2026-12-10" }) });
+    expect(r.status).toBe(201);
+    const id = ((await r.json()) as any).id as string;
+    expect(id.length).toBeLessThanOrEqual(60);
+    for (let i = 0; i < 100 && ((await (await call(`/runs/${id}`)).json()) as any).working; i++) await new Promise((x) => setTimeout(x, 100));
+  });
   test("a request that does not fit is refused with the reason", async () => {
     const r = await call("/runs", { method: "POST", body: JSON.stringify({ topic: "x" }) });
     expect(r.status).toBe(400);

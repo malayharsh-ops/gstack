@@ -143,7 +143,8 @@ export async function handle(req: Request): Promise<Response> {
     if (b instanceof Response) return b;
     try { formatFor(b.format); } catch { return fail(400, `Unknown format ${b.format}.`); }
     const today = b.today ?? new Date().toISOString().slice(0, 10);
-    const id = `${today}-${slug(b.topic).slice(0, 50)}-${randomBytes(3).toString("hex")}`;
+    // The runner keeps at most 60 characters of an id, so the topic part is cut to leave room for the date and the suffix.
+    const id = `${today}-${slug(b.topic).slice(0, 40).replace(/-$/, "")}-${randomBytes(3).toString("hex")}`;
     const inbox = join(RUNS, ".inbox", id);
     mkdirSync(inbox, { recursive: true });
     const put = (name: string, text: string) => { const f = join(inbox, name); writeFileSync(f, text); return f; };
